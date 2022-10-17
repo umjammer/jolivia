@@ -280,7 +280,7 @@ public class AudioOutputQueue implements AudioClock
 					 */
 					LOGGER.warning("Audio output non-continous (overlap of " + (-timingErrorFrames) + "), skipping overlapping frames");
 
-					off += (endLineTime - lineTime) * m_bytesPerFrame;
+					off += (int) (endLineTime - lineTime) * m_bytesPerFrame;
 					lineTime += endLineTime - lineTime;
 				}
 				else
