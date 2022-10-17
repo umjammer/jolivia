@@ -16,7 +16,6 @@ import org.dyndns.jkiddo.logic.desk.GoogleStoreReader;
 import org.dyndns.jkiddo.logic.interfaces.IMusicStoreReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.slf4j.bridge.SLF4JBridgeHandler;
 
 public final class JoliviaMainer {
 	private static final Logger LOGGER = LoggerFactory.getLogger(JoliviaMainer.class);
@@ -28,9 +27,6 @@ public final class JoliviaMainer {
 	public static void main(final String[] args) throws UnknownHostException {
 
 		System.setProperty("java.net.preferIPv4Stack", "true");
-
-		SLF4JBridgeHandler.removeHandlersForRootLogger();
-		SLF4JBridgeHandler.install();
 
 		try {
 //            final IMusicStoreReader reader = new DeskMusicStoreReader();

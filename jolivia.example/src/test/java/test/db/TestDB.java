@@ -46,13 +46,17 @@ public class TestDB
 	@After
 	public void after() throws SQLException
 	{
-		connectionSource.close();
+		try {
+			connectionSource.close();
+		} catch (Exception e) {
+			throw new SQLException(e);
+		}
 	}
 
 	//@Test
 	public void libraryTest() throws SQLException
 	{
-		final Server h2server = Server.createWebServer(new String[] { "-webPort", "9123", "-webAllowOthers" });
+		final Server h2server = Server.createWebServer("-webPort", "9123", "-webAllowOthers");
 		h2server.start();
 
 		final String applicationName = "Tommy";

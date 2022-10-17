@@ -22,144 +22,126 @@ import org.dyndns.jkiddo.dmp.chunks.media.ContentCodesResponse;
 import org.dyndns.jkiddo.dmp.chunks.media.ContentCodesType;
 import org.dyndns.jkiddo.dmp.chunks.media.Dictionary;
 import org.dyndns.jkiddo.dmp.tools.ReflectionsHelper;
+import org.junit.Ignore;
 import org.junit.Test;
 
-public class TestOfChunkFactory
-{
-	@Test
-	public void doIt()
-	{
-		
-	}
-	@Test
-	public void generateDmapChunkDefinitions()
-	{
-		final Set<Class<? extends Object>> classes = ReflectionsHelper.getClasses("org.dyndns.jkiddo", DMAPAnnotation.class);
-		
-		for(final Class<? extends Object> c : classes)
-		{
-			final DMAPAnnotation annotation = c.getAnnotation(DMAPAnnotation.class);
-			final String shortName = annotation.type().getShortname();
-			final String longName = annotation.type().getLongname();
-			final DmapTypeDefinition t = annotation.type().getType();
-			System.out.println(shortName + "(\"" + shortName + "\",\"" + longName + "\",DmapTypeDefinition." + t  +","+c.getCanonicalName()+".class),");
-		}		
-	}
-	
-	@Test
-	public void verifyModel() throws Exception
-	{
-		final DmapInputStream dis = new DmapInputStream(new ByteArrayInputStream(request("http://localhost:3689/content-codes")));
-		final Iterator<Dictionary> contentCodes = dis.getChunk(ContentCodesResponse.class).getDictionaries().iterator();
 
-		final ChunkFactory chunkFactory = new ChunkFactory();
-		System.out.println("Listing codes ...");
+public class TestOfChunkFactory {
 
-		while(contentCodes.hasNext())
-		{
-			final Dictionary c = contentCodes.next();
-			final String shortName = c.getSpecificChunk(ContentCodesNumber.class).getValueContentCode();
-			final DmapTypeDefinition type = DmapTypeDefinition.fromInteger(c.getSpecificChunk(ContentCodesType.class).getValue());
-			final String longName = c.getSpecificChunk(ContentCodesName.class).getValue();
+    @Test
+    public void doIt() {
 
-			try
-			{
-				final Chunk chunk = chunkFactory.newChunk(shortName);
-				System.out.println(shortName + " : " + type + " : " + longName + " : " + chunk.getClass().getSimpleName());
-				if(chunk.getType() != type)
-				{
-					System.out.println("	Type mismatch! Type was " + chunk.getType() + ". Expected " + type);
-				}
-				if(!longName.equals(chunk.getName()))
-				{
-					System.out.println("		Longname mismatch! Longname was " + chunk.getName() + ". Expected " + longName);
-				}
-				if(!shortName.equals(chunk.getContentCodeString()))
-				{
-					System.out.println("			Shortname mismatch! Shortname was " + chunk.getContentCodeString() + ". Expected " + shortName + ". Code was " + c.getSpecificChunk(ContentCodesNumber.class).getValue());
-				}
-			}
-			catch(final Exception e)
-			{
-				System.out.println("- " + shortName + " : " + type + " : " + longName + " : ");
-				System.out.println("					Chunk could not be identified, having " + ChunkFactory.stringReadAsInt(shortName));
-			}
-		}
-		
-		dis.close();
-	}
-	
-	private static byte[] request(final String remoteUrl) throws Exception
-	{
-		final byte[] buffer = new byte[1024];
+    }
 
-		final HttpURLConnection connection = (HttpURLConnection) new URL(remoteUrl).openConnection();
-		connection.setAllowUserInteraction(false);
+    @Test
+    public void generateDmapChunkDefinitions() {
+        Set<Class<?>> classes = ReflectionsHelper.getClasses("org.dyndns.jkiddo", DMAPAnnotation.class);
 
-		// Carefull either Client-DAAP or Client-DPAP
-		// iTunes
-		{
-			connection.setRequestProperty("Viewer-Only-Client", "1");
-			connection.setRequestProperty("Client-iTunes-Sharing-Version", "3.10");
-			connection.setRequestProperty("Client-DAAP-Version", "3.12");
-			connection.setRequestProperty("Accept-Encoding", "gzip, deflate");
-			connection.setRequestProperty("User-Agent", "Remote/813");
-		}
+        for (Class<?> c : classes) {
+            DMAPAnnotation annotation = c.getAnnotation(DMAPAnnotation.class);
+            String shortName = annotation.type().getShortname();
+            String longName = annotation.type().getLongname();
+            DmapTypeDefinition t = annotation.type().getType();
+            System.out.println(shortName + "(\"" + shortName + "\",\"" + longName + "\",DmapTypeDefinition." + t + "," + c.getCanonicalName() + ".class),");
+        }
+    }
 
-		// connection.setRequestProperty("Host", "192.168.1.75");
+    @Test
+	@Ignore("by vavi")
+    public void verifyModel() throws Exception {
+        DmapInputStream dis = new DmapInputStream(new ByteArrayInputStream(request("http://localhost:3689/content-codes")));
+        Iterator<Dictionary> contentCodes = dis.getChunk(ContentCodesResponse.class).getDictionaries().iterator();
 
-		// iPhoto
-		{
-			// connection.setRequestProperty("Client-DPAP-Version", "1.1");
-			// connection.setRequestProperty("User-Agent", "iPhoto/9.4.3  (Macintosh; N; PPC)");
-		}
+        ChunkFactory chunkFactory = new ChunkFactory();
+        System.out.println("Listing codes ...");
 
-		connection.setReadTimeout(READ_TIMEOUT);
-		connection.connect();
+        while (contentCodes.hasNext()) {
+            Dictionary c = contentCodes.next();
+            String shortName = c.getSpecificChunk(ContentCodesNumber.class).getValueContentCode();
+            DmapTypeDefinition type = DmapTypeDefinition.fromInteger(c.getSpecificChunk(ContentCodesType.class).getValue());
+            String longName = c.getSpecificChunk(ContentCodesName.class).getValue();
 
-		if(connection.getResponseCode() >= HttpURLConnection.HTTP_UNAUTHORIZED)
-			throw new Exception("HTTP Error Response Code: " + connection.getResponseCode());
+            try {
+                final Chunk chunk = chunkFactory.newChunk(shortName);
+                System.out.println(shortName + " : " + type + " : " + longName + " : " + chunk.getClass().getSimpleName());
+                if (chunk.getType() != type) {
+                    System.out.println("	Type mismatch! Type was " + chunk.getType() + ". Expected " + type);
+                }
+                if (!longName.equals(chunk.getName())) {
+                    System.out.println("		Longname mismatch! Longname was " + chunk.getName() + ". Expected " + longName);
+                }
+                if (!shortName.equals(chunk.getContentCodeString())) {
+                    System.out.println("			Shortname mismatch! Shortname was " + chunk.getContentCodeString() + ". Expected " + shortName + ". Code was " + c.getSpecificChunk(ContentCodesNumber.class).getValue());
+                }
+            } catch (final Exception e) {
+                System.out.println("- " + shortName + " : " + type + " : " + longName + " : ");
+                System.out.println("					Chunk could not be identified, having " + ChunkFactory.stringReadAsInt(shortName));
+            }
+        }
 
-		// obtain the encoding returned by the server
-		final String encoding = connection.getContentEncoding();
+        dis.close();
+    }
 
-		InputStream inputStream = null;
+    private static byte[] request(final String remoteUrl) throws Exception {
+        final byte[] buffer = new byte[1024];
 
-		// create the appropriate stream wrapper based on the encoding type
-		if(encoding != null && encoding.equalsIgnoreCase("gzip"))
-		{
-			inputStream = new GZIPInputStream(connection.getInputStream());
-		}
-		else if(encoding != null && encoding.equalsIgnoreCase("deflate"))
-		{
-			inputStream = new InflaterInputStream(connection.getInputStream(), new Inflater(true));
-		}
-		else
-		{
-			inputStream = connection.getInputStream();
-		}
+        final HttpURLConnection connection = (HttpURLConnection) new URL(remoteUrl).openConnection();
+        connection.setAllowUserInteraction(false);
 
-		final ByteArrayOutputStream os = new ByteArrayOutputStream();
-		try
-		{
-			int bytesRead;
-			while((bytesRead = inputStream.read(buffer)) != -1)
-			{
-				os.write(buffer, 0, bytesRead);
-			}
-		}
-		finally
-		{
-			os.flush();
-			os.close();
-			if(inputStream != null)
-			{
-				inputStream.close();
-			}
-		}
+        // Carefull either Client-DAAP or Client-DPAP
+        // iTunes
+        {
+            connection.setRequestProperty("Viewer-Only-Client", "1");
+            connection.setRequestProperty("Client-iTunes-Sharing-Version", "3.10");
+            connection.setRequestProperty("Client-DAAP-Version", "3.12");
+            connection.setRequestProperty("Accept-Encoding", "gzip, deflate");
+            connection.setRequestProperty("User-Agent", "Remote/813");
+        }
 
-		return os.toByteArray();
-	}
-	
-	private static final int READ_TIMEOUT = 0; // Infinite
+        // connection.setRequestProperty("Host", "192.168.1.75");
+
+        // iPhoto
+        {
+            // connection.setRequestProperty("Client-DPAP-Version", "1.1");
+            // connection.setRequestProperty("User-Agent", "iPhoto/9.4.3  (Macintosh; N; PPC)");
+        }
+
+        connection.setReadTimeout(READ_TIMEOUT);
+        connection.connect();
+
+        if (connection.getResponseCode() >= HttpURLConnection.HTTP_UNAUTHORIZED)
+            throw new Exception("HTTP Error Response Code: " + connection.getResponseCode());
+
+        // obtain the encoding returned by the server
+        final String encoding = connection.getContentEncoding();
+
+        InputStream inputStream = null;
+
+        // create the appropriate stream wrapper based on the encoding type
+        if (encoding != null && encoding.equalsIgnoreCase("gzip")) {
+            inputStream = new GZIPInputStream(connection.getInputStream());
+        } else if (encoding != null && encoding.equalsIgnoreCase("deflate")) {
+            inputStream = new InflaterInputStream(connection.getInputStream(), new Inflater(true));
+        } else {
+            inputStream = connection.getInputStream();
+        }
+
+        final ByteArrayOutputStream os = new ByteArrayOutputStream();
+        try {
+            int bytesRead;
+            while ((bytesRead = inputStream.read(buffer)) != -1) {
+                os.write(buffer, 0, bytesRead);
+            }
+        } finally {
+            os.flush();
+            os.close();
+            if (inputStream != null) {
+                inputStream.close();
+            }
+        }
+
+        return os.toByteArray();
+    }
+
+    private static final int READ_TIMEOUT = 0; // Infinite
 }
