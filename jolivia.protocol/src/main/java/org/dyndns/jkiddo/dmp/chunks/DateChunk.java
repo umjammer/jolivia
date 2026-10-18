@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,80 +27,70 @@
 
 package org.dyndns.jkiddo.dmp.chunks;
 
+import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.util.Date;
 
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapTypeDefinition;
-import java.lang.System.Logger;
+
 
 /**
  * This class is an implementation of a date chunk. The date is an integer int seconds since 1.1.1970.
- * 
+ *
  * @author Roger Kapsi
  */
-public abstract class DateChunk extends AbstractChunk
-{
+public abstract class DateChunk extends AbstractChunk {
 
-	private static final Logger logger = System.getLogger(DateChunk.class.getName());
+    private static final Logger logger = System.getLogger(DateChunk.class.getName());
 
-	public static final long MIN_VALUE = 0L;
-	public static final long MAX_VALUE = 0xFFFF_FFFFL;
+    public static final long MIN_VALUE = 0L;
+    public static final long MAX_VALUE = 0xFFFF_FFFFL;
 
-	protected long date;
+    protected long date;
 
-	public DateChunk(String type, String name, long date)
-	{
-		super(type, name);
-		setValue(date);
-	}
+    public DateChunk(String type, String name, long date) {
+        super(type, name);
+        setValue(date);
+    }
 
-	public long getValue()
-	{
-		return date & MAX_VALUE;
-	}
-	
-	public Date getValueAsDate()
-	{
-		return new Date(getValue() * 1000);
-	}
+    public long getValue() {
+        return date & MAX_VALUE;
+    }
 
-	public void setValue(long date)
-	{
-		this.date = checkDateRange(date);
-	}
+    public Date getValueAsDate() {
+        return new Date(getValue() * 1000);
+    }
 
-	/**
-	 * Checks if #MIN_VALUE <= value <= #MAX_VALUE and if not an IllegalArgumentException is thrown.
-	 */
-	public static long checkDateRange(long value) throws IllegalArgumentException
-	{
-		if (value < MIN_VALUE || value > MAX_VALUE)
+    public void setValue(long date) {
+        this.date = checkDateRange(date);
+    }
 
-		{
-             if (logger.isLoggable(Level.ERROR))
-                 logger.log(Level.ERROR, "Value is outside of Date range: {0}", value);
-		}
-		return value;
-	}
+    /**
+     * Checks if #MIN_VALUE <= value <= #MAX_VALUE and if not an IllegalArgumentException is thrown.
+     */
+    public static long checkDateRange(long value) throws IllegalArgumentException {
+        if (value < MIN_VALUE || value > MAX_VALUE) {
+            if (logger.isLoggable(Level.ERROR))
+                logger.log(Level.ERROR, "Value is outside of Date range: {0}", value);
+        }
+        return value;
+    }
 
-	/**
-	 * Returns {@see #DATE_TYPE}
-	 */
-	@Override
-	public DmapTypeDefinition getType()
-	{
-		return DmapTypeDefinition.DATE_TYPE;
-	}
+    /**
+     * Returns {@see #DATE_TYPE}
+     */
+    @Override
+    public DmapTypeDefinition getType() {
+        return DmapTypeDefinition.DATE_TYPE;
+    }
 
-	@Override
-	public String toString(int indent)
-	{
-		return indent(indent) + name + "(" + getContentCodeString() + "; date)=" + getValue();
-	}
-	
-	@Override
-	public void setObjectValue(Object object)
-	{
-		setValue((Long) object);
-	}
+    @Override
+    public String toString(int indent) {
+        return indent(indent) + name + "(" + getContentCodeString() + "; date)=" + getValue();
+    }
+
+    @Override
+    public void setObjectValue(Object object) {
+        setValue((Long) object);
+    }
 }

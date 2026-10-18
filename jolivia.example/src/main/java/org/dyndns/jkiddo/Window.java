@@ -17,6 +17,8 @@ import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.io.File;
 import java.io.IOException;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.net.URL;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -35,8 +37,6 @@ import com.google.gdata.util.ServiceException;
 import org.dyndns.jkiddo.logic.desk.DeskMusicStoreReader;
 import org.dyndns.jkiddo.logic.desk.GoogleStoreReader;
 import org.dyndns.jkiddo.logic.interfaces.IMusicStoreReader;
-import java.lang.System.Logger;
-import java.lang.System.Logger.Level;
 
 
 public class Window {
@@ -158,43 +158,43 @@ public class Window {
 
         btnNewButton_1 = new JButton("AWESOMENESS!");
         btnNewButton_1.addActionListener(actionEvent -> {
-			if (jolivia != null) {
-				jolivia.reRegister();
-				return;
-			}
+            if (jolivia != null) {
+                jolivia.reRegister();
+                return;
+            }
 
-			btnNewButton_1.setText("Publishing to all networks");
-			btnNewButton_1.setEnabled(false);
-			txtUsername.setEnabled(false);
-			pwdPassword.setEnabled(false);
-			btnNewButton.setEnabled(false);
-			textField.setEnabled(false);
-			chckbxUseGoogleMusic.setEnabled(false);
-			executor.execute(() -> {
-				try {
-					IMusicStoreReader reader;
-					if (chckbxUseGoogleMusic.isSelected()) {
-						reader = new GoogleStoreReader(txtUsername.getText(), new String(pwdPassword.getPassword()), androidId);
+            btnNewButton_1.setText("Publishing to all networks");
+            btnNewButton_1.setEnabled(false);
+            txtUsername.setEnabled(false);
+            pwdPassword.setEnabled(false);
+            btnNewButton.setEnabled(false);
+            textField.setEnabled(false);
+            chckbxUseGoogleMusic.setEnabled(false);
+            executor.execute(() -> {
+                try {
+                    IMusicStoreReader reader;
+                    if (chckbxUseGoogleMusic.isSelected()) {
+                        reader = new GoogleStoreReader(txtUsername.getText(), new String(pwdPassword.getPassword()), androidId);
 //								new GReporter(txtUsername.getText());
-					} else {
-						reader = new DeskMusicStoreReader(path);
+                    } else {
+                        reader = new DeskMusicStoreReader(path);
 //								new GReporter("local version");
-					}
-					jolivia = new Jolivia.JoliviaBuilder().port(4000).pairingCode(1337).musicStoreReader(reader).build();
-					jolivia.start();
-					btnNewButton_1.setText("Reregister to networks");
-					btnNewButton_1.setEnabled(true);
-				}
+                    }
+                    jolivia = new Jolivia.JoliviaBuilder().port(4000).pairingCode(1337).musicStoreReader(reader).build();
+                    jolivia.start();
+                    btnNewButton_1.setText("Reregister to networks");
+                    btnNewButton_1.setEnabled(true);
+                }
 				/*catch(InvalidCredentialsException ice)
 				{
 					JOptionPane.showMessageDialog(mainFormJolivia, "Don't! - Do it more right ..." + ice.getMessage());
 					resetGuiState();
 				}*/ catch (Exception e) {
-					logger.log(Level.ERROR, e.getMessage(), e);
-					onShutdown();
-				}
-			});
-		});
+                    logger.log(Level.ERROR, e.getMessage(), e);
+                    onShutdown();
+                }
+            });
+        });
         btnNewButton_1.setBounds(87, 184, 315, 34);
         mainFormJolivia.getContentPane().add(btnNewButton_1);
         setupGui();
@@ -203,21 +203,21 @@ public class Window {
     /**
      * Launch the application.
      *
-	 */
+     */
     public static void main(String[] args) {
         EventQueue.invokeLater(() -> {
-			try {
-				for (LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
-					if ("Nimbus".equals(info.getName())) {
-						UIManager.setLookAndFeel(info.getClassName());
-						break;
-					}
-				}
-				new Window(args);
-			} catch (Exception e) {
-				logger.log(Level.ERROR, e.getMessage(), e);
-			}
-		});
+            try {
+                for (LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
+                    if ("Nimbus".equals(info.getName())) {
+                        UIManager.setLookAndFeel(info.getClassName());
+                        break;
+                    }
+                }
+                new Window(args);
+            } catch (Exception e) {
+                logger.log(Level.ERROR, e.getMessage(), e);
+            }
+        });
     }
 
     private void resetGuiState() {
@@ -282,9 +282,9 @@ public class Window {
             PopupMenu popupMenu = new PopupMenu();
             MenuItem aboutMenuItem = new MenuItem("About");
             aboutMenuItem.addActionListener(evt -> {
-				aboutDialog.setLocationByPlatform(true);
-				aboutDialog.setVisible(true);
-			});
+                aboutDialog.setLocationByPlatform(true);
+                aboutDialog.setVisible(true);
+            });
             popupMenu.add(aboutMenuItem);
             MenuItem exitMenuItem = new MenuItem("Quit");
             exitMenuItem.addActionListener(evt -> onShutdown());

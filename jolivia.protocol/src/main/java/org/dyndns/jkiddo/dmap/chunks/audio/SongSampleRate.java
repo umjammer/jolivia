@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,37 +27,35 @@
 
 package org.dyndns.jkiddo.dmap.chunks.audio;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 
 /**
  * The sample rate of the Song in kHz.
- * 
+ *
  * @author Roger Kapsi
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.assr)
-public class SongSampleRate extends UIntChunk
-{
 
-	public static final int KHZ_44100 = 44100;
+@DMAPAnnotation(type = DmapChunkDefinition.assr)
+public class SongSampleRate extends UIntChunk {
 
-	/**
-	 * Creates a new SongSampleRate with 0 kHz You can change this value with {@see #setValue(int)}.
-	 */
-	public SongSampleRate()
-	{
-		this(KHZ_44100);
-	}
+    public static final int KHZ_44100 = 44100;
 
-	/**
-	 * Creates a new SongSampleRate with the assigned sample rate. You can change this value with {@see #setValue(int)}.
-	 * 
-	 * @param  rate the rate of this song in kHz.
-	 */
-	public SongSampleRate(long rate)
-	{
-		super("assr", "daap.songsamplerate", rate);
-	}
+    /**
+     * Creates a new SongSampleRate with 0 kHz You can change this value with {@see #setValue(int)}.
+     */
+    public SongSampleRate() {
+        this(KHZ_44100);
+    }
+
+    /**
+     * Creates a new SongSampleRate with the assigned sample rate. You can change this value with {@see #setValue(int)}.
+     *
+     * @param rate the rate of this song in kHz.
+     */
+    public SongSampleRate(long rate) {
+        super("assr", "daap.songsamplerate", rate);
+    }
 }

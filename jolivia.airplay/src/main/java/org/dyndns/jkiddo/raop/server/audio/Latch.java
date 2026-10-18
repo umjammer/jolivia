@@ -5,79 +5,71 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
-
+ *
  * AirReceiver is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
-
+ *
  * You should have received a copy of the GNU General Public License
  * along with AirReceiver.  If not, see <http://www.gnu.org/licenses/>.
  */
 
 package org.dyndns.jkiddo.raop.server.audio;
 
-public final class Latch<T>
-{
-	private final Object m_monitor;
-	private boolean m_ready;
-	private T m_value;
+public final class Latch<T> {
 
-	public Latch()
-	{
-		m_monitor = this;
-	}
+    private final Object m_monitor;
+    private boolean m_ready;
+    private T m_value;
 
-	public Latch(Object monitor)
-	{
-		m_monitor = monitor;
-	}
+    public Latch() {
+        m_monitor = this;
+    }
 
-	public void offer(T value) throws InterruptedException
-	{
-		synchronized(m_monitor)
-		{
-			/* Wait until the currently offered value is consumed */
-			while(m_ready)
-			{
-				m_monitor.wait();
+    public Latch(Object monitor) {
+        m_monitor = monitor;
+    }
 
-				/*
-				 * If there is a concurrent consume() and a concurrent offer() the concurrent offer()'s notify() might have hit us instead of the consumer. In this case we re-notify() hoping to eventually hit the consume():
-				 */
-				if(m_ready)
-					m_monitor.notify();
-			}
+    public void offer(T value) throws InterruptedException {
+        synchronized (m_monitor) {
+            /* Wait until the currently offered value is consumed */
+            while (m_ready) {
+                m_monitor.wait();
 
-			assert m_value == null;
-			m_value = value;
-			m_ready = true;
-			m_monitor.notify();
-		}
-	}
+                /*
+                 * If there is a concurrent consume() and a concurrent offer() the concurrent offer()'s notify() might have hit us instead of the consumer. In this case we re-notify() hoping to eventually hit the consume():
+                 */
+                if (m_ready)
+                    m_monitor.notify();
+            }
 
-	public T consume() throws InterruptedException
-	{
-		synchronized(m_monitor)
-		{
-			/* Wait until a value is offered */
-			while(!m_ready)
-			{
-				m_monitor.wait();
+            assert m_value == null;
+            m_value = value;
+            m_ready = true;
+            m_monitor.notify();
+        }
+    }
 
-				/*
-				 * If there is a concurrent consume() and a concurrent offer() the concurrent consume()'s notify() might have hit us instead of the offer(). In this case we re-notify() hoping to eventually hit the offer():
-				 */
-				if(!m_ready)
-					m_monitor.notify();
-			}
+    public T consume() throws InterruptedException {
+        synchronized (m_monitor) {
+            /* Wait until a value is offered */
+            while (!m_ready) {
+                m_monitor.wait();
 
-			T value = m_value;
-			m_value = null;
-			m_ready = false;
-			m_monitor.notify();
+                /*
+                 * If there is a concurrent consume() and a concurrent offer() the concurrent consume()'s notify() might have hit us instead of the offer(). In this case we re-notify() hoping to eventually hit the offer():
+                 */
+                if (!m_ready)
+                    m_monitor.notify();
+            }
 
-			return value;
-		}
-	}
+            T value = m_value;
+            m_value = null;
+            m_ready = false;
+            m_monitor.notify();
+
+            return value;
+        }
+    }
 }

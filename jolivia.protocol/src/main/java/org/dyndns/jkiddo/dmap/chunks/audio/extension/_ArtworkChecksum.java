@@ -4,17 +4,15 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 
-@DMAPAnnotation(type=DmapChunkDefinition.aeCS)
-public class _ArtworkChecksum extends UIntChunk
-{
 
-	public _ArtworkChecksum()
-	{
-		this(0);
-	}
+@DMAPAnnotation(type = DmapChunkDefinition.aeCS)
+public class _ArtworkChecksum extends UIntChunk {
 
-	public _ArtworkChecksum(int i)
-	{
-		super("aeCS", "com.apple.itunes.artworkchecksum", i);
-	}
+    public _ArtworkChecksum() {
+        this(0);
+    }
+
+    public _ArtworkChecksum(int i) {
+        super("aeCS", "com.apple.itunes.artworkchecksum", i);
+    }
 }

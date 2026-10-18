@@ -4,13 +4,16 @@ import java.awt.FlowLayout;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.util.Collection;
-
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 
+import com.google.common.base.Function;
+import com.google.common.base.Joiner;
+import com.google.common.collect.Collections2;
+import com.google.common.collect.Lists;
 import org.dyndns.jkiddo.dmap.chunks.audio.BaseContainer;
 import org.dyndns.jkiddo.dmap.chunks.audio.DatabaseContainerns;
 import org.dyndns.jkiddo.dmap.chunks.audio.DatabaseItems;
@@ -24,97 +27,85 @@ import org.dyndns.jkiddo.dmp.chunks.media.ServerInfoResponse;
 import org.dyndns.jkiddo.dpap.chunks.picture.FileData;
 import org.dyndns.jkiddo.service.daap.client.RequestHelper;
 
-import com.google.common.base.Function;
-import com.google.common.base.Joiner;
-import com.google.common.collect.Collections2;
-import com.google.common.collect.Lists;
 
-public class TestImage
-{
+public class TestImage {
 
-	private final String host;
-	private final Integer port;
-	private Integer sessionId;
+    private final String host;
+    private final Integer port;
+    private Integer sessionId;
 
-	public TestImage()
-	{
+    public TestImage() {
 //		host = "192.168.1.75";
 //		host = "192.168.1.26";
-		 host = "localhost";
+        host = "localhost";
 //		 port = 8770;
-		port = 3689;
-	}
+        port = 3689;
+    }
 
-	//@Test
-	public void testSession() throws Exception
-	{
-		// -----------------------------------------------------------------------------------------------------
-		ServerInfoResponse serverInfoResponse = RequestHelper.requestParsed(String.format("%s/server-info", this.getRequestBase()));
+    //@Test
+    public void testSession() throws Exception {
+        // -----------------------------------------------------------------------------------------------------
+        ServerInfoResponse serverInfoResponse = RequestHelper.requestParsed(String.format("%s/server-info", this.getRequestBase()));
 
-		LoginResponse loginResponse = RequestHelper.requestParsed(String.format("%s/login", this.getRequestBase()));
+        LoginResponse loginResponse = RequestHelper.requestParsed(String.format("%s/login", this.getRequestBase()));
 
-		sessionId = loginResponse.getSessionId().getValue();
+        sessionId = loginResponse.getSessionId().getValue();
 
-		// http://192.168.254.128:3689/databases?session-id=1301749047
-		ServerDatabases serverDatabases = RequestHelper.requestParsed(String.format("%s/databases?session-id=%s", this.getRequestBase(), this.sessionId));
+        // http://192.168.254.128:3689/databases?session-id=1301749047
+        ServerDatabases serverDatabases = RequestHelper.requestParsed(String.format("%s/databases?session-id=%s", this.getRequestBase(), this.sessionId));
 
-		// For now, the LocalDatabase is sufficient
-		ListingItem localDatabase = serverDatabases.getListing().getListingItems().iterator().next();
+        // For now, the LocalDatabase is sufficient
+        ListingItem localDatabase = serverDatabases.getListing().getListingItems().iterator().next();
 
-		String databaseName = localDatabase.getSpecificChunk(ItemName.class).getValue();
-		int databaseId = localDatabase.getSpecificChunk(ItemId.class).getValue();
+        String databaseName = localDatabase.getSpecificChunk(ItemName.class).getValue();
+        int databaseId = localDatabase.getSpecificChunk(ItemId.class).getValue();
 
-		DatabaseContainerns containers = RequestHelper.requestParsed(String.format("%s/databases/%d/containers?session-id=%s", this.getRequestBase(), databaseId, this.sessionId));
-		int containerId = containers.getListing().getSingleListingItemContainingClass(BaseContainer.class).getSpecificChunk(ItemId.class).getValue();
-		// fetch playlists to find the overall magic "Music" playlist
-		ItemsContainer items = RequestHelper.requestParsed(String.format("%s/databases/%d/containers/%d/items?session-id=%s&meta=dpap.aspectratio,dmap.itemid,dmap.itemname,dpap.imagefilename,dpap.imagefilesize,dpap.creationdate,dpap.imagepixelwidth,dpap.imagepixelheight,dpap.imageformat,dpap.imagerating,dpap.imagecomments,dpap.imagelargefilesize&type=photo", this.getRequestBase(), databaseId, containerId, this.sessionId));
-		// -----------------------------------------------------------------------------------------------------
+        DatabaseContainerns containers = RequestHelper.requestParsed(String.format("%s/databases/%d/containers?session-id=%s", this.getRequestBase(), databaseId, this.sessionId));
+        int containerId = containers.getListing().getSingleListingItemContainingClass(BaseContainer.class).getSpecificChunk(ItemId.class).getValue();
+        // fetch playlists to find the overall magic "Music" playlist
+        ItemsContainer items = RequestHelper.requestParsed(String.format("%s/databases/%d/containers/%d/items?session-id=%s&meta=dpap.aspectratio,dmap.itemid,dmap.itemname,dpap.imagefilename,dpap.imagefilesize,dpap.creationdate,dpap.imagepixelwidth,dpap.imagepixelheight,dpap.imageformat,dpap.imagerating,dpap.imagecomments,dpap.imagelargefilesize&type=photo", this.getRequestBase(), databaseId, containerId, this.sessionId));
+        // -----------------------------------------------------------------------------------------------------
 
-		Collection<String> itemIds = Collections2.transform(Lists.newArrayList(items.getListing().getListingItems()), new Function<ListingItem, String>() {
+        Collection<String> itemIds = Collections2.transform(Lists.newArrayList(items.getListing().getListingItems()), new Function<ListingItem, String>() {
 
-			@Override
-			@Nullable
-			public String apply(@Nullable ListingItem input)
-			{
-				return "'dmap.itemid:" + input.getSpecificChunk(ItemId.class).getValue() + "'";
-			}
-		});
-		
-		itemIds = Lists.newArrayList("'dmap.itemid:1024'","'dmap.itemid:1025'","'dmap.itemid:1026'","'dmap.itemid:1027'","'dmap.itemid:1028'");
+            @Override
+            @Nullable
+            public String apply(@Nullable ListingItem input) {
+                return "'dmap.itemid:" + input.getSpecificChunk(ItemId.class).getValue() + "'";
+            }
+        });
 
-		String queryIds = Joiner.on(",").join(itemIds);
-		
-		// Get thumbs
-		DatabaseItems queriedItem = RequestHelper.requestParsed(String.format("%s/databases/%d/items?session-id=%s&meta=dpap.thumb,dmap.itemid,dpap.filedata&query=(" + queryIds + ")", this.getRequestBase(), databaseId, this.sessionId));
-		for(ListingItem li : queriedItem.getListing().getListingItems())
-		{
-			BufferedImage image = ImageIO.read(new ByteArrayInputStream(li.getSpecificChunk(FileData.class).getValue()));
-			JFrame frame = new JFrame();
-			frame.getContentPane().setLayout(new FlowLayout());
-			frame.getContentPane().add(new JLabel(new ImageIcon(image)));
-			frame.pack();
-			frame.setVisible(true);
-		}
+        itemIds = Lists.newArrayList("'dmap.itemid:1024'", "'dmap.itemid:1025'", "'dmap.itemid:1026'", "'dmap.itemid:1027'", "'dmap.itemid:1028'");
 
-		// Get hires
-		for(String id : itemIds)
-		{
-			DatabaseItems hiresItems = RequestHelper.requestParsed(String.format("%s/databases/%d/items?session-id=%s&meta=dpap.hires,dmap.itemid,dpap.filedata&query=(" + id + ")", this.getRequestBase(), databaseId, this.sessionId));
-			for(ListingItem li : hiresItems.getListing().getListingItems())
-			{
-				BufferedImage image = ImageIO.read(new ByteArrayInputStream(li.getSpecificChunk(FileData.class).getValue()));
-				JFrame frame = new JFrame();
-				frame.getContentPane().setLayout(new FlowLayout());
-				frame.getContentPane().add(new JLabel(new ImageIcon(image)));
-				frame.pack();
-				frame.setVisible(true);
-			}
-		}
-		System.out.println("Done");
-	}
+        String queryIds = Joiner.on(",").join(itemIds);
 
-	private String getRequestBase()
-	{
-		return String.format("http://%s:%d", host, port);
-	}
+        // Get thumbs
+        DatabaseItems queriedItem = RequestHelper.requestParsed(String.format("%s/databases/%d/items?session-id=%s&meta=dpap.thumb,dmap.itemid,dpap.filedata&query=(" + queryIds + ")", this.getRequestBase(), databaseId, this.sessionId));
+        for (ListingItem li : queriedItem.getListing().getListingItems()) {
+            BufferedImage image = ImageIO.read(new ByteArrayInputStream(li.getSpecificChunk(FileData.class).getValue()));
+            JFrame frame = new JFrame();
+            frame.getContentPane().setLayout(new FlowLayout());
+            frame.getContentPane().add(new JLabel(new ImageIcon(image)));
+            frame.pack();
+            frame.setVisible(true);
+        }
+
+        // Get hires
+        for (String id : itemIds) {
+            DatabaseItems hiresItems = RequestHelper.requestParsed(String.format("%s/databases/%d/items?session-id=%s&meta=dpap.hires,dmap.itemid,dpap.filedata&query=(" + id + ")", this.getRequestBase(), databaseId, this.sessionId));
+            for (ListingItem li : hiresItems.getListing().getListingItems()) {
+                BufferedImage image = ImageIO.read(new ByteArrayInputStream(li.getSpecificChunk(FileData.class).getValue()));
+                JFrame frame = new JFrame();
+                frame.getContentPane().setLayout(new FlowLayout());
+                frame.getContentPane().add(new JLabel(new ImageIcon(image)));
+                frame.pack();
+                frame.setVisible(true);
+            }
+        }
+        System.out.println("Done");
+    }
+
+    private String getRequestBase() {
+        return String.format("http://%s:%d", host, port);
+    }
 }

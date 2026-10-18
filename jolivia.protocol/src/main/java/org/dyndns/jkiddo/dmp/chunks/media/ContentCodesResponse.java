@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -33,28 +33,26 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.Chunk;
 import org.dyndns.jkiddo.dmp.chunks.ContainerChunk;
+
+
 /**
  * The ContentCodesResponse is a list of ContentCodes-Numbers, Names and Types. It is needed to build a list of capabilities of the Server which is send to the client...
- * 
+ *
  * @author Roger Kapsi
  */
 
-@DMAPAnnotation(type=DmapChunkDefinition.mccr)
-public class ContentCodesResponse extends ContainerChunk
-{
+@DMAPAnnotation(type = DmapChunkDefinition.mccr)
+public class ContentCodesResponse extends ContainerChunk {
 
-	public ContentCodesResponse()
-	{
-		super("mccr", "dmap.contentcodesresponse");
-	}
+    public ContentCodesResponse() {
+        super("mccr", "dmap.contentcodesresponse");
+    }
 
-	public Collection<? extends Chunk> getChuncks()
-	{
-		return collection;
-	}
-	
-	public Iterable<Dictionary> getDictionaries()
-	{
-		return getMultipleChunks(Dictionary.class);
-	}
+    public Collection<? extends Chunk> getChuncks() {
+        return collection;
+    }
+
+    public Iterable<Dictionary> getDictionaries() {
+        return getMultipleChunks(Dictionary.class);
+    }
 }

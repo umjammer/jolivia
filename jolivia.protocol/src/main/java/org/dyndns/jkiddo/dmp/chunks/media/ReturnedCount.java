@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,28 +27,26 @@
 
 package org.dyndns.jkiddo.dmp.chunks.media;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 
 /**
  * The number of items (e.g. the number of Songs in a Playlist) a DAAP response has. This chunk usually appears together with SpecifiedTotalCount.
- * 
- * @see SpecifiedTotalCount
+ *
  * @author Roger Kapsi
+ * @see SpecifiedTotalCount
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.mrco)
-public class ReturnedCount extends UIntChunk
-{
 
-	public ReturnedCount()
-	{
-		this(0);
-	}
+@DMAPAnnotation(type = DmapChunkDefinition.mrco)
+public class ReturnedCount extends UIntChunk {
 
-	public ReturnedCount(long count)
-	{
-		super("mrco", "dmap.returnedcount", count);
-	}
+    public ReturnedCount() {
+        this(0);
+    }
+
+    public ReturnedCount(long count) {
+        super("mrco", "dmap.returnedcount", count);
+    }
 }

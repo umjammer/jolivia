@@ -5,23 +5,24 @@ import java.sql.SQLException;
 import org.dyndns.jkiddo.dmp.chunks.media.AuthenticationMethod;
 import org.dyndns.jkiddo.dmp.chunks.media.Listing;
 
-public interface IItemManager
-{
-	AuthenticationMethod.PasswordMethod getAuthenticationMethod();
 
-	long getSessionId(String remoteHost);
+public interface IItemManager {
 
-	void waitForUpdate();
+    AuthenticationMethod.PasswordMethod getAuthenticationMethod();
 
-	long getRevision(String remoteHost, long sessionId);
+    long getSessionId(String remoteHost);
 
-	Listing getDatabases() throws SQLException;
+    void waitForUpdate();
 
-	byte[] getItemAsByteArray(long databaseId, long itemId);
-	
-	Listing getContainers(long databaseId, Iterable<String> parameters) throws SQLException;
-	
-	Listing getMediaItems(long databaseId, long containerId, Iterable<String> parameters) throws SQLException;
+    long getRevision(String remoteHost, long sessionId);
 
-	Listing getMediaItems(long databaseId, Iterable<String> parameters) throws SQLException;
+    Listing getDatabases() throws SQLException;
+
+    byte[] getItemAsByteArray(long databaseId, long itemId);
+
+    Listing getContainers(long databaseId, Iterable<String> parameters) throws SQLException;
+
+    Listing getMediaItems(long databaseId, long containerId, Iterable<String> parameters) throws SQLException;
+
+    Listing getMediaItems(long databaseId, Iterable<String> parameters) throws SQLException;
 }

@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -29,85 +29,85 @@ package org.dyndns.jkiddo.dmp.chunks;
 
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapTypeDefinition;
 
+
 /**
  * A Chuck is a tagged value (key/value pair). Chunks can either contain other Chunks or data of various types.
- * 
+ *
  * @author Roger Kapsi
  */
-public interface Chunk
-{
+public interface Chunk {
 
-	// Note this is technically a char as known
-	// from C. An 8 bit unsigned value.
-	/** Type for unsigned byte Chunks */
+    // Note this is technically a char as known
+    // from C. An 8 bit unsigned value.
+    /** Type for unsigned byte Chunks */
     int U_BYTE_TYPE = DmapTypeDefinition.U_BYTE_TYPE.getType();
 
-	/** Type for signed byte Chunks */
+    /** Type for signed byte Chunks */
     int BYTE_TYPE = DmapTypeDefinition.BYTE_TYPE.getType();
 
-	/** Length of byte Chunks */
+    /** Length of byte Chunks */
     int BYTE_LENGTH = DmapTypeDefinition.BYTE_TYPE.getLength();
 
-	/** Type for unsigned short Chunks */
+    /** Type for unsigned short Chunks */
     int U_SHORT_TYPE = DmapTypeDefinition.U_SHORT_TYPE.getType();
 
-	/** Type for signed short Chunks */
+    /** Type for signed short Chunks */
     int SHORT_TYPE = DmapTypeDefinition.SHORT_TYPE.getType();
 
-	/** Length of short chunks */
+    /** Length of short chunks */
     int SHORT_LENGTH = DmapTypeDefinition.SHORT_TYPE.getLength();
 
-	/** Type for unsigned int Chunks */
+    /** Type for unsigned int Chunks */
     int U_INT_TYPE = DmapTypeDefinition.U_INT_TYPE.getType();
 
-	/** Type for signed int Chunks */
+    /** Type for signed int Chunks */
     int INT_TYPE = DmapTypeDefinition.INT_TYPE.getType();
 
-	/** Length of int chunks */
+    /** Length of int chunks */
     int INT_LENGTH = DmapTypeDefinition.INT_TYPE.getLength();
 
-	/** Type for unsigned long Chunks */
+    /** Type for unsigned long Chunks */
     int U_LONG_TYPE = DmapTypeDefinition.U_LONG_TYPE.getType();
 
-	/** Type for long Chunks */
+    /** Type for long Chunks */
     int LONG_TYPE = DmapTypeDefinition.LONG_TYPE.getType();
 
-	/** Length of long chunks */
+    /** Length of long chunks */
     int LONG_LENGTH = DmapTypeDefinition.LONG_TYPE.getLength();
 
-	/** Type for String Chunks (encoded as UTF-8) */
+    /** Type for String Chunks (encoded as UTF-8) */
     int STRING_TYPE = DmapTypeDefinition.STRING_TYPE.getType();
 
-	/** Type for Date Chunks (Time in <u>seconds</u> since 1970) */
+    /** Type for Date Chunks (Time in <u>seconds</u> since 1970) */
     int DATE_TYPE = DmapTypeDefinition.DATE_TYPE.getType();
 
-	/** Length of date chunks */
+    /** Length of date chunks */
     int DATE_LENGTH = DmapTypeDefinition.DATE_TYPE.getLength();
 
-	/**
-	 * Type for Version Chunks (an int value split up into major, minor and patch level)
-	 */
+    /**
+     * Type for Version Chunks (an int value split up into major, minor and patch level)
+     */
     int VERSION_TYPE = DmapTypeDefinition.VERSION_TYPE.getType();
 
-	/** Length of version chunks */
+    /** Length of version chunks */
     int VERSION_LENGTH = DmapTypeDefinition.VERSION_TYPE.getLength();
 
-	/** Type for Container Chunks. Chunks that contain other Chunks */
+    /** Type for Container Chunks. Chunks that contain other Chunks */
     int CONTAINER_TYPE = DmapTypeDefinition.CONTAINER_TYPE.getType();
 
-	int RAW_TYPE = DmapTypeDefinition.RAW_TYPE.getType();
+    int RAW_TYPE = DmapTypeDefinition.RAW_TYPE.getType();
 
-	/** */
+    /**  */
     int getContentCode();
 
-	/** */
+    /**  */
     String getContentCodeString();
 
-	/** */
+    /**  */
     String getName();
 
-	/**
-	 * Returns the type of this Chunk. For example {@see #BOOLEAN_TYPE}.
-	 */
+    /**
+     * Returns the type of this Chunk. For example {@see #BOOLEAN_TYPE}.
+     */
     DmapTypeDefinition getType();
 }

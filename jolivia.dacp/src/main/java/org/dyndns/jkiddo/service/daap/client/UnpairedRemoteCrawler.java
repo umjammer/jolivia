@@ -1,5 +1,6 @@
 package org.dyndns.jkiddo.service.daap.client;
 
+import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.net.ConnectException;
 import java.net.Inet6Address;
@@ -7,105 +8,105 @@ import java.net.InetAddress;
 import java.net.SocketTimeoutException;
 import java.util.HashMap;
 import java.util.Map;
-
-import jakarta.inject.Inject;
-import jakarta.inject.Named;
 import javax.jmdns.JmDNS;
 import javax.jmdns.NetworkTopologyEvent;
 import javax.jmdns.ServiceEvent;
 import javax.jmdns.impl.JmDNSImpl;
 
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
 import org.dyndns.jkiddo.IDiscoverer;
 import org.dyndns.jkiddo.dmcp.chunks.media.PairingContainer;
 import org.dyndns.jkiddo.service.dacp.client.ITouchRemoteResource;
 import org.dyndns.jkiddo.service.dacp.client.TouchRemoteResource;
 import org.dyndns.jkiddo.service.dmap.Util;
 import org.dyndns.jkiddo.zeroconf.IZeroconfManager;
-import java.lang.System.Logger;
+
 
 public class UnpairedRemoteCrawler implements IDiscoverer {
-	private static final Logger logger = System.getLogger(UnpairedRemoteCrawler.class.getName());
 
-	public static final String SERVICE_PORT_NAME = "SERVICE_PORT_NAME";
+    private static final Logger logger = System.getLogger(UnpairedRemoteCrawler.class.getName());
 
-	private final IZeroconfManager mDNS;
-	private final Map<JmDNS, InetAddress> interfaces = new HashMap<>();
+    public static final String SERVICE_PORT_NAME = "SERVICE_PORT_NAME";
 
-	private final Integer port;
+    private final IZeroconfManager mDNS;
+    private final Map<JmDNS, InetAddress> interfaces = new HashMap<>();
 
-	private final String serviceGuid;
+    private final Integer port;
 
-	@Inject
-	public UnpairedRemoteCrawler(IZeroconfManager mDNS,
+    private final String serviceGuid;
+
+    @Inject
+    public UnpairedRemoteCrawler(IZeroconfManager mDNS,
                                  IClientSessionListener clientSessionListener,
                                  @Named(SERVICE_PORT_NAME) Integer port, @Named(Util.APPLICATION_NAME) String name) {
-		this.mDNS = mDNS;
-		this.port = port;
-		this.serviceGuid = Util.toServiceGuid(name);
-		this.mDNS.addServiceListener(ITouchRemoteResource.TOUCH_REMOTE_CLIENT,
-				this);
-		this.mDNS.addNetworkTopologyListener(this);
-		
-	}
+        this.mDNS = mDNS;
+        this.port = port;
+        this.serviceGuid = Util.toServiceGuid(name);
+        this.mDNS.addServiceListener(ITouchRemoteResource.TOUCH_REMOTE_CLIENT,
+                this);
+        this.mDNS.addNetworkTopologyListener(this);
 
-	@Override
-	public void serviceAdded(ServiceEvent event) {
+    }
+
+    @Override
+    public void serviceAdded(ServiceEvent event) {
         logger.log(Level.INFO, "ADD: {0}", event.getDNS().getServiceInfo(event.getType(),
                 event.getName()));
-	}
+    }
 
-	@Override
-	public void serviceRemoved(ServiceEvent event) {
+    @Override
+    public void serviceRemoved(ServiceEvent event) {
         logger.log(Level.DEBUG, "REMOVE: {0}", event.getName());
-	}
+    }
 
-	@Override
-	public void serviceResolved(ServiceEvent event) {
+    @Override
+    public void serviceResolved(ServiceEvent event) {
         logger.log(Level.INFO, "ADD: {0}", event.getDNS().getServiceInfo(event.getType(),
                 event.getName()));
 
-		try {
-			if (event.getInfo().getPort() != port
-					&& ((JmDNSImpl) event.getSource()).getGroup() instanceof Inet6Address)
+        try {
+            if (event.getInfo().getPort() != port
+                    && ((JmDNSImpl) event.getSource()).getGroup() instanceof Inet6Address)
 
-				for (int i = 0; i < 10000; i++) {
-					try {
-						String path = event.getInfo().getURLs("http")[0]
-								+ "/pair?pairingcode="
-								+ TouchRemoteResource.expectedPairingCode(
-										i,
-										event.getInfo().getPropertyString(
-												"Pair")) + "&servicename="
-								+ serviceGuid;
-						PairingContainer o = RequestHelper.requestParsed(path, false);
-						break;
-					} catch (ConnectException | SocketTimeoutException e) {
-						break;
-					} catch (Exception e) {
-						logger.log(Level.ERROR, e.getMessage(), e);
-					}
-				}
+                for (int i = 0; i < 10000; i++) {
+                    try {
+                        String path = event.getInfo().getURLs("http")[0]
+                                + "/pair?pairingcode="
+                                + TouchRemoteResource.expectedPairingCode(
+                                i,
+                                event.getInfo().getPropertyString(
+                                        "Pair")) + "&servicename="
+                                + serviceGuid;
+                        PairingContainer o = RequestHelper.requestParsed(path, false);
+                        break;
+                    } catch (ConnectException | SocketTimeoutException e) {
+                        break;
+                    } catch (Exception e) {
+                        logger.log(Level.ERROR, e.getMessage(), e);
+                    }
+                }
 
-		} catch (Exception e) {
-			logger.log(Level.ERROR, e.getMessage(), e);
-		}
-	}
+        } catch (Exception e) {
+            logger.log(Level.ERROR, e.getMessage(), e);
+        }
+    }
 
-	@Override
-	public void inetAddressAdded(NetworkTopologyEvent event) {
-		JmDNS mdns = event.getDNS();
-		InetAddress address = event.getInetAddress();
+    @Override
+    public void inetAddressAdded(NetworkTopologyEvent event) {
+        JmDNS mdns = event.getDNS();
+        InetAddress address = event.getInetAddress();
         logger.log(Level.INFO, "Registered PairedRemoteDiscoverer @ {0}", address.getHostAddress());
-		mdns.addServiceListener(ITouchRemoteResource.TOUCH_REMOTE_CLIENT, this);
-		interfaces.put(mdns, address);
-	}
+        mdns.addServiceListener(ITouchRemoteResource.TOUCH_REMOTE_CLIENT, this);
+        interfaces.put(mdns, address);
+    }
 
-	@Override
-	public void inetAddressRemoved(NetworkTopologyEvent event) {
-		JmDNS mdns = event.getDNS();
-		mdns.removeServiceListener(ITouchRemoteResource.TOUCH_REMOTE_CLIENT,
-				this);
-		mdns.unregisterAllServices();
-		interfaces.remove(mdns);
-	}
+    @Override
+    public void inetAddressRemoved(NetworkTopologyEvent event) {
+        JmDNS mdns = event.getDNS();
+        mdns.removeServiceListener(ITouchRemoteResource.TOUCH_REMOTE_CLIENT,
+                this);
+        mdns.unregisterAllServices();
+        interfaces.remove(mdns);
+    }
 }

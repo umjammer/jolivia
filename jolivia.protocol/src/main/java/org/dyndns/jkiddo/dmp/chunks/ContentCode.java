@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -32,20 +32,19 @@ import org.dyndns.jkiddo.dmp.chunks.media.ContentCodesNumber;
 import org.dyndns.jkiddo.dmp.chunks.media.ContentCodesType;
 import org.dyndns.jkiddo.dmp.chunks.media.Dictionary;
 
+
 /**
  * A content code is essentially a description of a chunk.
- * 
+ *
  * @author Roger Kapsi
  */
-public final class ContentCode extends Dictionary
-{
+public final class ContentCode extends Dictionary {
 
-	public ContentCode(int type, String name, int value)
-	{
-		super();
+    public ContentCode(int type, String name, int value) {
+        super();
 
-		add(new ContentCodesNumber(type));
-		add(new ContentCodesName(name));
-		add(new ContentCodesType(value));
-	}
+        add(new ContentCodesNumber(type));
+        add(new ContentCodesName(name));
+        add(new ContentCodesType(value));
+    }
 }

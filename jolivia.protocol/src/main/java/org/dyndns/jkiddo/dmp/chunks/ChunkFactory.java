@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -30,79 +30,68 @@ package org.dyndns.jkiddo.dmp.chunks;
 import java.nio.ByteBuffer;
 import java.util.Map;
 
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableMap.Builder;
 import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.ProtocolViolationException;
 import org.dyndns.jkiddo.dmp.util.DmapUtil;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableMap.Builder;
 
-public final class ChunkFactory
-{
-	private static final ImmutableMap<Integer, DMAPAnnotation> calculatedMap;
+public final class ChunkFactory {
 
-	static
-	{
-		Builder<Integer, DMAPAnnotation> table = new ImmutableMap.Builder<>();
-		for( DmapChunkDefinition enumDefinitions : IDmapProtocolDefinition.DmapChunkDefinition.values())
-		{
-			DMAPAnnotation dmapAnnotation = enumDefinitions.getClazz().getAnnotation(DMAPAnnotation.class);
-			if(dmapAnnotation == null)
-			{
-				throw new RuntimeException("No matching annotation found for class: '" + enumDefinitions.getClazz() + "'");
-			}
+    private static final ImmutableMap<Integer, DMAPAnnotation> calculatedMap;
 
-			int shortNameAsInt = dmapAnnotation.hash();
-			if(shortNameAsInt == -1)
-				shortNameAsInt = DmapUtil.toContentCodeNumber(dmapAnnotation.type().getShortname());
+    static {
+        Builder<Integer, DMAPAnnotation> table = new ImmutableMap.Builder<>();
+        for (DmapChunkDefinition enumDefinitions : IDmapProtocolDefinition.DmapChunkDefinition.values()) {
+            DMAPAnnotation dmapAnnotation = enumDefinitions.getClazz().getAnnotation(DMAPAnnotation.class);
+            if (dmapAnnotation == null) {
+                throw new RuntimeException("No matching annotation found for class: '" + enumDefinitions.getClazz() + "'");
+            }
 
-			table.put(shortNameAsInt, dmapAnnotation);
-			
-		}
-		calculatedMap = table.build();
-	}
-	
-	public ChunkFactory() {
-	}
+            int shortNameAsInt = dmapAnnotation.hash();
+            if (shortNameAsInt == -1)
+                shortNameAsInt = DmapUtil.toContentCodeNumber(dmapAnnotation.type().getShortname());
 
-	public Map<Integer, DMAPAnnotation> getCalculatedMap()
-	{
-		return calculatedMap;
-	}
-	
-	private Class<? extends Chunk> getChunkClass(int contentCode) throws ProtocolViolationException
-	{
-		try
-		{
-			return calculatedMap.get(contentCode).type().getClazz();
-		}
-		catch(Exception err)
-		{
-			throw new ProtocolViolationException("Content code: " + contentCode + " not found. Hash is 0x" + contentCode, err);
-		}
-	}
-	
-	@SuppressWarnings("unchecked")
-	public <T extends Chunk> T newChunk(String contentCode) throws ProtocolViolationException
-	{
-		Class<? extends Chunk> clazz = getChunkClass(stringReadAsInt(contentCode));
-		try {
-			return (T) clazz.newInstance();
-		} catch (Exception e) {
-			throw new RuntimeException(e);
-		}
-	}
-	
-	public static int stringReadAsInt(String s)
-	{
-		ByteBuffer buffer = ByteBuffer.allocate(s.length());
-		for(int i = 0; i < s.length(); i++)
-		{
-			buffer.put((byte) s.charAt(i));
-		}
-		buffer.position(0);
-		return buffer.getInt();
-	}
+            table.put(shortNameAsInt, dmapAnnotation);
+
+        }
+        calculatedMap = table.build();
+    }
+
+    public ChunkFactory() {
+    }
+
+    public Map<Integer, DMAPAnnotation> getCalculatedMap() {
+        return calculatedMap;
+    }
+
+    private Class<? extends Chunk> getChunkClass(int contentCode) throws ProtocolViolationException {
+        try {
+            return calculatedMap.get(contentCode).type().getClazz();
+        } catch (Exception err) {
+            throw new ProtocolViolationException("Content code: " + contentCode + " not found. Hash is 0x" + contentCode, err);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T extends Chunk> T newChunk(String contentCode) throws ProtocolViolationException {
+        Class<? extends Chunk> clazz = getChunkClass(stringReadAsInt(contentCode));
+        try {
+            return (T) clazz.newInstance();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static int stringReadAsInt(String s) {
+        ByteBuffer buffer = ByteBuffer.allocate(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            buffer.put((byte) s.charAt(i));
+        }
+        buffer.position(0);
+        return buffer.getInt();
+    }
 }

@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,39 +27,37 @@
 
 package org.dyndns.jkiddo.dmap.chunks.audio;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.SByteChunk;
 
 /**
  * The relative loudness of the Song to the main volume adjuster. You can increase or decrease the loundness by +/- 100%.
- * 
+ *
  * @author Roger Kapsi
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.asrv)
-public class SongRelativeVolume extends SByteChunk
-{
 
-	/** Decrease the volume by 100% */
-	public static final int MIN_VALUE = -100;
+@DMAPAnnotation(type = DmapChunkDefinition.asrv)
+public class SongRelativeVolume extends SByteChunk {
 
-	/** Do not increase or decrease the sound volume */
-	public static final int NONE = 0;
+    /** Decrease the volume by 100% */
+    public static final int MIN_VALUE = -100;
 
-	/** Increase the volume by 100% */
-	public static final int MAX_VALUE = 100;
+    /** Do not increase or decrease the sound volume */
+    public static final int NONE = 0;
 
-	public SongRelativeVolume()
-	{
-		this(0);
-	}
+    /** Increase the volume by 100% */
+    public static final int MAX_VALUE = 100;
 
-	/**
-	 * @param  volume the relative volume
-	 */
-	public SongRelativeVolume(int volume)
-	{
-		super("asrv", "daap.songrelativevolume", volume);
-	}
+    public SongRelativeVolume() {
+        this(0);
+    }
+
+    /**
+     * @param volume the relative volume
+     */
+    public SongRelativeVolume(int volume) {
+        super("asrv", "daap.songrelativevolume", volume);
+    }
 }

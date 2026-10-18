@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,31 +27,29 @@
 
 package org.dyndns.jkiddo.dmap.chunks.audio.extension;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 
 /**
  * ITMS Genre ID
- * 
+ *
  * @author Roger Kapsi
  * @since iTunes 4.5
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.aeGI)
-public class ITMSGenreId extends UIntChunk
-{
 
-	public static final int ROCK = 0x15;
+@DMAPAnnotation(type = DmapChunkDefinition.aeGI)
+public class ITMSGenreId extends UIntChunk {
 
-	/** Creates a new instance of ITMSGenreId */
-	public ITMSGenreId()
-	{
-		this(0);
-	}
+    public static final int ROCK = 0x15;
 
-	public ITMSGenreId(long genreId)
-	{
-		super("aeGI", "com.apple.itunes.itms-genreid", genreId);
-	}
+    /** Creates a new instance of ITMSGenreId */
+    public ITMSGenreId() {
+        this(0);
+    }
+
+    public ITMSGenreId(long genreId) {
+        super("aeGI", "com.apple.itunes.itms-genreid", genreId);
+    }
 }

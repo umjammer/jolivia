@@ -1,10 +1,10 @@
 package org.dyndns.jkiddo.raop.client.command;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Map;
-import java.util.HashMap;
-import java.util.logging.Logger;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.logging.Logger;
 
 
 /**
@@ -12,40 +12,36 @@ import java.net.URLEncoder;
  * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-public abstract class DeviceCommand
-{
-	private static final Logger LOGGER = Logger.getLogger(DeviceCommand.class.getName());
+public abstract class DeviceCommand {
 
-	private final Map<String, String> parameterMap = new HashMap<>();
+    private static final Logger LOGGER = Logger.getLogger(DeviceCommand.class.getName());
 
-	protected String requestType = "POST";
+    private final Map<String, String> parameterMap = new HashMap<>();
 
-	protected void addParameter(String name, Object value)
-	{
-		parameterMap.put(name, value.toString());
-	}
+    protected String requestType = "POST";
 
-	protected String constructCommand(String commandName, String content)
-	{
-		StringBuilder parameterValue = new StringBuilder();
-		parameterValue.append(parameterMap.isEmpty() ? "" : "?");
+    protected void addParameter(String name, Object value) {
+        parameterMap.put(name, value.toString());
+    }
 
-		for(Map.Entry<String, String> stringStringEntry : parameterMap.entrySet())
-		{
+    protected String constructCommand(String commandName, String content) {
+        StringBuilder parameterValue = new StringBuilder();
+        parameterValue.append(parameterMap.isEmpty() ? "" : "?");
+
+        for (Map.Entry<String, String> stringStringEntry : parameterMap.entrySet()) {
             parameterValue.append(stringStringEntry.getKey()).append("=").append(URLEncoder.encode(stringStringEntry.getValue(), StandardCharsets.UTF_8));
         }
 
-		String headerPart = String.format("""
+        String headerPart = String.format("""
                 %s /%s%s HTTP/1.1
                 Content-Length: %d
                 User-Agent: MediaControl/1.0
                 """, requestType, commandName, parameterValue, content == null ? 0 : content.length());
-		if(content == null || content.isEmpty())
-		{
-			return headerPart;
-		}
-		return headerPart + "\n" + content;
-	}
+        if (content == null || content.isEmpty()) {
+            return headerPart;
+        }
+        return headerPart + "\n" + content;
+    }
 
-	public abstract String getCommandString();
+    public abstract String getCommandString();
 }

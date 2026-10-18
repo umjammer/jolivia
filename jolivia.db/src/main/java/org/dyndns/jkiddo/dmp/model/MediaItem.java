@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -30,133 +30,117 @@ package org.dyndns.jkiddo.dmp.model;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
+
 @DatabaseTable(tableName = "mediaitems")
-public class MediaItem
-{
-	@DatabaseField(canBeNull = false)
-	private String externalIdentifer;
+public class MediaItem {
 
-	@DatabaseField(generatedId = true, columnName = "dmap.itemid")
-	private int itemId;
+    @DatabaseField(canBeNull = false)
+    private String externalIdentifer;
 
-	@DatabaseField(columnName = "dmap.itemkind", canBeNull = false)
-	private int itemKind;
+    @DatabaseField(generatedId = true, columnName = "dmap.itemid")
+    private int itemId;
 
-	@DatabaseField(columnName = "daap.songalbum")
-	private String songAlbum;
+    @DatabaseField(columnName = "dmap.itemkind", canBeNull = false)
+    private int itemKind;
 
-	@DatabaseField(columnName = "daap.songartist")
-	private String songArtist;
+    @DatabaseField(columnName = "daap.songalbum")
+    private String songAlbum;
 
-	@DatabaseField(columnName = "dmap.itemname")
-	private String itemName;
+    @DatabaseField(columnName = "daap.songartist")
+    private String songArtist;
 
-	@DatabaseField(columnName = "daap.songformat")
-	private String mediaFormat;
+    @DatabaseField(columnName = "dmap.itemname")
+    private String itemName;
 
-	@DatabaseField(columnName = "daap.songsamplerate")
-	private int songSampleRate;
+    @DatabaseField(columnName = "daap.songformat")
+    private String mediaFormat;
 
-	@DatabaseField(columnName = "daap.songtime")
-	private int songTime;
+    @DatabaseField(columnName = "daap.songsamplerate")
+    private int songSampleRate;
 
-	@DatabaseField(foreign = true, foreignAutoRefresh = true, foreignAutoCreate = true, canBeNull = false)
-	private Database database;
+    @DatabaseField(columnName = "daap.songtime")
+    private int songTime;
 
-	@DatabaseField(/*columnName="dmap.containeritemid",*/ foreign = true, foreignAutoRefresh = true, foreignAutoCreate = true)
-	private Container container;
+    @DatabaseField(foreign = true, foreignAutoRefresh = true, foreignAutoCreate = true, canBeNull = false)
+    private Database database;
 
-	public MediaItem()
-	{}
+    @DatabaseField(/*columnName="dmap.containeritemid",*/ foreign = true, foreignAutoRefresh = true, foreignAutoCreate = true)
+    private Container container;
 
-	public MediaItem(Database database)
-	{
-		setDatabase(database);
-	}
+    public MediaItem() {
+    }
 
-	public String getExternalIdentifer()
-	{
-		return externalIdentifer;
-	}
+    public MediaItem(Database database) {
+        setDatabase(database);
+    }
 
-	public void setExternalIdentifer(String externalIdentifer)
-	{
-		this.externalIdentifer = externalIdentifer;
-	}
-	public void setDatabase(Database database)
-	{
-		this.database = database;
-		container = this.database.getMasterContainer();
-	}
+    public String getExternalIdentifer() {
+        return externalIdentifer;
+    }
 
-	public void setItemKind(int value)
-	{
-		this.itemKind = value;
-	}
+    public void setExternalIdentifer(String externalIdentifer) {
+        this.externalIdentifer = externalIdentifer;
+    }
 
-	public void setSongAlbum(String value)
-	{
-		this.songAlbum = value;
-	}
+    public void setDatabase(Database database) {
+        this.database = database;
+        container = this.database.getMasterContainer();
+    }
 
-	public void setSongArtist(String value)
-	{
-		this.songArtist = value;
-	}
+    public void setItemKind(int value) {
+        this.itemKind = value;
+    }
 
-	public void setItemName(String value)
-	{
-		this.itemName = value;
-	}
+    public void setSongAlbum(String value) {
+        this.songAlbum = value;
+    }
 
-	public void setMediaFormat(String value)
-	{
-		this.mediaFormat = value;
-	}
+    public void setSongArtist(String value) {
+        this.songArtist = value;
+    }
 
-	public void setSongSampleRate(int value)
-	{
-		this.songSampleRate = value;
-	}
+    public void setItemName(String value) {
+        this.itemName = value;
+    }
 
-	public void setSongTime(int value)
-	{
-		this.songTime = value;
-	}
+    public void setMediaFormat(String value) {
+        this.mediaFormat = value;
+    }
 
-	public int getItemId()
-	{
-		return itemId;
-	}
+    public void setSongSampleRate(int value) {
+        this.songSampleRate = value;
+    }
 
-	public String getSongAlbum()
-	{
-		return songAlbum;
-	}
+    public void setSongTime(int value) {
+        this.songTime = value;
+    }
 
-	public String getSongArtist()
-	{
-		return songArtist;
-	}
+    public int getItemId() {
+        return itemId;
+    }
 
-	public String getItemName()
-	{
-		return itemName;
-	}
+    public String getSongAlbum() {
+        return songAlbum;
+    }
 
-	public String getMediaFormat()
-	{
-		return mediaFormat;
-	}
+    public String getSongArtist() {
+        return songArtist;
+    }
 
-	public int getSongSampleRate()
-	{
-		return songSampleRate;
-	}
+    public String getItemName() {
+        return itemName;
+    }
 
-	public int getSongTime()
-	{
-		return songTime;
-	}
-	
+    public String getMediaFormat() {
+        return mediaFormat;
+    }
+
+    public int getSongSampleRate() {
+        return songSampleRate;
+    }
+
+    public int getSongTime() {
+        return songTime;
+    }
+
 }

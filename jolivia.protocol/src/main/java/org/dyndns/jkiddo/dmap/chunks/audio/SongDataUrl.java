@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,33 +27,31 @@
 
 package org.dyndns.jkiddo.dmap.chunks.audio;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.StringChunk;
 
 /**
  * The stream source of the Song. Used together with {@see SongDataKind} if data kind is Radio stream.
- * 
+ *
  * @author Roger Kapsi
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.asul)
-public class SongDataUrl extends StringChunk
-{
 
-	/**
-*
-*/
-	public SongDataUrl()
-	{
-		this(null);
-	}
+@DMAPAnnotation(type = DmapChunkDefinition.asul)
+public class SongDataUrl extends StringChunk {
 
-	/**
-	 * @param url
-	 */
-	public SongDataUrl(String url)
-	{
-		super("asul", "daap.songdataurl", url);
-	}
+    /**
+     *
+     */
+    public SongDataUrl() {
+        this(null);
+    }
+
+    /**
+     * @param url
+     */
+    public SongDataUrl(String url) {
+        super("asul", "daap.songdataurl", url);
+    }
 }

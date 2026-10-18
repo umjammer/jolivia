@@ -5,12 +5,12 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
-
+ *
  * AirReceiver is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
-
+ *
  * You should have received a copy of the GNU General Public License
  * along with AirReceiver.  If not, see <http://www.gnu.org/licenses/>.
  */
@@ -34,19 +34,19 @@ import javax.crypto.Cipher;
 import javax.crypto.CipherSpi;
 
 
-public final class AirTunesCrytography
-{
-	private static final Logger logger = System.getLogger(AirTunesCrytography.class.getName());
+public final class AirTunesCrytography {
 
-	/**
-	 * The JCA/JCE Provider who supplies the necessary cryptographic algorithms
-	 */
-	private static final Provider Provider = new org.bouncycastle.jce.provider.BouncyCastleProvider();
+    private static final Logger logger = System.getLogger(AirTunesCrytography.class.getName());
 
-	/**
-	 * The AirTunes private key in PEM-encoded PKCS#8 format. Original Key from shairport was in PEM-encoded PKCS#1 format
-	 */
-	private static final String PrivateKeyData = """
+    /**
+     * The JCA/JCE Provider who supplies the necessary cryptographic algorithms
+     */
+    private static final Provider Provider = new org.bouncycastle.jce.provider.BouncyCastleProvider();
+
+    /**
+     * The AirTunes private key in PEM-encoded PKCS#8 format. Original Key from shairport was in PEM-encoded PKCS#1 format
+     */
+    private static final String PrivateKeyData = """
             MIIEvwIBADANBgkqhkiG9w0BAQEFAASCBKkwggSlAgEAAoIBAQDn10TyouJ4i2wf
             VaCOtwVEqPp5RaqL5sYs5fUcvdTcaEL+PRCD3S7ewb/UJS3ALm85i98OYUjqhIVe
             LkQtptYmZPZ0ofMEkpreT2iT7y325xGox3oNkcnZgIIuUNEpIq/qQOqfDhTA92k4
@@ -75,286 +75,227 @@ public final class AirTunesCrytography
             Aoo/jLE0aOgPZBiOEEa6G+RYpg==
             """;
 
-	/**
-	 * The AirTunes private key as an instance of {@link java.security.interfaces.RSAPrivateKey}
-	 */
-	public static final RSAPrivateKey PrivateKey = rsaPrivateKeyDecode(PrivateKeyData);
+    /**
+     * The AirTunes private key as an instance of {@link java.security.interfaces.RSAPrivateKey}
+     */
+    public static final RSAPrivateKey PrivateKey = rsaPrivateKeyDecode(PrivateKeyData);
 
-	private static final Pattern s_transformation_pattern = Pattern.compile("^([A-Za-z0-9_.-]+)(/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+))?");
-	/**
-	 * Replacement for JCA/JCE's {@link javax.crypto.Cipher#getInstance}. The original method only accepts JCE providers from signed jars, which prevents us from bundling our cryptography provider Bouncy Caster with the application.
-	 * 
-	 * @param transformation
-	 *            the transformation to find an implementation for
-	 */
+    private static final Pattern s_transformation_pattern = Pattern.compile("^([A-Za-z0-9_.-]+)(/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+))?");
+    /**
+     * Replacement for JCA/JCE's {@link javax.crypto.Cipher#getInstance}. The original method only accepts JCE providers from signed jars, which prevents us from bundling our cryptography provider Bouncy Caster with the application.
+     *
+     * @param transformation
+     *            the transformation to find an implementation for
+     */
 
-	/**
-	 * Class is not meant to be instantiated
-	 */
-	private AirTunesCrytography()
-	{
-		throw new RuntimeException();
-	}
+    /**
+     * Class is not meant to be instantiated
+     */
+    private AirTunesCrytography() {
+        throw new RuntimeException();
+    }
 
-	public static Cipher getCipher(String transformation)
-	{
-		try
-		{
-			/* The provider's jar is signed, so the regular API works. The reflective way below is denied by recent JVMs */
-			return Cipher.getInstance(transformation, Provider);
-		}
-		catch(GeneralSecurityException | SecurityException e)
-		{
-			logger.log(Level.DEBUG, "Cipher.getInstance() failed for " + transformation + ", falling back to reflection", e);
-		}
+    public static Cipher getCipher(String transformation) {
+        try {
+            /* The provider's jar is signed, so the regular API works. The reflective way below is denied by recent JVMs */
+            return Cipher.getInstance(transformation, Provider);
+        } catch (GeneralSecurityException | SecurityException e) {
+            logger.log(Level.DEBUG, "Cipher.getInstance() failed for " + transformation + ", falling back to reflection", e);
+        }
 
-		try
-		{
-			/* Split the transformation into algorithm, mode and padding */
+        try {
+            /* Split the transformation into algorithm, mode and padding */
 
-			Matcher transformation_matcher = s_transformation_pattern.matcher(transformation.toUpperCase());
-			if(!transformation_matcher.matches())
-				throw new RuntimeException("Transformation " + transformation + " is invalid");
+            Matcher transformation_matcher = s_transformation_pattern.matcher(transformation.toUpperCase());
+            if (!transformation_matcher.matches())
+                throw new RuntimeException("Transformation " + transformation + " is invalid");
 
-			String algorithm = transformation_matcher.group(1);
-			String mode = transformation_matcher.group(3);
-			String padding = transformation_matcher.group(4);
-			boolean isBareAlgorithm = (mode == null) && (padding == null);
+            String algorithm = transformation_matcher.group(1);
+            String mode = transformation_matcher.group(3);
+            String padding = transformation_matcher.group(4);
+            boolean isBareAlgorithm = (mode == null) && (padding == null);
 
-			/* Build the property values we need to search for. */
+            /* Build the property values we need to search for. */
 
-			String algorithmModePadding = !isBareAlgorithm ? algorithm + "/" + mode + "/" + padding : null;
-			String algorithmMode = !isBareAlgorithm ? algorithm + "/" + mode : null;
-			String algorithmPadding = !isBareAlgorithm ? algorithm + "//" + padding : null;
+            String algorithmModePadding = !isBareAlgorithm ? algorithm + "/" + mode + "/" + padding : null;
+            String algorithmMode = !isBareAlgorithm ? algorithm + "/" + mode : null;
+            String algorithmPadding = !isBareAlgorithm ? algorithm + "//" + padding : null;
 
-			/*
-			 * Search the provider for implementations. We ask for more specific (i.e matching the requested mode and or padding) implementation first, then fall back to more generals ones which we then must configure for the mode and padding.
-			 */
+            /*
+             * Search the provider for implementations. We ask for more specific (i.e matching the requested mode and or padding) implementation first, then fall back to more generals ones which we then must configure for the mode and padding.
+             */
 
-			CipherSpi cipherSpi;
+            CipherSpi cipherSpi;
 
-			if(!isBareAlgorithm && (resolveProperty(Provider, "Cipher", algorithmModePadding) != null))
-			{
-				@SuppressWarnings("unchecked") Class<? extends CipherSpi> cipherSpiClass = (Class<? extends CipherSpi>) Class.forName(resolveProperty(Provider, "Cipher", algorithmModePadding));
-				cipherSpi = cipherSpiClass.getDeclaredConstructor().newInstance();
-			}
-			else if(!isBareAlgorithm && (resolveProperty(Provider, "Cipher", algorithmMode) != null))
-			{
-				@SuppressWarnings("unchecked") Class<? extends CipherSpi> cipherSpiClass = (Class<? extends CipherSpi>) Class.forName(resolveProperty(Provider, "Cipher", algorithmMode));
-				cipherSpi = cipherSpiClass.getDeclaredConstructor().newInstance();
-				if(!isBareAlgorithm)
-					cipherSpiSetPadding(cipherSpi, padding);
-			}
-			else if(!isBareAlgorithm && (resolveProperty(Provider, "Cipher", algorithmPadding) != null))
-			{
-				@SuppressWarnings("unchecked") Class<? extends CipherSpi> cipherSpiClass = (Class<? extends CipherSpi>) Class.forName(resolveProperty(Provider, "Cipher", algorithmPadding));
-				cipherSpi = cipherSpiClass.getDeclaredConstructor().newInstance();
-				if(!isBareAlgorithm)
-					cipherSpiSetMode(cipherSpi, mode);
-			}
-			else if(resolveProperty(Provider, "Cipher", algorithm) != null)
-			{
-				@SuppressWarnings("unchecked") Class<? extends CipherSpi> cipherSpiClass = (Class<? extends CipherSpi>) Class.forName(resolveProperty(Provider, "Cipher", algorithm));
-				cipherSpi = cipherSpiClass.getDeclaredConstructor().newInstance();
-				if(!isBareAlgorithm)
-				{
-					cipherSpiSetMode(cipherSpi, mode);
-					cipherSpiSetPadding(cipherSpi, padding);
-				}
-			}
-			else
-			{
-				throw new RuntimeException("Provider " + Provider.getName() + " (" + Provider.getClass() + ") does not implement " + transformation);
-			}
+            if (!isBareAlgorithm && (resolveProperty(Provider, "Cipher", algorithmModePadding) != null)) {
+                @SuppressWarnings("unchecked") Class<? extends CipherSpi> cipherSpiClass = (Class<? extends CipherSpi>) Class.forName(resolveProperty(Provider, "Cipher", algorithmModePadding));
+                cipherSpi = cipherSpiClass.getDeclaredConstructor().newInstance();
+            } else if (!isBareAlgorithm && (resolveProperty(Provider, "Cipher", algorithmMode) != null)) {
+                @SuppressWarnings("unchecked") Class<? extends CipherSpi> cipherSpiClass = (Class<? extends CipherSpi>) Class.forName(resolveProperty(Provider, "Cipher", algorithmMode));
+                cipherSpi = cipherSpiClass.getDeclaredConstructor().newInstance();
+                if (!isBareAlgorithm)
+                    cipherSpiSetPadding(cipherSpi, padding);
+            } else if (!isBareAlgorithm && (resolveProperty(Provider, "Cipher", algorithmPadding) != null)) {
+                @SuppressWarnings("unchecked") Class<? extends CipherSpi> cipherSpiClass = (Class<? extends CipherSpi>) Class.forName(resolveProperty(Provider, "Cipher", algorithmPadding));
+                cipherSpi = cipherSpiClass.getDeclaredConstructor().newInstance();
+                if (!isBareAlgorithm)
+                    cipherSpiSetMode(cipherSpi, mode);
+            } else if (resolveProperty(Provider, "Cipher", algorithm) != null) {
+                @SuppressWarnings("unchecked") Class<? extends CipherSpi> cipherSpiClass = (Class<? extends CipherSpi>) Class.forName(resolveProperty(Provider, "Cipher", algorithm));
+                cipherSpi = cipherSpiClass.getDeclaredConstructor().newInstance();
+                if (!isBareAlgorithm) {
+                    cipherSpiSetMode(cipherSpi, mode);
+                    cipherSpiSetPadding(cipherSpi, padding);
+                }
+            } else {
+                throw new RuntimeException("Provider " + Provider.getName() + " (" + Provider.getClass() + ") does not implement " + transformation);
+            }
 
-			/* Create a {@link javax.crypto.Cipher} instance from the {@link javax.crypto.CipherSpi} the provider gave us */
+            /* Create a {@link javax.crypto.Cipher} instance from the {@link javax.crypto.CipherSpi} the provider gave us */
 
-			logger.log(Level.INFO, "Using SPI " + cipherSpi.getClass() + " for " + transformation);
-			return getCipher(cipherSpi, transformation.toUpperCase());
-		}
-		catch(RuntimeException | Error e)
-		{
-			throw e;
-		}
-		catch(Throwable e)
-		{
-			throw new RuntimeException("Provider " + Provider.getName() + " (" + Provider.getClass() + ") failed to instanciate " + transformation, e);
-		}
-	}
+            logger.log(Level.INFO, "Using SPI " + cipherSpi.getClass() + " for " + transformation);
+            return getCipher(cipherSpi, transformation.toUpperCase());
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable e) {
+            throw new RuntimeException("Provider " + Provider.getName() + " (" + Provider.getClass() + ") failed to instanciate " + transformation, e);
+        }
+    }
 
-	/**
-	 * Converts a PEM-encoded PKCS#8 private key into an RSAPrivateKey instance useable with JCE
-	 * 
-	 * @param privateKey
-	 *            private key in PKCS#8 format and PEM-encoded
-	 * @return RSAPrivateKey instance containing the key
-	 */
-	private static RSAPrivateKey rsaPrivateKeyDecode(String privateKey)
-	{
-		try
-		{
-			KeyFactory keyFactory = KeyFactory.getInstance("RSA");
-			KeySpec ks = new PKCS8EncodedKeySpec(Base64.decodePadded(privateKey));
-			return (RSAPrivateKey) keyFactory.generatePrivate(ks);
-		}
-		catch(Exception e)
-		{
-			throw new RuntimeException("Failed to decode built-in private key", e);
-		}
-	}
+    /**
+     * Converts a PEM-encoded PKCS#8 private key into an RSAPrivateKey instance useable with JCE
+     *
+     * @param privateKey private key in PKCS#8 format and PEM-encoded
+     * @return RSAPrivateKey instance containing the key
+     */
+    private static RSAPrivateKey rsaPrivateKeyDecode(String privateKey) {
+        try {
+            KeyFactory keyFactory = KeyFactory.getInstance("RSA");
+            KeySpec ks = new PKCS8EncodedKeySpec(Base64.decodePadded(privateKey));
+            return (RSAPrivateKey) keyFactory.generatePrivate(ks);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to decode built-in private key", e);
+        }
+    }
 
-	/**
-	 * Creates a {@link javax.crypto.Cipher} instance from a {@link javax.crypto.CipherSpi}.
-	 * 
-	 * @param cipherSpi
-	 *            the {@code javax.cyrpto.CipherSpi} instance
-	 * @param transformation
-	 *            the transformation cipherSpi was obtained for
-	 * @return a {@link javax.crypto.Cipher} instance
-	 * @throws Throwable
-	 *             in case of an error
-	 */
-	private static Cipher getCipher(CipherSpi cipherSpi, String transformation) throws Throwable
-	{
-		/*
-		 * This API isn't public - usually you're expected to simply use Cipher.getInstance(). Due to the signed-jar restriction for JCE providers that is not an option, so we use one of the private constructors of Cipher.
-		 */
-		final Class<Cipher> cipherClass = Cipher.class;
-		Constructor<Cipher> cipherConstructor = cipherClass.getDeclaredConstructor(CipherSpi.class, String.class);
-		cipherConstructor.setAccessible(true);
-		try
-		{
-			return cipherConstructor.newInstance(cipherSpi, transformation);
-		}
-		catch(InvocationTargetException e)
-		{
-			throw e.getCause();
-		}
-	}
+    /**
+     * Creates a {@link javax.crypto.Cipher} instance from a {@link javax.crypto.CipherSpi}.
+     *
+     * @param cipherSpi      the {@code javax.cyrpto.CipherSpi} instance
+     * @param transformation the transformation cipherSpi was obtained for
+     * @return a {@link javax.crypto.Cipher} instance
+     * @throws Throwable in case of an error
+     */
+    private static Cipher getCipher(CipherSpi cipherSpi, String transformation) throws Throwable {
+        /*
+         * This API isn't public - usually you're expected to simply use Cipher.getInstance(). Due to the signed-jar restriction for JCE providers that is not an option, so we use one of the private constructors of Cipher.
+         */
+        final Class<Cipher> cipherClass = Cipher.class;
+        Constructor<Cipher> cipherConstructor = cipherClass.getDeclaredConstructor(CipherSpi.class, String.class);
+        cipherConstructor.setAccessible(true);
+        try {
+            return cipherConstructor.newInstance(cipherSpi, transformation);
+        } catch (InvocationTargetException e) {
+            throw e.getCause();
+        }
+    }
 
-/**
-	 * Get the reflection of a private and protected method.
-	 *
-	 * Required since {@link java.lang.Class#getMethod(String, Class...)
-	 * only find public method
-	 *
-	 * @param clazz the class to search in
-	 * @param name the method name
-	 * @param parameterTypes the method's parameter types
-	 * @return the method reflection
-	 * @throws NoSuchMethodException
-	 */
-	private static Method getMethod(Class<?> clazz, String name, Class<?>... parameterTypes) throws NoSuchMethodException
-	{
-		try
-		{
-			/* Try to fetch the method reflection */
-			return clazz.getDeclaredMethod(name, parameterTypes);
-		}
-		catch(NoSuchMethodException e1)
-		{
-			/*
-			 * No such method. Search base class if there is one, otherwise complain
-			 */
-			if(clazz.getSuperclass() != null)
-			{
-				try
-				{
-					/* Try to fetch the method from the base class */
-					return getMethod(clazz.getSuperclass(), name, parameterTypes);
-				}
-				catch(NoSuchMethodException e2)
-				{
-					/*
-					 * We don't want the exception to indicate that the *base* class didn't contain a matching method, but rather that the subclass didn't.
-					 */
-					StringBuilder s = new StringBuilder();
-					s.append(clazz.getName());
-					s.append("(");
-					boolean first = true;
-					for(Class<?> parameterType : parameterTypes)
-					{
-						if(!first)
-							s.append(", ");
-						first = false;
-						s.append(parameterType);
-					}
-					s.append(")");
+    /**
+     * Get the reflection of a private and protected method.
+     * <p>
+     * Required since {@link java.lang.Class#getMethod(String, Class...)
+     * only find public method
+     *
+     * @param clazz          the class to search in
+     * @param name           the method name
+     * @param parameterTypes the method's parameter types
+     * @return the method reflection
+     * @throws NoSuchMethodException
+     */
+    private static Method getMethod(Class<?> clazz, String name, Class<?>... parameterTypes) throws NoSuchMethodException {
+        try {
+            /* Try to fetch the method reflection */
+            return clazz.getDeclaredMethod(name, parameterTypes);
+        } catch (NoSuchMethodException e1) {
+            /*
+             * No such method. Search base class if there is one, otherwise complain
+             */
+            if (clazz.getSuperclass() != null) {
+                try {
+                    /* Try to fetch the method from the base class */
+                    return getMethod(clazz.getSuperclass(), name, parameterTypes);
+                } catch (NoSuchMethodException e2) {
+                    /*
+                     * We don't want the exception to indicate that the *base* class didn't contain a matching method, but rather that the subclass didn't.
+                     */
+                    StringBuilder s = new StringBuilder();
+                    s.append(clazz.getName());
+                    s.append("(");
+                    boolean first = true;
+                    for (Class<?> parameterType : parameterTypes) {
+                        if (!first)
+                            s.append(", ");
+                        first = false;
+                        s.append(parameterType);
+                    }
+                    s.append(")");
 
-					throw new NoSuchMethodException(s.toString());
-				}
-			}
-			/* No base class, complain */
-			throw e1;
-		}
-	}
+                    throw new NoSuchMethodException(s.toString());
+                }
+            }
+            /* No base class, complain */
+            throw e1;
+        }
+    }
 
-	/**
-	 * Sets the padding of a {@link javax.crypto.CipherSpi} instance. Like {@link #getCipher(String)}, we're accessing a private API here, so me must work around the access restrictions
-	 * 
-	 * @param cipherSpi
-	 *            the {@code javax.crypto.CipherSpi} instance
-	 * @param padding
-	 *            the padding to set
-	 * @throws Throwable
-	 *             if {@code javax.crypto.CipherSpi#engineSetPadding} throws
-	 */
-	private static void cipherSpiSetPadding(CipherSpi cipherSpi, String padding) throws Throwable
-	{
-		Method engineSetPadding = getMethod(cipherSpi.getClass(), "engineSetPadding", String.class);
-		engineSetPadding.setAccessible(true);
-		try
-		{
-			engineSetPadding.invoke(cipherSpi, padding);
-		}
-		catch(InvocationTargetException e)
-		{
-			throw e.getCause();
-		}
-	}
+    /**
+     * Sets the padding of a {@link javax.crypto.CipherSpi} instance. Like {@link #getCipher(String)}, we're accessing a private API here, so me must work around the access restrictions
+     *
+     * @param cipherSpi the {@code javax.crypto.CipherSpi} instance
+     * @param padding   the padding to set
+     * @throws Throwable if {@code javax.crypto.CipherSpi#engineSetPadding} throws
+     */
+    private static void cipherSpiSetPadding(CipherSpi cipherSpi, String padding) throws Throwable {
+        Method engineSetPadding = getMethod(cipherSpi.getClass(), "engineSetPadding", String.class);
+        engineSetPadding.setAccessible(true);
+        try {
+            engineSetPadding.invoke(cipherSpi, padding);
+        } catch (InvocationTargetException e) {
+            throw e.getCause();
+        }
+    }
 
-	/**
-	 * Sets the mode of a {@link javax.crypto.CipherSpi} instance. Like {@link #getCipher(String)}, we're accessing a private API here, so me must work around the access restrictions
-	 * 
-	 * @param cipherSpi
-	 *            the {@link javax.crypto.CipherSpi} instance
-	 * @param mode
-	 *            the mode to set
-	 * @throws Throwable
-	 *             if {@code javax.crypto.CipherSpi#engineSetPadding} throws
-	 */
-	private static void cipherSpiSetMode(CipherSpi cipherSpi, String mode) throws Throwable
-	{
-		Method engineSetMode = getMethod(cipherSpi.getClass(), "engineSetMode", String.class);
-		engineSetMode.setAccessible(true);
-		try
-		{
-			engineSetMode.invoke(cipherSpi, mode);
-		}
-		catch(InvocationTargetException e)
-		{
-			throw e.getCause();
-		}
-	}
+    /**
+     * Sets the mode of a {@link javax.crypto.CipherSpi} instance. Like {@link #getCipher(String)}, we're accessing a private API here, so me must work around the access restrictions
+     *
+     * @param cipherSpi the {@link javax.crypto.CipherSpi} instance
+     * @param mode      the mode to set
+     * @throws Throwable if {@code javax.crypto.CipherSpi#engineSetPadding} throws
+     */
+    private static void cipherSpiSetMode(CipherSpi cipherSpi, String mode) throws Throwable {
+        Method engineSetMode = getMethod(cipherSpi.getClass(), "engineSetMode", String.class);
+        engineSetMode.setAccessible(true);
+        try {
+            engineSetMode.invoke(cipherSpi, mode);
+        } catch (InvocationTargetException e) {
+            throw e.getCause();
+        }
+    }
 
-	/**
-	 * Returns the value attached to a provider property. Supports aliases, i.e. if there is no property named type.name but one named Alg.Alias.type.name, the value of Alg.Alias.type.name is assumed to be the <b>name</b> of the actual property.
-	 * 
-	 * @param provider
-	 *            JCE provider
-	 * @param type
-	 *            type (Cipher, Algorithm, ...)
-	 * @param name
-	 *            transformation
-	 * @return the properties value which usually is the implementing class'es name
-	 */
-	private static String resolveProperty(Provider provider, String type, String name)
-	{
-		if(Provider.getProperty(type + "." + name) != null)
-			return Provider.getProperty(type + "." + name);
-		else if(Provider.getProperty("Alg.Alias." + type + "." + name) != null)
-			return resolveProperty(provider, type, Provider.getProperty("Alg.Alias." + type + "." + name));
-		else
-			return null;
-	}
+    /**
+     * Returns the value attached to a provider property. Supports aliases, i.e. if there is no property named type.name but one named Alg.Alias.type.name, the value of Alg.Alias.type.name is assumed to be the <b>name</b> of the actual property.
+     *
+     * @param provider JCE provider
+     * @param type     type (Cipher, Algorithm, ...)
+     * @param name     transformation
+     * @return the properties value which usually is the implementing class'es name
+     */
+    private static String resolveProperty(Provider provider, String type, String name) {
+        if (Provider.getProperty(type + "." + name) != null)
+            return Provider.getProperty(type + "." + name);
+        else if (Provider.getProperty("Alg.Alias." + type + "." + name) != null)
+            return resolveProperty(provider, type, Provider.getProperty("Alg.Alias." + type + "." + name));
+        else
+            return null;
+    }
 }

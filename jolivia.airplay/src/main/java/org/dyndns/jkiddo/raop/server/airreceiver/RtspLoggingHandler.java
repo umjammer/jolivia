@@ -5,12 +5,12 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
-
+ *
  * AirReceiver is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
-
+ *
  * You should have received a copy of the GNU General Public License
  * along with AirReceiver.  If not, see <http://www.gnu.org/licenses/>.
  */
@@ -29,79 +29,70 @@ import io.netty.handler.codec.http.FullHttpRequest;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.HttpResponse;
 
+
 /**
  * Logs RTSP requests and responses.
  */
-public class RtspLoggingHandler extends ChannelDuplexHandler
-{
-	private static final Logger LOGGER = Logger.getLogger(RtspLoggingHandler.class.getName());
+public class RtspLoggingHandler extends ChannelDuplexHandler {
 
-	@Override
-	public void channelActive(ChannelHandlerContext ctx) throws Exception
-	{
-		LOGGER.log(Level.INFO, "Client " + ctx.channel().remoteAddress() + " connected on " + ctx.channel().localAddress());
-		super.channelActive(ctx);
-	}
+    private static final Logger LOGGER = Logger.getLogger(RtspLoggingHandler.class.getName());
 
-	@Override
-	public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception
-	{
-		try
-		{
-			Level level = Level.FINE;
-			if(msg instanceof HttpRequest req && LOGGER.isLoggable(level))
-			{
-				String content = req instanceof FullHttpRequest full ? full.content().toString(Charset.defaultCharset()) : "";
+    @Override
+    public void channelActive(ChannelHandlerContext ctx) throws Exception {
+        LOGGER.log(Level.INFO, "Client " + ctx.channel().remoteAddress() + " connected on " + ctx.channel().localAddress());
+        super.channelActive(ctx);
+    }
 
-				StringBuilder s = new StringBuilder();
-				s.append(">");
-				s.append(req.method());
-				s.append(" ");
-				s.append(req.uri());
-				s.append("\n");
-				for(Map.Entry<String, String> header : req.headers())
-				{
-					s.append("  ");
-					s.append(header.getKey());
-					s.append(": ");
-					s.append(header.getValue());
-					s.append("\n");
-				}
-				s.append(content);
-				LOGGER.log(Level.FINE, s.toString());
-			}
-		}
-		catch(Exception e)
-		{
-			LOGGER.log(Level.SEVERE, e.getMessage(), e);
-		}
+    @Override
+    public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
+        try {
+            Level level = Level.FINE;
+            if (msg instanceof HttpRequest req && LOGGER.isLoggable(level)) {
+                String content = req instanceof FullHttpRequest full ? full.content().toString(Charset.defaultCharset()) : "";
 
-		super.channelRead(ctx, msg);
-	}
+                StringBuilder s = new StringBuilder();
+                s.append(">");
+                s.append(req.method());
+                s.append(" ");
+                s.append(req.uri());
+                s.append("\n");
+                for (Map.Entry<String, String> header : req.headers()) {
+                    s.append("  ");
+                    s.append(header.getKey());
+                    s.append(": ");
+                    s.append(header.getValue());
+                    s.append("\n");
+                }
+                s.append(content);
+                LOGGER.log(Level.FINE, s.toString());
+            }
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, e.getMessage(), e);
+        }
 
-	@Override
-	public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception
-	{
-		Level level = Level.FINE;
-		if(msg instanceof HttpResponse resp && LOGGER.isLoggable(level))
-		{
-			StringBuilder s = new StringBuilder();
-			s.append("<");
-			s.append(resp.status().code());
-			s.append(" ");
-			s.append(resp.status().reasonPhrase());
-			s.append("\n");
-			for(Map.Entry<String, String> header : resp.headers())
-			{
-				s.append("  ");
-				s.append(header.getKey());
-				s.append(": ");
-				s.append(header.getValue());
-				s.append("\n");
-			}
-			LOGGER.log(Level.FINE, s.toString());
-		}
+        super.channelRead(ctx, msg);
+    }
 
-		super.write(ctx, msg, promise);
-	}
+    @Override
+    public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
+        Level level = Level.FINE;
+        if (msg instanceof HttpResponse resp && LOGGER.isLoggable(level)) {
+            StringBuilder s = new StringBuilder();
+            s.append("<");
+            s.append(resp.status().code());
+            s.append(" ");
+            s.append(resp.status().reasonPhrase());
+            s.append("\n");
+            for (Map.Entry<String, String> header : resp.headers()) {
+                s.append("  ");
+                s.append(header.getKey());
+                s.append(": ");
+                s.append(header.getValue());
+                s.append("\n");
+            }
+            LOGGER.log(Level.FINE, s.toString());
+        }
+
+        super.write(ctx, msg, promise);
+    }
 }

@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,110 +27,108 @@
 
 package org.dyndns.jkiddo.dmap.chunks.audio;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.StringChunk;
 
 /**
  * The genre of the Song. You can either use the pre-defined genres like ALTERNATIVE, JAZZ etc. or you can use your custom genres.
- * 
+ *
  * @author Roger Kapsi
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.asgn)
-public class SongGenre extends StringChunk
-{
 
-	/** No genre */
-	public static final String NONE = null;
+@DMAPAnnotation(type = DmapChunkDefinition.asgn)
+public class SongGenre extends StringChunk {
 
-	/** Alternative */
-	public static final String ALTERNATIVE = "Alternative";
+    /** No genre */
+    public static final String NONE = null;
 
-	/** Blues/R&amp;B */
-	public static final String BLUES_RB = "Blues/R&B";
+    /** Alternative */
+    public static final String ALTERNATIVE = "Alternative";
 
-	/** Books &amp; Spoken */
-	public static final String BOOKS_SPOKEN = "Books & Spoken";
+    /** Blues/R&amp;B */
+    public static final String BLUES_RB = "Blues/R&B";
 
-	/** Children's Music */
-	public static final String CHILDRENS_MUSIC = "Children's Music";
+    /** Books &amp; Spoken */
+    public static final String BOOKS_SPOKEN = "Books & Spoken";
 
-	/** Classical */
-	public static final String CLASSICAL = "Classical";
+    /** Children's Music */
+    public static final String CHILDRENS_MUSIC = "Children's Music";
 
-	/** Country */
-	public static final String COUNTRY = "Country";
+    /** Classical */
+    public static final String CLASSICAL = "Classical";
 
-	/** Dance */
-	public static final String DANCE = "Dance";
+    /** Country */
+    public static final String COUNTRY = "Country";
 
-	/** Easy Listening */
-	public static final String EASY_LISTENING = "Easy Listening";
+    /** Dance */
+    public static final String DANCE = "Dance";
 
-	/** Electronic */
-	public static final String ELECTRONIC = "Electronic";
+    /** Easy Listening */
+    public static final String EASY_LISTENING = "Easy Listening";
 
-	/** Folk */
-	public static final String FOLK = "Folk";
+    /** Electronic */
+    public static final String ELECTRONIC = "Electronic";
 
-	/** Hip Hop/Rap */
-	public static final String HIP_HOP_RAP = "Hip Hop/Rap";
+    /** Folk */
+    public static final String FOLK = "Folk";
 
-	/** Holiday */
-	public static final String HOLIDAY = "Holiday";
+    /** Hip Hop/Rap */
+    public static final String HIP_HOP_RAP = "Hip Hop/Rap";
 
-	/** House */
-	public static final String HOUSE = "House";
+    /** Holiday */
+    public static final String HOLIDAY = "Holiday";
 
-	/** Industrial */
-	public static final String INDUSTRIAL = "Industrial";
+    /** House */
+    public static final String HOUSE = "House";
 
-	/** Jazz */
-	public static final String JAZZ = "Jazz";
+    /** Industrial */
+    public static final String INDUSTRIAL = "Industrial";
 
-	/** New Age */
-	public static final String NEW_AGE = "New Age";
+    /** Jazz */
+    public static final String JAZZ = "Jazz";
 
-	/** Pop */
-	public static final String POP = "Pop";
+    /** New Age */
+    public static final String NEW_AGE = "New Age";
 
-	/** Religious */
-	public static final String RELIGIOUS = "Religious";
+    /** Pop */
+    public static final String POP = "Pop";
 
-	/** Rock */
-	public static final String ROCK = "Rock";
+    /** Religious */
+    public static final String RELIGIOUS = "Religious";
 
-	/** Soundtrack */
-	public static final String SOUNDTRACK = "Soundtrack";
+    /** Rock */
+    public static final String ROCK = "Rock";
 
-	/** Techno */
-	public static final String TECHNO = "Techno";
+    /** Soundtrack */
+    public static final String SOUNDTRACK = "Soundtrack";
 
-	/** Trance */
-	public static final String TRANCE = "Trance";
+    /** Techno */
+    public static final String TECHNO = "Techno";
 
-	/** Unclassifiable */
-	public static final String UNCLASSIFIABLE = "Unclassifiable";
+    /** Trance */
+    public static final String TRANCE = "Trance";
 
-	/** World */
-	public static final String WORLD = "World";
+    /** Unclassifiable */
+    public static final String UNCLASSIFIABLE = "Unclassifiable";
 
-	/**
-	 * Creates a new SongGenre where genre is not set. You can change this value with {@see #setValue(String)}.
-	 */
-	public SongGenre()
-	{
-		this(NONE);
-	}
+    /** World */
+    public static final String WORLD = "World";
 
-	/**
-	 * Creates a new SongGenre with the assigned genre. You can change this value with {@see #setValue(String)}.
-	 * 
-	 * @param  genre the genre of this song or <tt>null</tt> if no genre is set.
-	 */
-	public SongGenre(String genre)
-	{
-		super("asgn", "daap.songgenre", genre);
-	}
+    /**
+     * Creates a new SongGenre where genre is not set. You can change this value with {@see #setValue(String)}.
+     */
+    public SongGenre() {
+        this(NONE);
+    }
+
+    /**
+     * Creates a new SongGenre with the assigned genre. You can change this value with {@see #setValue(String)}.
+     *
+     * @param genre the genre of this song or <tt>null</tt> if no genre is set.
+     */
+    public SongGenre(String genre) {
+        super("asgn", "daap.songgenre", genre);
+    }
 }

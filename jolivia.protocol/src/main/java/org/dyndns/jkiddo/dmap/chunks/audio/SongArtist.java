@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,36 +27,33 @@
 
 package org.dyndns.jkiddo.dmap.chunks.audio;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.StringChunk;
 
 /**
  * The artist of the Song.
- * 
+ *
  * @author Roger Kapsi
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.asar)
-public class SongArtist extends StringChunk
-{
 
-	/**
-	 * Creates a new SongArtist where Artist is <tt>null</tt> (i.e. no artist)
-	 */
-	public SongArtist()
-	{
-		this(null);
-	}
+@DMAPAnnotation(type = DmapChunkDefinition.asar)
+public class SongArtist extends StringChunk {
 
-	/**
-	 * Creates a new SongArtist with the secified artist name.
-	 * 
-	 * @param artist
-	 *            the name of the artist (individual, a band or group)
-	 */
-	public SongArtist(String artist)
-	{
-		super("asar", "daap.songartist", artist);
-	}
+    /**
+     * Creates a new SongArtist where Artist is <tt>null</tt> (i.e. no artist)
+     */
+    public SongArtist() {
+        this(null);
+    }
+
+    /**
+     * Creates a new SongArtist with the secified artist name.
+     *
+     * @param artist the name of the artist (individual, a band or group)
+     */
+    public SongArtist(String artist) {
+        super("asar", "daap.songartist", artist);
+    }
 }

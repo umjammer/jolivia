@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,35 +27,33 @@
 
 package org.dyndns.jkiddo.dmap.chunks.audio;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.BooleanChunk;
 
 /**
  * Enables or disables the Song. Default is enabled. iTunes shows this as the small checkbox next to the Song name.
- * 
+ *
  * @author Roger Kapsi
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.asdb)
-public class SongDisabled extends BooleanChunk
-{
 
-	/**
-	 * Creates a new SongDisabled where song is enabled. You can change this value with {@see #setValue(boolean)}.
-	 */
-	public SongDisabled()
-	{
-		this(false);
-	}
+@DMAPAnnotation(type = DmapChunkDefinition.asdb)
+public class SongDisabled extends BooleanChunk {
 
-	/**
-	 * Creates a new SongDisabled with the assigned value. You can change this value with {@see #setValue(boolean)}.
-	 * 
-	 * @param  disabled enables or disables this song.
-	 */
-	public SongDisabled(boolean disabled)
-	{
-		super("asdb", "daap.songdisabled", disabled);
-	}
+    /**
+     * Creates a new SongDisabled where song is enabled. You can change this value with {@see #setValue(boolean)}.
+     */
+    public SongDisabled() {
+        this(false);
+    }
+
+    /**
+     * Creates a new SongDisabled with the assigned value. You can change this value with {@see #setValue(boolean)}.
+     *
+     * @param disabled enables or disables this song.
+     */
+    public SongDisabled(boolean disabled) {
+        super("asdb", "daap.songdisabled", disabled);
+    }
 }

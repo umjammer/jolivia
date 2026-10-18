@@ -4,11 +4,15 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
+
 package org.dyndns.jkiddo.jetty;
+
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 
 import jakarta.inject.Singleton;
 import jakarta.ws.rs.core.Response;
@@ -16,20 +20,16 @@ import jakarta.ws.rs.core.Response.Status;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
-import java.lang.System.Logger;
-import java.lang.System.Logger.Level;
-
 
 @Provider
 @Singleton
-public class JoliviaExceptionMapper implements ExceptionMapper<Throwable>
-{
-	private static final Logger logger = System.getLogger(JoliviaExceptionMapper.class.getName());
+public class JoliviaExceptionMapper implements ExceptionMapper<Throwable> {
 
-	@Override
-	public Response toResponse(Throwable exception)
-	{
-		logger.log(Level.WARNING, exception.getMessage(), exception);
-		return Response.ok().status(Status.INTERNAL_SERVER_ERROR).build();
-	}
+    private static final Logger logger = System.getLogger(JoliviaExceptionMapper.class.getName());
+
+    @Override
+    public Response toResponse(Throwable exception) {
+        logger.log(Level.WARNING, exception.getMessage(), exception);
+        return Response.ok().status(Status.INTERNAL_SERVER_ERROR).build();
+    }
 }

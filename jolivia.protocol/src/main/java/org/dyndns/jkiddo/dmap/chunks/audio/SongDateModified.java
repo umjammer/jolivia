@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,27 +27,25 @@
 
 package org.dyndns.jkiddo.dmap.chunks.audio;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.DateChunk;
 
 /**
  * The date when the Song was modified. Date is the difference between the current time and midnight, January 1, 1970 UTC in <u>seconds</u>! <code>int date = (int)(System.currentTimeMillis()/1000);</code>
- * 
+ *
  * @author Roger Kapsi
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.asdm)
-public class SongDateModified extends DateChunk
-{
 
-	public SongDateModified()
-	{
-		this(0l);
-	}
+@DMAPAnnotation(type = DmapChunkDefinition.asdm)
+public class SongDateModified extends DateChunk {
 
-	public SongDateModified(long date)
-	{
-		super("asdm", "daap.songdatemodified", date);
-	}
+    public SongDateModified() {
+        this(0l);
+    }
+
+    public SongDateModified(long date) {
+        super("asdm", "daap.songdatemodified", date);
+    }
 }

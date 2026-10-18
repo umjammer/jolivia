@@ -1,5 +1,7 @@
 package org.dyndns.jkiddo.guice;
 
+import com.google.inject.AbstractModule;
+import com.google.inject.name.Names;
 import org.dyndns.jkiddo.service.daap.client.IClientSessionListener;
 import org.dyndns.jkiddo.service.daap.client.PairedRemoteDiscoverer;
 import org.dyndns.jkiddo.service.daap.client.UnpairedRemoteCrawler;
@@ -10,41 +12,36 @@ import org.dyndns.jkiddo.service.dacp.client.TouchRemoteResource;
 import org.dyndns.jkiddo.service.dacp.server.ITouchAbleServerResource;
 import org.dyndns.jkiddo.service.dacp.server.TouchAbleServerResource;
 
-import com.google.inject.AbstractModule;
-import com.google.inject.name.Names;
 
-public class DACPModule extends AbstractModule
-{
+public class DACPModule extends AbstractModule {
 
-	private final Integer pairingCode;
-	private final Integer hostingPort;
-	private final String DB_NAME;
-	private final IClientSessionListener clientSessionListener;
+    private final Integer pairingCode;
+    private final Integer hostingPort;
+    private final String DB_NAME;
+    private final IClientSessionListener clientSessionListener;
 
-	public DACPModule(Integer pairingCode, Integer hostingPort, String dB_NAME, IClientSessionListener clientSessionListener)
-	{
-		super();
-		this.pairingCode = pairingCode;
-		this.hostingPort = hostingPort;
-		DB_NAME = dB_NAME;
-		this.clientSessionListener = clientSessionListener;
-	}
+    public DACPModule(Integer pairingCode, Integer hostingPort, String dB_NAME, IClientSessionListener clientSessionListener) {
+        super();
+        this.pairingCode = pairingCode;
+        this.hostingPort = hostingPort;
+        DB_NAME = dB_NAME;
+        this.clientSessionListener = clientSessionListener;
+    }
 
-	@Override
-	protected void configure()
-	{
-		bind(Integer.class).annotatedWith(Names.named(TouchRemoteResource.DACP_CLIENT_PAIRING_CODE)).toInstance(pairingCode);
-		bind(Integer.class).annotatedWith(Names.named(TouchRemoteResource.DACP_CLIENT_PORT_NAME)).toInstance(hostingPort);
-		bind(Integer.class).annotatedWith(Names.named(TouchAbleServerResource.DACP_SERVER_PORT_NAME)).toInstance(hostingPort);
-		bind(Integer.class).annotatedWith(Names.named(UnpairedRemoteCrawler.SERVICE_PORT_NAME)).toInstance(hostingPort);
+    @Override
+    protected void configure() {
+        bind(Integer.class).annotatedWith(Names.named(TouchRemoteResource.DACP_CLIENT_PAIRING_CODE)).toInstance(pairingCode);
+        bind(Integer.class).annotatedWith(Names.named(TouchRemoteResource.DACP_CLIENT_PORT_NAME)).toInstance(hostingPort);
+        bind(Integer.class).annotatedWith(Names.named(TouchAbleServerResource.DACP_SERVER_PORT_NAME)).toInstance(hostingPort);
+        bind(Integer.class).annotatedWith(Names.named(UnpairedRemoteCrawler.SERVICE_PORT_NAME)).toInstance(hostingPort);
 
-		bind(String.class).annotatedWith(Names.named(PairingDatabase.NAME_OF_DB)).toInstance(DB_NAME);
-		bind(IPairingDatabase.class).to(PairingDatabase.class).asEagerSingleton();
-		bind(PairedRemoteDiscoverer.class).asEagerSingleton();
-		bind(UnpairedRemoteCrawler.class).asEagerSingleton();
-		bind(ITouchRemoteResource.class).to(TouchRemoteResource.class);
-		bind(ITouchAbleServerResource.class).to(TouchAbleServerResource.class);
-		bind(IClientSessionListener.class).toInstance(clientSessionListener);
-	}
+        bind(String.class).annotatedWith(Names.named(PairingDatabase.NAME_OF_DB)).toInstance(DB_NAME);
+        bind(IPairingDatabase.class).to(PairingDatabase.class).asEagerSingleton();
+        bind(PairedRemoteDiscoverer.class).asEagerSingleton();
+        bind(UnpairedRemoteCrawler.class).asEagerSingleton();
+        bind(ITouchRemoteResource.class).to(TouchRemoteResource.class);
+        bind(ITouchAbleServerResource.class).to(TouchAbleServerResource.class);
+        bind(IClientSessionListener.class).toInstance(clientSessionListener);
+    }
 
 }

@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -37,92 +37,83 @@ import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.field.ForeignCollectionField;
 import com.j256.ormlite.table.DatabaseTable;
 
+
 @DatabaseTable(tableName = "databases")
-public class Database
-{
-	@DatabaseField(id = true)
-	private int itemId;
+public class Database {
 
-	@DatabaseField(foreign = true, foreignAutoRefresh = true, foreignAutoCreate = true)
-	private Library library;
+    @DatabaseField(id = true)
+    private int itemId;
 
-	@DatabaseField(columnName = "dmap_itemname")
-	private String name;
+    @DatabaseField(foreign = true, foreignAutoRefresh = true, foreignAutoCreate = true)
+    private Library library;
 
-	@DatabaseField
-	private String type;
+    @DatabaseField(columnName = "dmap_itemname")
+    private String name;
 
-	@ForeignCollectionField(eager = true)
-	private Collection<Container> containers;
+    @DatabaseField
+    private String type;
 
-	@ForeignCollectionField()
-	private Collection<MediaItem> mediaItems;
+    @ForeignCollectionField(eager = true)
+    private Collection<Container> containers;
 
-	public Database()
-	{}
+    @ForeignCollectionField()
+    private Collection<MediaItem> mediaItems;
 
-	public Database(String databaseName, String type, Library library)
-	{
-		this.name = databaseName;
-		this.type = type;
-		this.library = library;
-		this.containers = Sets.newHashSet();
-	}
+    public Database() {
+    }
 
-	public Database(String databaseName, int itemId, long persistentId, Container masterPlaylist)
-	{
-		this(databaseName, itemId, persistentId);
-		this.containers = Sets.newHashSet();
-		this.containers.add(masterPlaylist);
-		this.mediaItems = masterPlaylist.getMediaItems();
-	}
+    public Database(String databaseName, String type, Library library) {
+        this.name = databaseName;
+        this.type = type;
+        this.library = library;
+        this.containers = Sets.newHashSet();
+    }
 
-	public Database(String databaseName, int itemId, long persistentId)
-	{
-		this.name = databaseName;
-		this.itemId = itemId;
-		this.containers = Sets.newHashSet();
-	}
+    public Database(String databaseName, int itemId, long persistentId, Container masterPlaylist) {
+        this(databaseName, itemId, persistentId);
+        this.containers = Sets.newHashSet();
+        this.containers.add(masterPlaylist);
+        this.mediaItems = masterPlaylist.getMediaItems();
+    }
 
-	public int getItemId()
-	{
-		return itemId;
-	}
+    public Database(String databaseName, int itemId, long persistentId) {
+        this.name = databaseName;
+        this.itemId = itemId;
+        this.containers = Sets.newHashSet();
+    }
 
-	public Container getContainer(long containerId)
-	{
-		throw new RuntimeException("Not implemented");
-	}
+    public int getItemId() {
+        return itemId;
+    }
 
-	public String getName()
-	{
-		return name;
-	}
+    public Container getContainer(long containerId) {
+        throw new RuntimeException("Not implemented");
+    }
 
-	/*
-	 * public long getMediaItemCount() { return getMasterContainer().getMediaItems().size(); }
-	 */
-	/*
-	 * public long getContainersCount() { return getContainers().size(); }
-	 */
+    public String getName() {
+        return name;
+    }
 
-	public long getPersistentId()
-	{
-		return 0;
-	}
+    /*
+     * public long getMediaItemCount() { return getMasterContainer().getMediaItems().size(); }
+     */
+    /*
+     * public long getContainersCount() { return getContainers().size(); }
+     */
 
-	public ImmutableCollection<MediaItem> getMediaItems()
-	{
-		return ImmutableList.copyOf(mediaItems);
-	}
+    public long getPersistentId() {
+        return 0;
+    }
 
-	public Container getMasterContainer()
-	{
-		return FluentIterable.from(containers).firstMatch(input -> input.getAudioBasePlayList() == 1 ? true : false).get();
-	}
+    public ImmutableCollection<MediaItem> getMediaItems() {
+        return ImmutableList.copyOf(mediaItems);
+    }
 
-	public Collection<Container> getContainers()
-	{
-		return ImmutableList.copyOf(containers);
-	}
+    public Container getMasterContainer() {
+        return FluentIterable.from(containers).firstMatch(input -> input.getAudioBasePlayList() == 1 ? true : false).get();
+    }
+
+    public Collection<Container> getContainers() {
+        return ImmutableList.copyOf(containers);
+    }
 }

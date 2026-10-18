@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,35 +27,33 @@
 
 package org.dyndns.jkiddo.dmap.chunks.audio;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UShortChunk;
 
 /**
  * The total number of Tracks.
- * 
+ *
  * @author Roger Kapsi
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.astc)
-public class SongTrackCount extends UShortChunk
-{
 
-	/**
-	 * Creates a new SongTrackCount with 0 tracks. You can change this value with {@see #setValue(int)}.
-	 */
-	public SongTrackCount()
-	{
-		this(0);
-	}
+@DMAPAnnotation(type = DmapChunkDefinition.astc)
+public class SongTrackCount extends UShortChunk {
 
-	/**
-	 * Creates a new SongTrackCount with the assigned count. You can change this value with {@see #setValue(int)}.
-	 * 
-	 * @param  count the count of tracks the album has where this song belongs to.
-	 */
-	public SongTrackCount(int count)
-	{
-		super("astc", "daap.songtrackcount", count);
-	}
+    /**
+     * Creates a new SongTrackCount with 0 tracks. You can change this value with {@see #setValue(int)}.
+     */
+    public SongTrackCount() {
+        this(0);
+    }
+
+    /**
+     * Creates a new SongTrackCount with the assigned count. You can change this value with {@see #setValue(int)}.
+     *
+     * @param count the count of tracks the album has where this song belongs to.
+     */
+    public SongTrackCount(int count) {
+        super("astc", "daap.songtrackcount", count);
+    }
 }

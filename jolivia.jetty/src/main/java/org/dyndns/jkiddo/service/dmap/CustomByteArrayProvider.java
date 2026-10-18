@@ -15,40 +15,35 @@ import jakarta.ws.rs.ext.MessageBodyReader;
 import jakarta.ws.rs.ext.MessageBodyWriter;
 import jakarta.ws.rs.ext.Provider;
 
+
 @Provider
 @Singleton
-@Produces({ "application/octet-stream", "*/*", Util.APPLICATION_X_DMAP_TAGGED })
-@Consumes({ "application/octet-stream", "*/*", Util.APPLICATION_X_DMAP_TAGGED })
-public class CustomByteArrayProvider implements MessageBodyReader<byte[]>, MessageBodyWriter<byte[]>
-{
-	public boolean supports(Class<?> type)
-	{
-		return type == byte[].class;
-	}
+@Produces({"application/octet-stream", "*/*", Util.APPLICATION_X_DMAP_TAGGED})
+@Consumes({"application/octet-stream", "*/*", Util.APPLICATION_X_DMAP_TAGGED})
+public class CustomByteArrayProvider implements MessageBodyReader<byte[]>, MessageBodyWriter<byte[]> {
 
-	public boolean isReadable(Class<?> type, Type genericType, Annotation[] annotations, MediaType mediaType)
-	{
-		return type == byte[].class;
-	}
+    public boolean supports(Class<?> type) {
+        return type == byte[].class;
+    }
 
-	public byte[] readFrom(Class<byte[]> type, Type genericType, Annotation[] annotations, MediaType mediaType, MultivaluedMap<String, String> httpHeaders, InputStream entityStream) throws IOException
-	{
-		return entityStream.readAllBytes();
-	}
+    public boolean isReadable(Class<?> type, Type genericType, Annotation[] annotations, MediaType mediaType) {
+        return type == byte[].class;
+    }
 
-	public boolean isWriteable(Class<?> type, Type genericType, Annotation[] annotations, MediaType mediaType)
-	{
-		return type == byte[].class;
-	}
+    public byte[] readFrom(Class<byte[]> type, Type genericType, Annotation[] annotations, MediaType mediaType, MultivaluedMap<String, String> httpHeaders, InputStream entityStream) throws IOException {
+        return entityStream.readAllBytes();
+    }
 
-	public void writeTo(byte[] t, Class<?> type, Type genericType, Annotation[] annotations, MediaType mediaType, MultivaluedMap<String, Object> httpHeaders, OutputStream entityStream) throws IOException
-	{
-		entityStream.write(t);
-	}
+    public boolean isWriteable(Class<?> type, Type genericType, Annotation[] annotations, MediaType mediaType) {
+        return type == byte[].class;
+    }
 
-	@Override
-	public long getSize(byte[] t, Class<?> type, Type genericType, Annotation[] annotations, MediaType mediaType)
-	{
-		return t.length;
-	}
+    public void writeTo(byte[] t, Class<?> type, Type genericType, Annotation[] annotations, MediaType mediaType, MultivaluedMap<String, Object> httpHeaders, OutputStream entityStream) throws IOException {
+        entityStream.write(t);
+    }
+
+    @Override
+    public long getSize(byte[] t, Class<?> type, Type genericType, Annotation[] annotations, MediaType mediaType) {
+        return t.length;
+    }
 }

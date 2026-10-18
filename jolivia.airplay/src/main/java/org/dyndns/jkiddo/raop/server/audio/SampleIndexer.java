@@ -5,25 +5,25 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
-
+ *
  * AirReceiver is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
-
+ *
  * You should have received a copy of the GNU General Public License
  * along with AirReceiver.  If not, see <http://www.gnu.org/licenses/>.
  */
 
 package org.dyndns.jkiddo.raop.server.audio;
 
-public interface SampleIndexer
-{
-	SampleDimensions getDimensions();
+public interface SampleIndexer {
 
-	SampleIndexer slice(SampleOffset offset, SampleDimensions dimensions);
+    SampleDimensions getDimensions();
 
-	SampleIndexer slice(SampleRange range);
+    SampleIndexer slice(SampleOffset offset, SampleDimensions dimensions);
 
-	int getSampleIndex(int channel, int sample);
+    SampleIndexer slice(SampleRange range);
+
+    int getSampleIndex(int channel, int sample);
 }

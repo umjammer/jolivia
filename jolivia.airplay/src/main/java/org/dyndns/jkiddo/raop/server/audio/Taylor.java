@@ -1,45 +1,42 @@
 package org.dyndns.jkiddo.raop.server.audio;
 
-public final class Taylor
-{
-	public static final Coefficients SincCoefficients = power -> {
-        if((power % 2) != 0)
+public final class Taylor {
+
+    public static final Coefficients SincCoefficients = power -> {
+        if ((power % 2) != 0)
             return 0.0;
 
         double coeff = ((power / 2) % 2 == 0) ? 1.0 : -1.0;
-        for(int i = 1; i <= (power + 1); ++i)
+        for (int i = 1; i <= (power + 1); ++i)
             coeff /= i;
 
         return coeff;
     };
 
-	public interface Coefficients
-	{
-		double coefficient(int power);
-	}
+    public interface Coefficients {
 
-	public static double taylor(double x, Coefficients source)
-	{
-		if((x >= 1.0) || (x <= -1.0))
-			throw new IllegalArgumentException("x must be strictly larger than -1.0 and strictly smaller than 1.0");
+        double coefficient(int power);
+    }
 
-		double result = 0.0;
-		double xnPrevious = 0.0;
-		double xn = 1.0;
-		int n = 0;
-		while(xn != xnPrevious)
-		{
-			result += source.coefficient(n) * xn;
-			n += 1;
-			xnPrevious = xn;
-			xn *= x;
-		}
+    public static double taylor(double x, Coefficients source) {
+        if ((x >= 1.0) || (x <= -1.0))
+            throw new IllegalArgumentException("x must be strictly larger than -1.0 and strictly smaller than 1.0");
 
-		return result;
-	}
+        double result = 0.0;
+        double xnPrevious = 0.0;
+        double xn = 1.0;
+        int n = 0;
+        while (xn != xnPrevious) {
+            result += source.coefficient(n) * xn;
+            n += 1;
+            xnPrevious = xn;
+            xn *= x;
+        }
 
-	public static double sinc(double x)
-	{
-		return taylor(x, SincCoefficients);
-	}
+        return result;
+    }
+
+    public static double sinc(double x) {
+        return taylor(x, SincCoefficients);
+    }
 }

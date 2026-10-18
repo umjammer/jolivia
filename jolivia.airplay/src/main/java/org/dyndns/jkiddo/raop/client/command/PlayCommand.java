@@ -5,23 +5,21 @@ package org.dyndns.jkiddo.raop.client.command;
  * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-public class PlayCommand extends DeviceCommand
-{
-	private final String contentURL;
-	private final double startPosition;
+public class PlayCommand extends DeviceCommand {
 
-	public PlayCommand(String contentURL, double startPosition)
-	{
-		this.contentURL = contentURL;
-		this.startPosition = startPosition;
-	}
+    private final String contentURL;
+    private final double startPosition;
 
-	@Override
-	public String getCommandString()
-	{
-		return constructCommand("play", String.format("""
+    public PlayCommand(String contentURL, double startPosition) {
+        this.contentURL = contentURL;
+        this.startPosition = startPosition;
+    }
+
+    @Override
+    public String getCommandString() {
+        return constructCommand("play", String.format("""
                 Content-Location: %s
                 Start-Position: %f
                 """, contentURL, startPosition));
-	}
+    }
 }

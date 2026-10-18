@@ -4,21 +4,21 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
+
 package org.dyndns.jkiddo.service.dacp.client;
 
-public interface IPairingDatabase
-{
+public interface IPairingDatabase {
 
-	String findCode(String serviceName);
+    String findCode(String serviceName);
 
-	void updateCode(String serviceName, String guid);
+    void updateCode(String serviceName, String guid);
 
-	String getPairCode();
+    String getPairCode();
 
-	String getServiceGuid();
+    String getServiceGuid();
 
 }

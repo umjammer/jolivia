@@ -4,13 +4,16 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
+
 package org.dyndns.jkiddo.jetty;
 
 import java.io.IOException;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.Enumeration;
 
 import jakarta.inject.Singleton;
@@ -22,50 +25,44 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.lang.System.Logger;
-import java.lang.System.Logger.Level;
 
 @Singleton
-public class ProxyFilter implements Filter
-{
-	private static final Logger logger = System.getLogger(ProxyFilter.class.getName());
+public class ProxyFilter implements Filter {
 
-	//http://simplapi.wordpress.com/2013/01/24/jersey-jax-rs-implements-a-http-basic-auth-decoder/
-		
-	@Override
-	public void init(FilterConfig filterConfig) throws ServletException
-	{
-		// TODO Auto-generated method stub
+    private static final Logger logger = System.getLogger(ProxyFilter.class.getName());
 
-	}
+    //http://simplapi.wordpress.com/2013/01/24/jersey-jax-rs-implements-a-http-basic-auth-decoder/
 
-	@Override
-	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException
-	{
-		HttpServletRequest httpServletRequest = (HttpServletRequest) request;
-		String queryString = httpServletRequest.getQueryString();
-		if(queryString == null)
-			queryString = "";
-		else
-			queryString = "?" + queryString;
+    @Override
+    public void init(FilterConfig filterConfig) throws ServletException {
+        // TODO Auto-generated method stub
 
-		Enumeration<String> headerNames = httpServletRequest.getHeaderNames();
-		while(headerNames.hasMoreElements())
-		{
-			String headerName = headerNames.nextElement();
+    }
+
+    @Override
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
+        HttpServletRequest httpServletRequest = (HttpServletRequest) request;
+        String queryString = httpServletRequest.getQueryString();
+        if (queryString == null)
+            queryString = "";
+        else
+            queryString = "?" + queryString;
+
+        Enumeration<String> headerNames = httpServletRequest.getHeaderNames();
+        while (headerNames.hasMoreElements()) {
+            String headerName = headerNames.nextElement();
             logger.log(Level.INFO, "{0}: {1}", headerName, httpServletRequest.getHeader(headerName));
-		}
+        }
 
         logger.log(Level.INFO, "{0}{1}", httpServletRequest.getRequestURI(), queryString);
-		logger.log(Level.INFO, "");
-		chain.doFilter(request, response);
-	}
+        logger.log(Level.INFO, "");
+        chain.doFilter(request, response);
+    }
 
-	@Override
-	public void destroy()
-	{
-		// TODO Auto-generated method stub
+    @Override
+    public void destroy() {
+        // TODO Auto-generated method stub
 
-	}
+    }
 
 }

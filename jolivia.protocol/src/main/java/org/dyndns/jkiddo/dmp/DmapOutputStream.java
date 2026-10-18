@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -44,151 +44,134 @@ import org.dyndns.jkiddo.dmp.chunks.ShortChunk;
 import org.dyndns.jkiddo.dmp.chunks.StringChunk;
 import org.dyndns.jkiddo.dmp.chunks.VersionChunk;
 
-public class DmapOutputStream extends BufferedOutputStream
-{
 
-	public DmapOutputStream(OutputStream out)
-	{
-		super(out);
-	}
+public class DmapOutputStream extends BufferedOutputStream {
 
-	public void writeShort(int i) throws IOException
-	{
-		write((i >> 8) & 0xFF);
-		write(i & 0xFF);
-	}
+    public DmapOutputStream(OutputStream out) {
+        super(out);
+    }
 
-	public void writeInt(int i) throws IOException
-	{
-		write((i >> 24) & 0xFF);
-		write((i >> 16) & 0xFF);
-		write((i >> 8) & 0xFF);
-		write(i & 0xFF);
-	}
+    public void writeShort(int i) throws IOException {
+        write((i >> 8) & 0xFF);
+        write(i & 0xFF);
+    }
 
-	public void writeLong(long l) throws IOException
-	{
-		write((int) ((l >> 56l) & 0xFF));
-		write((int) ((l >> 48l) & 0xFF));
-		write((int) ((l >> 40l) & 0xFF));
-		write((int) ((l >> 32l) & 0xFF));
-		write((int) ((l >> 24l) & 0xFF));
-		write((int) ((l >> 16l) & 0xFF));
-		write((int) ((l >> 8l) & 0xFF));
-		write((int) (l & 0xFF));
-	}
+    public void writeInt(int i) throws IOException {
+        write((i >> 24) & 0xFF);
+        write((i >> 16) & 0xFF);
+        write((i >> 8) & 0xFF);
+        write(i & 0xFF);
+    }
 
-	/*
-	 * public void writeString(String s) throws IOException { if (s != null && s.length() > 0) { write(s.getBytes(DaapUtil.UTF_8)); } }
-	 */
+    public void writeLong(long l) throws IOException {
+        write((int) ((l >> 56l) & 0xFF));
+        write((int) ((l >> 48l) & 0xFF));
+        write((int) ((l >> 40l) & 0xFF));
+        write((int) ((l >> 32l) & 0xFF));
+        write((int) ((l >> 24l) & 0xFF));
+        write((int) ((l >> 16l) & 0xFF));
+        write((int) ((l >> 8l) & 0xFF));
+        write((int) (l & 0xFF));
+    }
 
-	public void writeContentCode(int contentCode) throws IOException
-	{
-		writeInt(contentCode);
-	}
+    /*
+     * public void writeString(String s) throws IOException { if (s != null && s.length() > 0) { write(s.getBytes(DaapUtil.UTF_8)); } }
+     */
 
-	public void writeLength(int length) throws IOException
-	{
-		writeInt(length);
-	}
+    public void writeContentCode(int contentCode) throws IOException {
+        writeInt(contentCode);
+    }
 
-	public void writeByteChunk(ByteChunk chunk) throws IOException
-	{
-		int value = chunk.getValue();
+    public void writeLength(int length) throws IOException {
+        writeInt(length);
+    }
 
-		// Don't write booleans if state is false b/c
-		// the presence of the chunk is interpereted
-		// as true or false (i.e. value is don't care)!
-		if(value == 0 && chunk instanceof BooleanChunk)
-		{
-			return;
-		}
+    public void writeByteChunk(ByteChunk chunk) throws IOException {
+        int value = chunk.getValue();
 
-		writeContentCode(chunk.getContentCode());
-		writeLength(1);
-		write(value);
-	}
+        // Don't write booleans if state is false b/c
+        // the presence of the chunk is interpereted
+        // as true or false (i.e. value is don't care)!
+        if (value == 0 && chunk instanceof BooleanChunk) {
+            return;
+        }
 
-	public void writeShortChunk(ShortChunk chunk) throws IOException
-	{
-		int value = chunk.getValue();
+        writeContentCode(chunk.getContentCode());
+        writeLength(1);
+        write(value);
+    }
 
-		writeContentCode(chunk.getContentCode());
-		writeLength(2);
-		writeShort(value);
-	}
+    public void writeShortChunk(ShortChunk chunk) throws IOException {
+        int value = chunk.getValue();
 
-	public void writeIntChunk(IntChunk chunk) throws IOException
-	{
-		int value = chunk.getValue();
+        writeContentCode(chunk.getContentCode());
+        writeLength(2);
+        writeShort(value);
+    }
 
-		writeContentCode(chunk.getContentCode());
-		writeLength(4);
-		writeInt(value);
-	}
+    public void writeIntChunk(IntChunk chunk) throws IOException {
+        int value = chunk.getValue();
 
-	public void writeLongChunk(LongChunk chunk) throws IOException
-	{
-		long value = chunk.getValue();
+        writeContentCode(chunk.getContentCode());
+        writeLength(4);
+        writeInt(value);
+    }
 
-		writeContentCode(chunk.getContentCode());
-		writeLength(8);
-		writeLong(value);
-	}
+    public void writeLongChunk(LongChunk chunk) throws IOException {
+        long value = chunk.getValue();
 
-	public void writeStringChunk(StringChunk chunk) throws IOException
-	{
-		byte[] value = chunk.getBytes();
+        writeContentCode(chunk.getContentCode());
+        writeLength(8);
+        writeLong(value);
+    }
 
-		writeContentCode(chunk.getContentCode());
-		writeLength(value.length);
-		write(value);
-		//write(value, 0, value.length);
-	}
-	
-	public void writeRawChunk(RawChunk chunk) throws IOException
-	{
-		byte[] value = chunk.getValue();
-		writeContentCode(chunk.getContentCode());
-		writeLength(value.length);
-		write(value);
-		//write(value, 0, value.length);
-	}
+    public void writeStringChunk(StringChunk chunk) throws IOException {
+        byte[] value = chunk.getBytes();
 
-	public void writeDateChunk(DateChunk chunk) throws IOException
-	{
-		int value = (int) (chunk.getValue() & 0xFFFFFFFF);
+        writeContentCode(chunk.getContentCode());
+        writeLength(value.length);
+        write(value);
+        //write(value, 0, value.length);
+    }
 
-		writeContentCode(chunk.getContentCode());
-		writeLength(4);
-		writeInt(value);
-	}
+    public void writeRawChunk(RawChunk chunk) throws IOException {
+        byte[] value = chunk.getValue();
+        writeContentCode(chunk.getContentCode());
+        writeLength(value.length);
+        write(value);
+        //write(value, 0, value.length);
+    }
 
-	public void writeVersionChunk(VersionChunk chunk) throws IOException
-	{
-		int value = (int) (chunk.getValue() & 0xFFFFFFFF);
+    public void writeDateChunk(DateChunk chunk) throws IOException {
+        int value = (int) (chunk.getValue() & 0xFFFFFFFF);
 
-		writeContentCode(chunk.getContentCode());
-		writeLength(4);
-		writeInt(value);
-	}
+        writeContentCode(chunk.getContentCode());
+        writeLength(4);
+        writeInt(value);
+    }
 
-	public void writeContainerChunk(ContainerChunk chunk) throws IOException
-	{
-		ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-		DmapOutputStream out = new DmapOutputStream(buffer);
-		for(Chunk chnk : chunk)
-			out.writeChunk(chnk);
-		out.close();
-		byte[] b = buffer.toByteArray();
+    public void writeVersionChunk(VersionChunk chunk) throws IOException {
+        int value = (int) (chunk.getValue() & 0xFFFFFFFF);
 
-		writeContentCode(chunk.getContentCode());
-		writeLength(b.length);
-		write(b, 0, b.length);
-	}
+        writeContentCode(chunk.getContentCode());
+        writeLength(4);
+        writeInt(value);
+    }
 
-	public void writeChunk(Chunk chunk) throws IOException
-	{
+    public void writeContainerChunk(ContainerChunk chunk) throws IOException {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        DmapOutputStream out = new DmapOutputStream(buffer);
+        for (Chunk chnk : chunk)
+            out.writeChunk(chnk);
+        out.close();
+        byte[] b = buffer.toByteArray();
+
+        writeContentCode(chunk.getContentCode());
+        writeLength(b.length);
+        write(b, 0, b.length);
+    }
+
+    public void writeChunk(Chunk chunk) throws IOException {
 
         switch (chunk) {
             case null -> throw new NullPointerException("Cannot write null Chunk");

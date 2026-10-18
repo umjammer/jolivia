@@ -33,154 +33,136 @@ import org.dyndns.jkiddo.service.daap.client.Speaker;
 import org.junit.jupiter.api.Test;
 
 
-public class Noop
-{
-	@Test
-	public void remoteClientTest() throws Exception
-	{
-		doShowCase(new TestSession("localhost", 3689));
-	}
-	
-	private void doShowCase(Session session) throws Exception
-	{
-		// Showcase on some actions you can do on a session ...
-		// ////////////////////////////////////////
+public class Noop {
 
-		
-		// Do something - e.g doubleclick a track in iTunes
-		session.getUpdateBlocking();
+    @Test
+    public void remoteClientTest() throws Exception {
+        doShowCase(new TestSession("localhost", 3689));
+    }
 
-		Database itunesDatabase = session.getDatabase();
+    private void doShowCase(Session session) throws Exception {
+        // Showcase on some actions you can do on a session ...
+        // ////////////////////////////////////////
 
-		itunesDatabase.getContainers();
 
-		// Traverse the library for eg. all tracks
-		for(SongArtist artist : session.getLibrary().getAllArtists().getBrowseArtistListing().getSongArtists())
-		{
-			System.out.println(artist.getValue());
-		}
+        // Do something - e.g doubleclick a track in iTunes
+        session.getUpdateBlocking();
 
-		long itemId = 0;
+        Database itunesDatabase = session.getDatabase();
 
-		// Extract information from a generic listing
-		for(ListingItem item : session.getLibrary().getAllTracks().getListing().getListingItems())
-		{
-			try
-			{
-				itemId = item.getSpecificChunk(ItemId.class).getValue();
-				
-				String name = item.getSpecificChunk(ItemName.class).getValue();
-				if("africa002".equals(name))
-					System.out.println();
-				System.out.println(item.getSpecificChunk(SongAlbum.class).getValue());
-				System.out.println(item.getSpecificChunk(SongArtist.class).getValue());
-				System.out.println(item.getSpecificChunk(SongTime.class).getValue());
-				System.out.println(item.getSpecificChunk(SongTrackNumber.class).getValue());
-				System.out.println(item.getSpecificChunk(SongUserRating.class).getValue());
-				System.out.println(item.getSpecificChunk(ItemName.class).getValue());
-				System.out.println(item.getSpecificChunk(ItemKind.class).getValue());
-				System.out.println(item.getSpecificChunk(ItemId.class).getValue());
-				
-				if(item.getSpecificChunk(SongExtraData.class).getValue() > 0)
-				{
-					item.getSpecificChunk(ArtworkChecksum.class).getValue();
-					item.getSpecificChunk(SongArtworkCount.class).getValue();
-				}
-			}
-			catch(Exception e)
-			{
-				e.printStackTrace();
-			}
-		}
-		session.getRemoteControl().playQueue(50);
+        itunesDatabase.getContainers();
 
-		// Showcase on some actions you can do on speakers ...
-		// ////////////////////////////////////////
-		RemoteControl remoteControl = session.getRemoteControl();
-		// Set min volume
-		remoteControl.setVolume(0);
-		// Set max volume
-		remoteControl.setVolume(100);
+        // Traverse the library for eg. all tracks
+        for (SongArtist artist : session.getLibrary().getAllArtists().getBrowseArtistListing().getSongArtists()) {
+            System.out.println(artist.getValue());
+        }
 
-		remoteControl.setVolume(0);
-		// Get the master volume
-		remoteControl.getMasterVolume();
+        long itemId = 0;
 
-		// Get all speakers visible to iTunes instance
-		Collection<Speaker> speakers = remoteControl.getSpeakers();
+        // Extract information from a generic listing
+        for (ListingItem item : session.getLibrary().getAllTracks().getListing().getListingItems()) {
+            try {
+                itemId = item.getSpecificChunk(ItemId.class).getValue();
 
-		// Mark all speakers active meaning they are prepared for being
-		// used for the iTunes instance
-		for(Speaker s : speakers)
-		{
-			s.setActive(true);
-		}
-		// Assign all the active speakers to the iTunes instance. This
-		// means that all the speakers will now be used for output
-		remoteControl.setSpeakers(speakers);
+                String name = item.getSpecificChunk(ItemName.class).getValue();
+                if ("africa002".equals(name))
+                    System.out.println();
+                System.out.println(item.getSpecificChunk(SongAlbum.class).getValue());
+                System.out.println(item.getSpecificChunk(SongArtist.class).getValue());
+                System.out.println(item.getSpecificChunk(SongTime.class).getValue());
+                System.out.println(item.getSpecificChunk(SongTrackNumber.class).getValue());
+                System.out.println(item.getSpecificChunk(SongUserRating.class).getValue());
+                System.out.println(item.getSpecificChunk(ItemName.class).getValue());
+                System.out.println(item.getSpecificChunk(ItemKind.class).getValue());
+                System.out.println(item.getSpecificChunk(ItemId.class).getValue());
 
-		// Change the volume individually on each speaker
-		speakers = remoteControl.getSpeakers();
-		for(Speaker s : speakers)
-		{
-			remoteControl.setSpeakerVolume(s.getId(), 60, 50, 40, 30, 100);
-		}
+                if (item.getSpecificChunk(SongExtraData.class).getValue() > 0) {
+                    item.getSpecificChunk(ArtworkChecksum.class).getValue();
+                    item.getSpecificChunk(SongArtworkCount.class).getValue();
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+        session.getRemoteControl().playQueue(50);
 
-		session.getLibrary().getAlbumArtworkAsDatabase(itemId, 320, 320);
-		session.getRemoteControl().fetchCover(320, 320);
-	}
+        // Showcase on some actions you can do on speakers ...
+        // ////////////////////////////////////////
+        RemoteControl remoteControl = session.getRemoteControl();
+        // Set min volume
+        remoteControl.setVolume(0);
+        // Set max volume
+        remoteControl.setVolume(100);
 
-	//@Test
-	public void thumbResponse() throws Exception
-	{
-		String requestBase = String.format("http://%s:%d", "192.168.1.26", 5000);
-		String url = String.format("%s/databases/1/items?session-id=1101478641&meta=dpap.thumb,dmap.itemid,dpap.filedata&query=('dmap.itemid:1024','dmap.itemid:1025')", requestBase);
-		DatabaseItems di = RequestHelper.requestParsed(url);
-		ListingItem item = di.getListing().getListingItems().iterator().next();
-		byte[] data = item.getSpecificChunk(FileData.class).getValue();
+        remoteControl.setVolume(0);
+        // Get the master volume
+        remoteControl.getMasterVolume();
 
-		BufferedImage image = ImageIO.read(new ByteArrayInputStream(data));
+        // Get all speakers visible to iTunes instance
+        Collection<Speaker> speakers = remoteControl.getSpeakers();
 
-		// Debugging ...
-		try
-		{
-			JFrame frame = new JFrame("Image loaded from ImageInputStream");
-			JLabel label = new JLabel(new ImageIcon(image));
-			frame.getContentPane().add(label, BorderLayout.CENTER);
-			frame.pack();
-			frame.setVisible(true);
-		}
-		catch(Exception e)
-		{
-			e.printStackTrace();
-		}
+        // Mark all speakers active meaning they are prepared for being
+        // used for the iTunes instance
+        for (Speaker s : speakers) {
+            s.setActive(true);
+        }
+        // Assign all the active speakers to the iTunes instance. This
+        // means that all the speakers will now be used for output
+        remoteControl.setSpeakers(speakers);
 
-	}
+        // Change the volume individually on each speaker
+        speakers = remoteControl.getSpeakers();
+        for (Speaker s : speakers) {
+            remoteControl.setSpeakerVolume(s.getId(), 60, 50, 40, 30, 100);
+        }
 
-	//@Test
-	public void hiresResponse() throws Exception
-	{
-		String requestBase = String.format("http://%s:%d", "192.168.1.26", 5000);
-		String url = String.format("%s/databases/1/items?session-id=1101478641&meta=dpap.hires,dmap.itemid,dpap.filedata&query=('dmap.itemid:1024','dmap.itemid:1025')", requestBase);
-		DatabaseItems di = RequestHelper.requestParsed(url);
-		ListingItem item = di.getListing().getListingItems().iterator().next();
-		byte[] data = item.getSpecificChunk(FileData.class).getValue();
+        session.getLibrary().getAlbumArtworkAsDatabase(itemId, 320, 320);
+        session.getRemoteControl().fetchCover(320, 320);
+    }
 
-		BufferedImage image = ImageIO.read(new ByteArrayInputStream(data));
+    //@Test
+    public void thumbResponse() throws Exception {
+        String requestBase = String.format("http://%s:%d", "192.168.1.26", 5000);
+        String url = String.format("%s/databases/1/items?session-id=1101478641&meta=dpap.thumb,dmap.itemid,dpap.filedata&query=('dmap.itemid:1024','dmap.itemid:1025')", requestBase);
+        DatabaseItems di = RequestHelper.requestParsed(url);
+        ListingItem item = di.getListing().getListingItems().iterator().next();
+        byte[] data = item.getSpecificChunk(FileData.class).getValue();
 
-		// Debugging ...
-		try
-		{
-			JFrame frame = new JFrame("Image loaded from ImageInputStream");
-			JLabel label = new JLabel(new ImageIcon(image));
-			frame.getContentPane().add(label, BorderLayout.CENTER);
-			frame.pack();
-			frame.setVisible(true);
-		}
-		catch(Exception e)
-		{
-			e.printStackTrace();
-		}
+        BufferedImage image = ImageIO.read(new ByteArrayInputStream(data));
 
-	}
+        // Debugging ...
+        try {
+            JFrame frame = new JFrame("Image loaded from ImageInputStream");
+            JLabel label = new JLabel(new ImageIcon(image));
+            frame.getContentPane().add(label, BorderLayout.CENTER);
+            frame.pack();
+            frame.setVisible(true);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+    }
+
+    //@Test
+    public void hiresResponse() throws Exception {
+        String requestBase = String.format("http://%s:%d", "192.168.1.26", 5000);
+        String url = String.format("%s/databases/1/items?session-id=1101478641&meta=dpap.hires,dmap.itemid,dpap.filedata&query=('dmap.itemid:1024','dmap.itemid:1025')", requestBase);
+        DatabaseItems di = RequestHelper.requestParsed(url);
+        ListingItem item = di.getListing().getListingItems().iterator().next();
+        byte[] data = item.getSpecificChunk(FileData.class).getValue();
+
+        BufferedImage image = ImageIO.read(new ByteArrayInputStream(data));
+
+        // Debugging ...
+        try {
+            JFrame frame = new JFrame("Image loaded from ImageInputStream");
+            JLabel label = new JLabel(new ImageIcon(image));
+            frame.getContentPane().add(label, BorderLayout.CENTER);
+            frame.pack();
+            frame.setVisible(true);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+    }
 }

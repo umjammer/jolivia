@@ -9,53 +9,41 @@ import java.util.Map;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
-
-import com.google.common.collect.FluentIterable;
-import com.google.common.collect.UnmodifiableIterator;
 import org.dyndns.jkiddo.dmap.chunks.audio.BaseContainer;
-import org.dyndns.jkiddo.dmap.chunks.audio.SongAlbum;
-import org.dyndns.jkiddo.dmap.chunks.audio.SongArtist;
-import org.dyndns.jkiddo.dmap.chunks.audio.SongComment;
-import org.dyndns.jkiddo.dmap.chunks.audio.SongFormat;
-import org.dyndns.jkiddo.dmap.chunks.audio.SongSampleRate;
-import org.dyndns.jkiddo.dmap.chunks.audio.SongTime;
 import org.dyndns.jkiddo.dmap.chunks.audio.extension.ArtworkChecksum;
 import org.dyndns.jkiddo.dmap.chunks.audio.extension.SmartPlaylist;
 import org.dyndns.jkiddo.dmap.chunks.audio.extension.SpecialPlaylist;
 import org.dyndns.jkiddo.dmp.chunks.media.AuthenticationMethod.PasswordMethod;
 import org.dyndns.jkiddo.dmp.chunks.media.ContainerCount;
 import org.dyndns.jkiddo.dmp.chunks.media.DatabaseShareType;
-import org.dyndns.jkiddo.dmp.chunks.media.EditCommandSupported;
 import org.dyndns.jkiddo.dmp.chunks.media.ItemCount;
 import org.dyndns.jkiddo.dmp.chunks.media.ItemId;
-import org.dyndns.jkiddo.dmp.chunks.media.ItemKind;
 import org.dyndns.jkiddo.dmp.chunks.media.ItemName;
 import org.dyndns.jkiddo.dmp.chunks.media.Listing;
 import org.dyndns.jkiddo.dmp.chunks.media.ListingItem;
 import org.dyndns.jkiddo.dmp.chunks.media.ParentContainerId;
 import org.dyndns.jkiddo.dmp.chunks.media.PersistentId;
-import org.dyndns.jkiddo.dmp.model.MediaItem;
 import org.dyndns.jkiddo.dmp.util.DmapUtil;
 import org.dyndns.jkiddo.logic.interfaces.IMusicStoreReader;
 import org.dyndns.jkiddo.service.dmap.IItemManager;
 import org.dyndns.jkiddo.service.dmap.Util;
 
-public class InMemoryMusicManager implements IItemManager
-{
+
+public class InMemoryMusicManager implements IItemManager {
+
     private static final Logger logger = System.getLogger(InMemoryMusicManager.class.getName());
 
     private final Listing databasesResponse;
-	private final Listing containersResponse;
-	private final Listing mediaItemsResponse;
-	private final IMusicStoreReader storeReader;
-	private final Map<Long, String> map;
-	private final PasswordMethod passwordMethod;
+    private final Listing containersResponse;
+    private final Listing mediaItemsResponse;
+    private final IMusicStoreReader storeReader;
+    private final Map<Long, String> map;
+    private final PasswordMethod passwordMethod;
 
-	@Inject
-	public InMemoryMusicManager(@Named(Util.APPLICATION_NAME) String applicationName, IMusicStoreReader reader, PasswordMethod pm) throws Exception
-	{
-		this.passwordMethod = pm;
-		storeReader = reader;
+    @Inject
+    public InMemoryMusicManager(@Named(Util.APPLICATION_NAME) String applicationName, IMusicStoreReader reader, PasswordMethod pm) throws Exception {
+        this.passwordMethod = pm;
+        storeReader = reader;
 
 //        map = FluentIterable.from(reader.readTunes()).transform(new Function<MediaItem, ListingItem>() {
 //
@@ -82,7 +70,7 @@ public class InMemoryMusicManager implements IItemManager
 //        });
 //
 //        Listing mediaItemslisting = new Listing();
-		//
+        //
         // for(ListingItem v : map.values()) { mediaItemslisting.add(v); }
         //
 //        UnmodifiableIterator<ListingItem> coll = map.values().iterator();
@@ -92,50 +80,50 @@ public class InMemoryMusicManager implements IItemManager
 //            }
 //        }
 
-		mediaItemsResponse = new Listing();
-		map = new HashMap<>();
+        mediaItemsResponse = new Listing();
+        map = new HashMap<>();
 
-		reader.readTunesMemoryOptimized(mediaItemsResponse, map);
+        reader.readTunesMemoryOptimized(mediaItemsResponse, map);
 
-		Listing databaselisting = new Listing();
-		ListingItem databaselistingItem = new ListingItem();
-		databaselistingItem.add(new ItemId(1));
-		databaselistingItem.add(new PersistentId(149483764));
-		databaselistingItem.add(new DatabaseShareType(DatabaseShareType.LOCAL));
-		databaselistingItem.add(new ArtworkChecksum(1));
-		// aeIM 8 random bytes
-		databaselistingItem.add(new ItemName(applicationName));
-		databaselistingItem.add(new ItemCount(2));
-		databaselistingItem.add(new ContainerCount(2));
+        Listing databaselisting = new Listing();
+        ListingItem databaselistingItem = new ListingItem();
+        databaselistingItem.add(new ItemId(1));
+        databaselistingItem.add(new PersistentId(149483764));
+        databaselistingItem.add(new DatabaseShareType(DatabaseShareType.LOCAL));
+        databaselistingItem.add(new ArtworkChecksum(1));
+        // aeIM 8 random bytes
+        databaselistingItem.add(new ItemName(applicationName));
+        databaselistingItem.add(new ItemCount(2));
+        databaselistingItem.add(new ContainerCount(2));
 //		databaselistingItem.add(new ExtendedMediaKind(ExtendedMediaKind.UNKNOWN_ONE));
-		databaselisting.add(databaselistingItem);
-		databasesResponse = databaselisting;
+        databaselisting.add(databaselistingItem);
+        databasesResponse = databaselisting;
 
-		Listing containerlisting = new Listing();
-		//Base container
-		{
-			ListingItem containerlistingItem = new ListingItem();
-			containerlistingItem.add(new ItemId(1));
-			containerlistingItem.add(new ItemName(applicationName + "'s library"));
-			containerlistingItem.add(new PersistentId(1));
-			containerlistingItem.add(new ItemCount(map.size()));
-			containerlistingItem.add(new ParentContainerId(0));
-			containerlistingItem.add(new BaseContainer(1));
+        Listing containerlisting = new Listing();
+        //Base container
+        {
+            ListingItem containerlistingItem = new ListingItem();
+            containerlistingItem.add(new ItemId(1));
+            containerlistingItem.add(new ItemName(applicationName + "'s library"));
+            containerlistingItem.add(new PersistentId(1));
+            containerlistingItem.add(new ItemCount(map.size()));
+            containerlistingItem.add(new ParentContainerId(0));
+            containerlistingItem.add(new BaseContainer(1));
 //			containerlistingItem.add(new EditCommandSupported(3));
-			containerlisting.add(containerlistingItem);
-		}
+            containerlisting.add(containerlistingItem);
+        }
 
-		{
-			ListingItem containerlistingItem = new ListingItem();
-			containerlistingItem.add(new ItemId(2));
-			containerlistingItem.add(new ItemName("Music"));
-			containerlistingItem.add(new PersistentId(2));
-			containerlistingItem.add(new SmartPlaylist(true));
-			containerlistingItem.add(new SpecialPlaylist(SpecialPlaylist.MUSIC_LIBRARY));
-			containerlistingItem.add(new ItemCount(map.size()));
-			containerlistingItem.add(new ParentContainerId(0));
-			containerlisting.add(containerlistingItem);
-		}
+        {
+            ListingItem containerlistingItem = new ListingItem();
+            containerlistingItem.add(new ItemId(2));
+            containerlistingItem.add(new ItemName("Music"));
+            containerlistingItem.add(new PersistentId(2));
+            containerlistingItem.add(new SmartPlaylist(true));
+            containerlistingItem.add(new SpecialPlaylist(SpecialPlaylist.MUSIC_LIBRARY));
+            containerlistingItem.add(new ItemCount(map.size()));
+            containerlistingItem.add(new ParentContainerId(0));
+            containerlisting.add(containerlistingItem);
+        }
 
 //        {
 //            final ListingItem containerlistingItem = new ListingItem();
@@ -149,83 +137,67 @@ public class InMemoryMusicManager implements IItemManager
 //            containerlistingItem.add(new ItemCount(0));
 //            containerlisting.add(containerlistingItem);
 //        }
-		containersResponse = containerlisting;
-	}
+        containersResponse = containerlisting;
+    }
 
-	@Override
-	public PasswordMethod getAuthenticationMethod()
-	{
-		return passwordMethod;
-	}
+    @Override
+    public PasswordMethod getAuthenticationMethod() {
+        return passwordMethod;
+    }
 
-	@Override
-	public long getSessionId(String remoteHost)
-	{
-		return 1681801861;
-	}
+    @Override
+    public long getSessionId(String remoteHost) {
+        return 1681801861;
+    }
 
-	@Override
-	public void waitForUpdate()
-	{
-		try
-		{
-			Thread.sleep(100000000);
-		}
-		catch(InterruptedException ie)
-		{
-			logger.log(Level.ERROR, ie.getMessage(), ie);
+    @Override
+    public void waitForUpdate() {
+        try {
+            Thread.sleep(100000000);
+        } catch (InterruptedException ie) {
+            logger.log(Level.ERROR, ie.getMessage(), ie);
             Thread.currentThread().interrupt();
-		}
-	}
+        }
+    }
 
-	@Override
-	public long getRevision(String remoteHost, long sessionId)
-	{
-		return 42;
-	}
+    @Override
+    public long getRevision(String remoteHost, long sessionId) {
+        return 42;
+    }
 
-	@Override
-	public Listing getContainers(long databaseId, Iterable<String> parameters) throws SQLException
-	{
-		return containersResponse;
-	}
+    @Override
+    public Listing getContainers(long databaseId, Iterable<String> parameters) throws SQLException {
+        return containersResponse;
+    }
 
-	@Override
-	public Listing getMediaItems(long databaseId, long containerId, Iterable<String> parameters) throws SQLException
-	{
-		if(containerId == 1 || containerId == 2 || containerId == 3)
-			return mediaItemsResponse;
-		else
-		{
-			return new Listing();
-		}
-	}
+    @Override
+    public Listing getMediaItems(long databaseId, long containerId, Iterable<String> parameters) throws SQLException {
+        if (containerId == 1 || containerId == 2 || containerId == 3)
+            return mediaItemsResponse;
+        else {
+            return new Listing();
+        }
+    }
 
-	@Override
-	public Listing getMediaItems(long databaseId, Iterable<String> parameters) throws SQLException
-	{
-		return mediaItemsResponse;
-	}
+    @Override
+    public Listing getMediaItems(long databaseId, Iterable<String> parameters) throws SQLException {
+        return mediaItemsResponse;
+    }
 
-	@Override
-	public Listing getDatabases() throws SQLException
-	{
-		return databasesResponse;
-	}
+    @Override
+    public Listing getDatabases() throws SQLException {
+        return databasesResponse;
+    }
 
-	@Override
-	public byte[] getItemAsByteArray(long databaseId, long itemId)
-	{
-		try
-		{
-			String identifier = map.get(itemId);
-			URI uri = storeReader.getTune(identifier);
-			return DmapUtil.uriTobuffer(uri);
-		}
-		catch(Exception e)
-		{
-			throw new RuntimeException(e);
-		}
-	}
+    @Override
+    public byte[] getItemAsByteArray(long databaseId, long itemId) {
+        try {
+            String identifier = map.get(itemId);
+            URI uri = storeReader.getTune(identifier);
+            return DmapUtil.uriTobuffer(uri);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 
 }

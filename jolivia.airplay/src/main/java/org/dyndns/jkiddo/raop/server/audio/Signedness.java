@@ -5,283 +5,274 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
-
+ *
  * AirReceiver is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
-
+ *
  * You should have received a copy of the GNU General Public License
  * along with AirReceiver.  If not, see <http://www.gnu.org/licenses/>.
  */
 
 package org.dyndns.jkiddo.raop.server.audio;
 
-public enum Signedness
-{
-	Signed
-	{
-		@Override
-		public final int intToSignedInt(int v)
-		{
-			return v;
-		}
-		@Override
-		public final short shortToSignedShort(short v)
-		{
-			return v;
-		}
-		@Override
-		public final byte byteToSignedByte(byte v)
-		{
-			return v;
-		}
+public enum Signedness {
+    Signed {
+        @Override
+        public final int intToSignedInt(int v) {
+            return v;
+        }
 
-		@Override
-		public final int intToUnsignedInt(int v)
-		{
-			return v ^ 0x80000000;
-		}
-		@Override
-		public final short shortToUnsignedShort(short v)
-		{
-			return (short) (v - Short.MIN_VALUE);
-		}
-		@Override
-		public final byte byteToUnsignedByte(byte v)
-		{
-			return (byte) (v - Byte.MIN_VALUE);
-		}
+        @Override
+        public final short shortToSignedShort(short v) {
+            return v;
+        }
 
-		@Override
-		public final int intFromSignedInt(int v)
-		{
-			return v;
-		}
-		@Override
-		public final short shortFromSignedShort(short v)
-		{
-			return v;
-		}
-		@Override
-		public final byte byteFromSignedByte(byte v)
-		{
-			return v;
-		}
+        @Override
+        public final byte byteToSignedByte(byte v) {
+            return v;
+        }
 
-		@Override
-		public final int intFromUnsignedInt(int v)
-		{
-			return Unsigned.intToSignedInt(v);
-		}
-		@Override
-		public final short shortFromUnsignedShort(short v)
-		{
-			return Unsigned.shortToSignedShort(v);
-		}
-		@Override
-		public final byte byteFromUnsignedByte(byte v)
-		{
-			return Unsigned.byteToSignedByte(v);
-		}
+        @Override
+        public final int intToUnsignedInt(int v) {
+            return v ^ 0x80000000;
+        }
 
-		@Override
-		public final float intToFloat(int v)
-		{
-			return v;
-		}
-		@Override
-		public final float shortToFloat(short v)
-		{
-			return v;
-		}
-		@Override
-		public final float byteToFloat(byte v)
-		{
-			return v;
-		}
+        @Override
+        public final short shortToUnsignedShort(short v) {
+            return (short) (v - Short.MIN_VALUE);
+        }
 
-		@Override
-		public final int intFromFloat(float v)
-		{
-			return (int) v;
-		}
-		@Override
-		public final short shortFromFloat(float v)
-		{
-			return (short) Math.clamp((int) v, Short.MIN_VALUE, Short.MAX_VALUE);
-		}
-		@Override
-		public final byte byteFromFloat(float v)
-		{
-			return (byte) Math.clamp((int) v, Byte.MIN_VALUE, Byte.MAX_VALUE);
-		}
-	},
-	Unsigned
-	{
-		@Override
-		public final int intToSignedInt(int v)
-		{
-			return v ^ Integer.MIN_VALUE;
-		}
-		@Override
-		public final short shortToSignedShort(short v)
-		{
-			return (short) (v + Short.MIN_VALUE);
-		}
-		@Override
-		public final byte byteToSignedByte(byte v)
-		{
-			return (byte) (v + Byte.MIN_VALUE);
-		}
+        @Override
+        public final byte byteToUnsignedByte(byte v) {
+            return (byte) (v - Byte.MIN_VALUE);
+        }
 
-		@Override
-		public final int intToUnsignedInt(int v)
-		{
-			return v;
-		}
-		@Override
-		public final short shortToUnsignedShort(short v)
-		{
-			return v;
-		}
-		@Override
-		public final byte byteToUnsignedByte(byte v)
-		{
-			return v;
-		}
+        @Override
+        public final int intFromSignedInt(int v) {
+            return v;
+        }
 
-		@Override
-		public final int intFromSignedInt(int v)
-		{
-			return Signed.intToUnsignedInt(v);
-		}
-		@Override
-		public final short shortFromSignedShort(short v)
-		{
-			return Signed.shortToUnsignedShort(v);
-		}
-		@Override
-		public final byte byteFromSignedByte(byte v)
-		{
-			return Signed.byteToUnsignedByte(v);
-		}
+        @Override
+        public final short shortFromSignedShort(short v) {
+            return v;
+        }
 
-		@Override
-		public final int intFromUnsignedInt(int v)
-		{
-			return v;
-		}
-		@Override
-		public final short shortFromUnsignedShort(short v)
-		{
-			return v;
-		}
-		@Override
-		public final byte byteFromUnsignedByte(byte v)
-		{
-			return v;
-		}
+        @Override
+        public final byte byteFromSignedByte(byte v) {
+            return v;
+        }
 
-		@Override
-		public final float intToFloat(int v)
-		{
-			return Signed.intToFloat(intToSignedInt(v)) - Integer.MIN_VALUE;
-		}
-		@Override
-		public final float shortToFloat(short v)
-		{
-			return Signed.shortToFloat(shortToSignedShort(v)) - Short.MIN_VALUE;
-		}
-		@Override
-		public final float byteToFloat(byte v)
-		{
-			return Signed.byteToFloat(byteToSignedByte(v)) - Byte.MIN_VALUE;
-		}
+        @Override
+        public final int intFromUnsignedInt(int v) {
+            return Unsigned.intToSignedInt(v);
+        }
 
-		@Override
-		public final int intFromFloat(float v)
-		{
-			return intFromSignedInt(Signed.intFromFloat(v + Integer.MIN_VALUE));
-		}
-		@Override
-		public final short shortFromFloat(float v)
-		{
-			return shortFromSignedShort(Signed.shortFromFloat(v + Short.MIN_VALUE));
-		}
-		@Override
-		public final byte byteFromFloat(float v)
-		{
-			return byteFromSignedByte(Signed.byteFromFloat(v + Byte.MIN_VALUE));
-		}
-	};
+        @Override
+        public final short shortFromUnsignedShort(short v) {
+            return Unsigned.shortToSignedShort(v);
+        }
 
-	public final float IntMin = intToFloat(intFromSignedInt(Integer.MIN_VALUE));
-	public final float IntMax = intToFloat(intFromSignedInt(Integer.MAX_VALUE));
-	public final float IntRange = IntMax - IntMin;
-	public final float IntBias = 0.5f * IntMin + 0.5f * IntMax;
+        @Override
+        public final byte byteFromUnsignedByte(byte v) {
+            return Unsigned.byteToSignedByte(v);
+        }
 
-	public final float ShortMin = shortToFloat(shortFromSignedShort(Short.MIN_VALUE));
-	public final float ShortMax = shortToFloat(shortFromSignedShort(Short.MAX_VALUE));
-	public final float ShortRange = ShortMax - ShortMin;
-	public final float ShortBias = 0.5f * ShortMin + 0.5f * ShortMax;
+        @Override
+        public final float intToFloat(int v) {
+            return v;
+        }
 
-	public final float ByteMin = byteToFloat(byteFromSignedByte(Byte.MIN_VALUE));
-	public final float ByteMax = byteToFloat(byteFromSignedByte(Byte.MAX_VALUE));
-	public final float ByteRange = ByteMax - ByteMin;
-	public final float ByteBias = 0.5f * ByteMin + 0.5f * ByteMax;
+        @Override
+        public final float shortToFloat(short v) {
+            return v;
+        }
 
-	public abstract int intToUnsignedInt(int v);
-	public abstract short shortToUnsignedShort(short v);
-	public abstract byte byteToUnsignedByte(byte v);
+        @Override
+        public final float byteToFloat(byte v) {
+            return v;
+        }
 
-	public abstract int intToSignedInt(int v);
-	public abstract short shortToSignedShort(short v);
-	public abstract byte byteToSignedByte(byte v);
+        @Override
+        public final int intFromFloat(float v) {
+            return (int) v;
+        }
 
-	public abstract int intFromUnsignedInt(int v);
-	public abstract short shortFromUnsignedShort(short v);
-	public abstract byte byteFromUnsignedByte(byte v);
+        @Override
+        public final short shortFromFloat(float v) {
+            return (short) Math.clamp((int) v, Short.MIN_VALUE, Short.MAX_VALUE);
+        }
 
-	public abstract int intFromSignedInt(int v);
-	public abstract short shortFromSignedShort(short v);
-	public abstract byte byteFromSignedByte(byte v);
+        @Override
+        public final byte byteFromFloat(float v) {
+            return (byte) Math.clamp((int) v, Byte.MIN_VALUE, Byte.MAX_VALUE);
+        }
+    },
+    Unsigned {
+        @Override
+        public final int intToSignedInt(int v) {
+            return v ^ Integer.MIN_VALUE;
+        }
 
-	public abstract float intToFloat(int v);
-	public abstract float shortToFloat(short v);
-	public abstract float byteToFloat(byte v);
+        @Override
+        public final short shortToSignedShort(short v) {
+            return (short) (v + Short.MIN_VALUE);
+        }
 
-	public abstract int intFromFloat(float v);
-	public abstract short shortFromFloat(float v);
-	public abstract byte byteFromFloat(float v);
+        @Override
+        public final byte byteToSignedByte(byte v) {
+            return (byte) (v + Byte.MIN_VALUE);
+        }
 
-	public final float intToNormalizedFloat(int v)
-	{
-		return (intToFloat(v) - IntBias) * 2.0f / IntRange;
-	}
+        @Override
+        public final int intToUnsignedInt(int v) {
+            return v;
+        }
 
-	public final float shortToNormalizedFloat(short v)
-	{
-		return (shortToFloat(v) - ShortBias) * 2.0f / ShortRange;
-	}
+        @Override
+        public final short shortToUnsignedShort(short v) {
+            return v;
+        }
 
-	public final float byteToNormalizedFloat(byte v)
-	{
-		return (byteToFloat(v) - ByteBias) * 2.0f / ByteRange;
-	}
+        @Override
+        public final byte byteToUnsignedByte(byte v) {
+            return v;
+        }
 
-	public final int intFromNormalizedFloat(float v)
-	{
-		return intFromFloat((v * IntRange / 2.0f) + IntBias);
-	}
+        @Override
+        public final int intFromSignedInt(int v) {
+            return Signed.intToUnsignedInt(v);
+        }
 
-	public final short shortFromNormalizedFloat(float v)
-	{
-		return shortFromFloat((v * ShortRange / 2.0f) + ShortBias);
-	}
+        @Override
+        public final short shortFromSignedShort(short v) {
+            return Signed.shortToUnsignedShort(v);
+        }
 
-	public final byte byteFromNormalizedFloat(float v)
-	{
-		return byteFromFloat((v * ByteRange / 2.0f) + ByteBias);
-	}
+        @Override
+        public final byte byteFromSignedByte(byte v) {
+            return Signed.byteToUnsignedByte(v);
+        }
+
+        @Override
+        public final int intFromUnsignedInt(int v) {
+            return v;
+        }
+
+        @Override
+        public final short shortFromUnsignedShort(short v) {
+            return v;
+        }
+
+        @Override
+        public final byte byteFromUnsignedByte(byte v) {
+            return v;
+        }
+
+        @Override
+        public final float intToFloat(int v) {
+            return Signed.intToFloat(intToSignedInt(v)) - Integer.MIN_VALUE;
+        }
+
+        @Override
+        public final float shortToFloat(short v) {
+            return Signed.shortToFloat(shortToSignedShort(v)) - Short.MIN_VALUE;
+        }
+
+        @Override
+        public final float byteToFloat(byte v) {
+            return Signed.byteToFloat(byteToSignedByte(v)) - Byte.MIN_VALUE;
+        }
+
+        @Override
+        public final int intFromFloat(float v) {
+            return intFromSignedInt(Signed.intFromFloat(v + Integer.MIN_VALUE));
+        }
+
+        @Override
+        public final short shortFromFloat(float v) {
+            return shortFromSignedShort(Signed.shortFromFloat(v + Short.MIN_VALUE));
+        }
+
+        @Override
+        public final byte byteFromFloat(float v) {
+            return byteFromSignedByte(Signed.byteFromFloat(v + Byte.MIN_VALUE));
+        }
+    };
+
+    public final float IntMin = intToFloat(intFromSignedInt(Integer.MIN_VALUE));
+    public final float IntMax = intToFloat(intFromSignedInt(Integer.MAX_VALUE));
+    public final float IntRange = IntMax - IntMin;
+    public final float IntBias = 0.5f * IntMin + 0.5f * IntMax;
+
+    public final float ShortMin = shortToFloat(shortFromSignedShort(Short.MIN_VALUE));
+    public final float ShortMax = shortToFloat(shortFromSignedShort(Short.MAX_VALUE));
+    public final float ShortRange = ShortMax - ShortMin;
+    public final float ShortBias = 0.5f * ShortMin + 0.5f * ShortMax;
+
+    public final float ByteMin = byteToFloat(byteFromSignedByte(Byte.MIN_VALUE));
+    public final float ByteMax = byteToFloat(byteFromSignedByte(Byte.MAX_VALUE));
+    public final float ByteRange = ByteMax - ByteMin;
+    public final float ByteBias = 0.5f * ByteMin + 0.5f * ByteMax;
+
+    public abstract int intToUnsignedInt(int v);
+
+    public abstract short shortToUnsignedShort(short v);
+
+    public abstract byte byteToUnsignedByte(byte v);
+
+    public abstract int intToSignedInt(int v);
+
+    public abstract short shortToSignedShort(short v);
+
+    public abstract byte byteToSignedByte(byte v);
+
+    public abstract int intFromUnsignedInt(int v);
+
+    public abstract short shortFromUnsignedShort(short v);
+
+    public abstract byte byteFromUnsignedByte(byte v);
+
+    public abstract int intFromSignedInt(int v);
+
+    public abstract short shortFromSignedShort(short v);
+
+    public abstract byte byteFromSignedByte(byte v);
+
+    public abstract float intToFloat(int v);
+
+    public abstract float shortToFloat(short v);
+
+    public abstract float byteToFloat(byte v);
+
+    public abstract int intFromFloat(float v);
+
+    public abstract short shortFromFloat(float v);
+
+    public abstract byte byteFromFloat(float v);
+
+    public final float intToNormalizedFloat(int v) {
+        return (intToFloat(v) - IntBias) * 2.0f / IntRange;
+    }
+
+    public final float shortToNormalizedFloat(short v) {
+        return (shortToFloat(v) - ShortBias) * 2.0f / ShortRange;
+    }
+
+    public final float byteToNormalizedFloat(byte v) {
+        return (byteToFloat(v) - ByteBias) * 2.0f / ByteRange;
+    }
+
+    public final int intFromNormalizedFloat(float v) {
+        return intFromFloat((v * IntRange / 2.0f) + IntBias);
+    }
+
+    public final short shortFromNormalizedFloat(float v) {
+        return shortFromFloat((v * ShortRange / 2.0f) + ShortBias);
+    }
+
+    public final byte byteFromNormalizedFloat(float v) {
+        return byteFromFloat((v * ByteRange / 2.0f) + ByteBias);
+    }
 }

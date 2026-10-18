@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -31,22 +31,20 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 
+
 /**
  * @since iTunes 5.0
  */
 
-@DMAPAnnotation(type=DmapChunkDefinition.fch, hash = 0x668D6368)
-public class HasChildContainers extends UIntChunk
-{
+@DMAPAnnotation(type = DmapChunkDefinition.fch, hash = 0x668D6368)
+public class HasChildContainers extends UIntChunk {
 
-	public HasChildContainers()
-	{
-		this(0);
-	}
+    public HasChildContainers() {
+        this(0);
+    }
 
-	public HasChildContainers(int hasChilds)
-	{
-		// f?ch
-		super(0x668D6368, "dmap.haschildcontainers", hasChilds);
-	}
+    public HasChildContainers(int hasChilds) {
+        // f?ch
+        super(0x668D6368, "dmap.haschildcontainers", hasChilds);
+    }
 }

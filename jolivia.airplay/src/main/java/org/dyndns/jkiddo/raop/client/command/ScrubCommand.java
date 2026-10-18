@@ -5,24 +5,21 @@ package org.dyndns.jkiddo.raop.client.command;
  * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-public class ScrubCommand extends DeviceCommand
-{
-	/**
-	 * In this mode this is a request for the current location of the stream.
-	 */
-	public ScrubCommand()
-	{
-		requestType = "GET";
-	}
+public class ScrubCommand extends DeviceCommand {
 
-	public ScrubCommand(double position)
-	{
-		addParameter("position", position);
-	}
+    /**
+     * In this mode this is a request for the current location of the stream.
+     */
+    public ScrubCommand() {
+        requestType = "GET";
+    }
 
-	@Override
-	public String getCommandString()
-	{
-		return constructCommand("scrub", null);
-	}
+    public ScrubCommand(double position) {
+        addParameter("position", position);
+    }
+
+    @Override
+    public String getCommandString() {
+        return constructCommand("scrub", null);
+    }
 }

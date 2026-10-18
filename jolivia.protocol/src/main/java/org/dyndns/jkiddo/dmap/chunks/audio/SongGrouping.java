@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,27 +27,25 @@
 
 package org.dyndns.jkiddo.dmap.chunks.audio;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.StringChunk;
 
 /**
  * The grouping of the Song.
- * 
+ *
  * @author Roger Kapsi
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.agrp)
-public class SongGrouping extends StringChunk
-{
 
-	public SongGrouping()
-	{
-		this(null);
-	}
+@DMAPAnnotation(type = DmapChunkDefinition.agrp)
+public class SongGrouping extends StringChunk {
 
-	public SongGrouping(String grouping)
-	{
-		super("agrp", "daap.songgrouping", grouping);
-	}
+    public SongGrouping() {
+        this(null);
+    }
+
+    public SongGrouping(String grouping) {
+        super("agrp", "daap.songgrouping", grouping);
+    }
 }

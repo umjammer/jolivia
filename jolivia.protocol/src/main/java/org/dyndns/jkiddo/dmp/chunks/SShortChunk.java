@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,73 +27,65 @@
 
 package org.dyndns.jkiddo.dmp.chunks;
 
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapTypeDefinition;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
+
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapTypeDefinition;
 
 
 /**
  * A signed short
  */
-public abstract class SShortChunk extends AbstractChunk implements ShortChunk
-{
+public abstract class SShortChunk extends AbstractChunk implements ShortChunk {
 
-	private static final Logger logger = System.getLogger(SShortChunk.class.getName());
+    private static final Logger logger = System.getLogger(SShortChunk.class.getName());
 
-	public static final int MIN_VALUE = Short.MIN_VALUE;
-	public static final int MAX_VALUE = Short.MAX_VALUE;
+    public static final int MIN_VALUE = Short.MIN_VALUE;
+    public static final int MAX_VALUE = Short.MAX_VALUE;
 
-	protected int value;
+    protected int value;
 
-	public SShortChunk(String type, String name, int value)
-	{
-		super(type, name);
-		setValue(value);
-	}
+    public SShortChunk(String type, String name, int value) {
+        super(type, name);
+        setValue(value);
+    }
 
-	@Override
-	public int getValue()
-	{
-		return value;
-	}
+    @Override
+    public int getValue() {
+        return value;
+    }
 
-	@Override
-	public void setValue(int value)
-	{
-		this.value = checkSShortRange(value);
-	}
+    @Override
+    public void setValue(int value) {
+        this.value = checkSShortRange(value);
+    }
 
-	/**
-	 * Checks if #MIN_VALUE <= value <= #MAX_VALUE and if not an IllegalArgumentException is thrown.
-	 */
-	public static int checkSShortRange(int value) throws IllegalArgumentException
-	{
-		if (value < MIN_VALUE || value > MAX_VALUE)
-		{
+    /**
+     * Checks if #MIN_VALUE <= value <= #MAX_VALUE and if not an IllegalArgumentException is thrown.
+     */
+    public static int checkSShortRange(int value) throws IllegalArgumentException {
+        if (value < MIN_VALUE || value > MAX_VALUE) {
             if (logger.isLoggable(Level.ERROR))
                 logger.log(Level.ERROR, "Value is outside of signed short range: {0}", value);
-		}
-		return value;
-	}
+        }
+        return value;
+    }
 
-	/**
-	 * Returns {@see #SHORT_TYPE}
-	 */
-	@Override
-	public DmapTypeDefinition getType()
-	{
-		return DmapTypeDefinition.SHORT_TYPE;
-	}
+    /**
+     * Returns {@see #SHORT_TYPE}
+     */
+    @Override
+    public DmapTypeDefinition getType() {
+        return DmapTypeDefinition.SHORT_TYPE;
+    }
 
-	@Override
-	public String toString(int indent)
-	{
-		return indent(indent) + name + "(" + getContentCodeString() + "; short)=" + getValue();
-	}
-	
-	@Override
-	public void setObjectValue(Object object)
-	{
-		setValue((Integer) object);
-	}
+    @Override
+    public String toString(int indent) {
+        return indent(indent) + name + "(" + getContentCodeString() + "; short)=" + getValue();
+    }
+
+    @Override
+    public void setObjectValue(Object object) {
+        setValue((Integer) object);
+    }
 }

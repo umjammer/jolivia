@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,27 +27,25 @@
 
 package org.dyndns.jkiddo.dmp.chunks.media;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 
 /**
  * Used to indicate the number of databases a library has.
- * 
+ *
  * @author Roger Kapsi
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.msdc)
-public class DatabaseCount extends UIntChunk
-{
 
-	public DatabaseCount()
-	{
-		this(0);
-	}
+@DMAPAnnotation(type = DmapChunkDefinition.msdc)
+public class DatabaseCount extends UIntChunk {
 
-	public DatabaseCount(long count)
-	{
-		super("msdc", "dmap.databasescount", count);
-	}
+    public DatabaseCount() {
+        this(0);
+    }
+
+    public DatabaseCount(long count) {
+        super("msdc", "dmap.databasescount", count);
+    }
 }

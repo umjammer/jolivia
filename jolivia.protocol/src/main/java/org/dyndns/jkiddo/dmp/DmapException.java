@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -32,32 +32,27 @@ import java.io.Serial;
 
 /**
  * A DMAP Exception
- * 
+ *
  * @author Roger Kapsi
  */
-public class DmapException extends RuntimeException
-{
+public class DmapException extends RuntimeException {
 
-	@Serial
+    @Serial
     private static final long serialVersionUID = 1L;
 
-	public DmapException()
-	{
-		super();
-	}
+    public DmapException() {
+        super();
+    }
 
-	public DmapException(String msg)
-	{
-		super(msg);
-	}
+    public DmapException(String msg) {
+        super(msg);
+    }
 
-	public DmapException(Throwable throwable)
-	{
-		super(throwable);
-	}
-	
-	public DmapException(String s, Throwable throwable)
-	{
-		super(s, throwable);
-	}
+    public DmapException(Throwable throwable) {
+        super(throwable);
+    }
+
+    public DmapException(String s, Throwable throwable) {
+        super(s, throwable);
+    }
 }

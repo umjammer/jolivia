@@ -5,12 +5,12 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
-
+ *
  * AirReceiver is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
-
+ *
  * You should have received a copy of the GNU General Public License
  * along with AirReceiver.  If not, see <http://www.gnu.org/licenses/>.
  */
@@ -19,49 +19,50 @@ package org.dyndns.jkiddo.raop.server.airreceiver;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import java.text.*;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.logging.*;
+import java.util.logging.Formatter;
+import java.util.logging.LogRecord;
+
 
 /**
  * Java.util.logging single-line log formatter
  */
-public class LogFormatter extends Formatter
-{
-	private static final DateFormat DateFormater = new SimpleDateFormat("yyyy.MM.dd HH:mm.ss.SSS");
+public class LogFormatter extends Formatter {
 
-	@Override
-	public String format(LogRecord record)
-	{
-		StringBuilder s = new StringBuilder();
+    private static final DateFormat DateFormater = new SimpleDateFormat("yyyy.MM.dd HH:mm.ss.SSS");
 
-		s.append(DateFormater.format(new Date(record.getMillis())));
-		s.append(" ");
-		s.append(record.getLevel() != null ? record.getLevel().getName() : "?");
-		s.append(" ");
-		s.append(record.getLoggerName() != null ? record.getLoggerName() : "");
-		s.append(" ");
-		s.append(record.getMessage() != null ? record.getMessage() : "");
+    @Override
+    public String format(LogRecord record) {
+        StringBuilder s = new StringBuilder();
 
-		if(record.getThrown() != null)
-		{
-			String stackTrace;
-			{
-				Throwable throwable = record.getThrown();
-				StringWriter stringWriter = new StringWriter();
-				PrintWriter stringPrintWriter = new PrintWriter(stringWriter);
-				throwable.printStackTrace(stringPrintWriter);
-				stringPrintWriter.flush();
-				stackTrace = stringWriter.toString();
-			}
+        s.append(DateFormater.format(new Date(record.getMillis())));
+        s.append(" ");
+        s.append(record.getLevel() != null ? record.getLevel().getName() : "?");
+        s.append(" ");
+        s.append(record.getLoggerName() != null ? record.getLoggerName() : "");
+        s.append(" ");
+        s.append(record.getMessage() != null ? record.getMessage() : "");
 
-			s.append(String.format("%n"));
-			s.append(stackTrace);
-		}
+        if (record.getThrown() != null) {
+            String stackTrace;
+            {
+                Throwable throwable = record.getThrown();
+                StringWriter stringWriter = new StringWriter();
+                PrintWriter stringPrintWriter = new PrintWriter(stringWriter);
+                throwable.printStackTrace(stringPrintWriter);
+                stringPrintWriter.flush();
+                stackTrace = stringWriter.toString();
+            }
 
-		s.append(String.format("%n"));
+            s.append(String.format("%n"));
+            s.append(stackTrace);
+        }
 
-		return s.toString();
-	}
+        s.append(String.format("%n"));
+
+        return s.toString();
+    }
 
 }

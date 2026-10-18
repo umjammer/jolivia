@@ -48,7 +48,7 @@ public class TestOfChunkFactory {
     }
 
     @Test
-	@Disabled("by vavi")
+    @Disabled("by vavi")
     public void verifyModel() throws Exception {
         DmapInputStream dis = new DmapInputStream(new ByteArrayInputStream(request("http://localhost:3689/content-codes")));
         Iterator<Dictionary> contentCodes = dis.getChunk(ContentCodesResponse.class).getDictionaries().iterator();

@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,35 +27,33 @@
 
 package org.dyndns.jkiddo.dmap.chunks.audio;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UShortChunk;
 
 /**
  * The year when the Song was released.
- * 
+ *
  * @author Roger Kapsi
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.asyr)
-public class SongYear extends UShortChunk
-{
 
-	/**
-	 * Creates a new SongYear and initializes it with 0 You can change this value with {@see #setValue(int)}.
-	 */
-	public SongYear()
-	{
-		this(0);
-	}
+@DMAPAnnotation(type = DmapChunkDefinition.asyr)
+public class SongYear extends UShortChunk {
 
-	/**
-	 * Creates a new SongYear and initializes it with the assigned year. You can change this value with {@see #setValue(int)}.
-	 * 
-	 * @param year the year
-	 */
-	public SongYear(int year)
-	{
-		super("asyr", "daap.songyear", year);
-	}
+    /**
+     * Creates a new SongYear and initializes it with 0 You can change this value with {@see #setValue(int)}.
+     */
+    public SongYear() {
+        this(0);
+    }
+
+    /**
+     * Creates a new SongYear and initializes it with the assigned year. You can change this value with {@see #setValue(int)}.
+     *
+     * @param year the year
+     */
+    public SongYear(int year) {
+        super("asyr", "daap.songyear", year);
+    }
 }

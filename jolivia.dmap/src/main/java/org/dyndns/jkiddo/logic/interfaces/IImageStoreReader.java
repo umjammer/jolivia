@@ -4,10 +4,11 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
+
 package org.dyndns.jkiddo.logic.interfaces;
 
 import java.io.Serializable;
@@ -15,28 +16,29 @@ import java.net.URI;
 import java.util.Date;
 import java.util.Set;
 
-public interface IImageStoreReader extends Serializable
-{
-	Set<IImageItem> readImages() throws Exception;
 
-	URI getImage(IImageItem image) throws Exception;
-	
-	byte[] getImageThumb(IImageItem image) throws Exception;
-	
-	interface IImageItem
-	{
-		String getImageFilename();
+public interface IImageStoreReader extends Serializable {
 
-		long getSize();
+    Set<IImageItem> readImages() throws Exception;
 
-		String getFormat();
+    URI getImage(IImageItem image) throws Exception;
 
-		int getRating();
+    byte[] getImageThumb(IImageItem image) throws Exception;
 
-		Date getCreationDate();
-		
-		int getImageWidth();
-		
-		int getImageHeight();
-	}
+    interface IImageItem {
+
+        String getImageFilename();
+
+        long getSize();
+
+        String getFormat();
+
+        int getRating();
+
+        Date getCreationDate();
+
+        int getImageWidth();
+
+        int getImageHeight();
+    }
 }

@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -32,6 +32,7 @@ import java.io.ByteArrayInputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.nio.charset.StandardCharsets;
 
@@ -48,144 +49,124 @@ import org.dyndns.jkiddo.dmp.chunks.ShortChunk;
 import org.dyndns.jkiddo.dmp.chunks.StringChunk;
 import org.dyndns.jkiddo.dmp.chunks.VersionChunk;
 import org.dyndns.jkiddo.dmp.chunks.media.ListingItem;
-import java.lang.System.Logger;
 
-public class DmapInputStream extends BufferedInputStream
-{
 
-	private static final Logger logger = System.getLogger(DmapInputStream.class.getName());
+public class DmapInputStream extends BufferedInputStream {
 
-	private ChunkFactory factory;
+    private static final Logger logger = System.getLogger(DmapInputStream.class.getName());
 
-	private final boolean specialCaseProtocolViolation;
+    private ChunkFactory factory;
 
-	private int contentLength;
+    private final boolean specialCaseProtocolViolation;
 
-	public DmapInputStream(InputStream in)
-	{
-		//super(in);
-		this(in, false);
-		//this.specialCaseProtocolViolation = false;
-	}
+    private int contentLength;
 
-	public DmapInputStream(InputStream in, boolean specialCaseProtocolViolation)
-	{
-		super(in);
-		this.specialCaseProtocolViolation = specialCaseProtocolViolation;
-	}
+    public DmapInputStream(InputStream in) {
+        //super(in);
+        this(in, false);
+        //this.specialCaseProtocolViolation = false;
+    }
 
-	private int getChunkContentLength()
-	{
-		return contentLength;
-	}
+    public DmapInputStream(InputStream in, boolean specialCaseProtocolViolation) {
+        super(in);
+        this.specialCaseProtocolViolation = specialCaseProtocolViolation;
+    }
 
-	@Override
-	public int read() throws IOException
-	{
-		int b = super.read();
-		if(b < 0)
-		{
-			throw new EOFException();
-		}
-		return b;
-	}
+    private int getChunkContentLength() {
+        return contentLength;
+    }
 
-	/*
-	 * Re: skip(length-Chunk.XYZ_LENGTH); iTunes states in Content-Codes responses that Chunk X is of type Y and has hence the length Z. A Byte has for example the length 1. But in some cases iTunes uses a different length for Bytes! It's probably a bug in iTunes...
-	 */
+    @Override
+    public int read() throws IOException {
+        int b = super.read();
+        if (b < 0) {
+            throw new EOFException();
+        }
+        return b;
+    }
 
-	private int readByte(int length) throws IOException
-	{
-		skip(length - Chunk.BYTE_LENGTH);
-		return read();
-	}
+    /*
+     * Re: skip(length-Chunk.XYZ_LENGTH); iTunes states in Content-Codes responses that Chunk X is of type Y and has hence the length Z. A Byte has for example the length 1. But in some cases iTunes uses a different length for Bytes! It's probably a bug in iTunes...
+     */
 
-	private int readShort(int length) throws IOException
-	{
-		skip(length - Chunk.SHORT_LENGTH);
-		return (read() << 8) | read();
-	}
-	
+    private int readByte(int length) throws IOException {
+        skip(length - Chunk.BYTE_LENGTH);
+        return read();
+    }
 
-	private long readDate(int length) throws IOException
-	{
-		skip(length - Chunk.INT_LENGTH);
-		long v = read();
-		v = v << 24;
-		long v2,v3,v4;
-		v2 = read() << 16;
-		v3 = read() << 8;
-		v4 = read();
-		v = v | v2 | v3 | v4;
-		return  v;
-	}
+    private int readShort(int length) throws IOException {
+        skip(length - Chunk.SHORT_LENGTH);
+        return (read() << 8) | read();
+    }
 
-	private int readInt(int length) throws IOException
-	{
-		skip(length - Chunk.INT_LENGTH);
-		return (read() << 24) | (read() << 16) | (read() << 8) | read();
-	}
 
-	private long readLong(int length) throws IOException
-	{
-		skip(length - Chunk.LONG_LENGTH);
-		return (read() << 54l) | (read() << 48l) | (read() << 40l)
+    private long readDate(int length) throws IOException {
+        skip(length - Chunk.INT_LENGTH);
+        long v = read();
+        v = v << 24;
+        long v2, v3, v4;
+        v2 = read() << 16;
+        v3 = read() << 8;
+        v4 = read();
+        v = v | v2 | v3 | v4;
+        return v;
+    }
+
+    private int readInt(int length) throws IOException {
+        skip(length - Chunk.INT_LENGTH);
+        return (read() << 24) | (read() << 16) | (read() << 8) | read();
+    }
+
+    private long readLong(int length) throws IOException {
+        skip(length - Chunk.LONG_LENGTH);
+        return (read() << 54l) | (read() << 48l) | (read() << 40l)
                 | (read() << 32l) | (read() << 24l) | (read() << 16l)
                 | (read() << 8l) | read();
-	}
+    }
 
-	private String readString(int length) throws IOException
-	{
-		if(length == 0)
-		{
-			return null;
-		}
+    private String readString(int length) throws IOException {
+        if (length == 0) {
+            return null;
+        }
 
-		byte[] b = new byte[length];
-		read(b, 0, b.length);
-		return new String(b, StandardCharsets.UTF_8);
-	}
+        byte[] b = new byte[length];
+        read(b, 0, b.length);
+        return new String(b, StandardCharsets.UTF_8);
+    }
 
 	/*private int readContentCode() throws IOException
 	{
 		return readInt(Chunk.INT_LENGTH);
 	}*/
 
-	private String readContentCode() throws IOException
-	{
-		return readString(Chunk.INT_LENGTH);
-	}
+    private String readContentCode() throws IOException {
+        return readString(Chunk.INT_LENGTH);
+    }
 
-	private int readLength() throws IOException
-	{
-		return readInt(Chunk.INT_LENGTH);
-	}
+    private int readLength() throws IOException {
+        return readInt(Chunk.INT_LENGTH);
+    }
 
-	@SuppressWarnings("unchecked")
-	public <T> T getChunk(Class<T> clazz) throws IOException, ProtocolViolationException
-	{
-		return getChunk();
-	}
+    @SuppressWarnings("unchecked")
+    public <T> T getChunk(Class<T> clazz) throws IOException, ProtocolViolationException {
+        return getChunk();
+    }
 
-	@SuppressWarnings("unchecked")
-	public <T extends Chunk> T getChunk() throws IOException, ProtocolViolationException
-	{
-		String contentCode = readContentCode();
-		contentLength = readLength();
+    @SuppressWarnings("unchecked")
+    public <T extends Chunk> T getChunk() throws IOException, ProtocolViolationException {
+        String contentCode = readContentCode();
+        contentLength = readLength();
 
-		if(factory == null)
-		{
-			factory = new ChunkFactory();
-		}
-		T chunk = factory.newChunk(contentCode);
+        if (factory == null) {
+            factory = new ChunkFactory();
+        }
+        T chunk = factory.newChunk(contentCode);
 
-		if (specialCaseProtocolViolation && chunk.getClass().equals(ListingItem.class))
-		{
-			chunk = (T) new SongArtist();
-		}
+        if (specialCaseProtocolViolation && chunk.getClass().equals(ListingItem.class)) {
+            chunk = (T) new SongArtist();
+        }
 
-		if(contentLength > 0)
-		{
+        if (contentLength > 0) {
             switch (chunk) {
                 case ByteChunk byteChunk -> {
                     checkLength(chunk, Chunk.BYTE_LENGTH, contentLength);
@@ -238,24 +219,22 @@ public class DmapInputStream extends BufferedInputStream
                 }
                 default -> throw new IOException("Unknown Chunk Type: " + chunk);
             }
-		}
+        }
 
-		return chunk;
-	}
+        return chunk;
+    }
 
-	/**
-	 * Throws an IOE if expected differs from length
-	 */
-	private static void checkLength(Chunk chunk, int expected, int length)
-	{
-		if (expected != length)
-		{
-			// throw new IOException("Expected a chunk with length " + expected
-			// + " but got " + length + " (" + chunk.getContentCodeString() +
-			// ")");
+    /**
+     * Throws an IOE if expected differs from length
+     */
+    private static void checkLength(Chunk chunk, int expected, int length) {
+        if (expected != length) {
+            // throw new IOException("Expected a chunk with length " + expected
+            // + " but got " + length + " (" + chunk.getContentCodeString() +
+            // ")");
 
             if (logger.isLoggable(Level.WARNING))
                 logger.log(Level.WARNING, "Expected a chunk with length {0} but got {1} ({2}) {3}", expected, length, chunk.getContentCodeString(), chunk.getClass());
-		}
-	}
+        }
+    }
 }

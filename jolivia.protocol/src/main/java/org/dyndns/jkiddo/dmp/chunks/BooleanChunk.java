@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -29,37 +29,31 @@ package org.dyndns.jkiddo.dmp.chunks;
 
 /**
  * An implementation of a boolean chunk.
- * 
+ *
  * @author Roger Kapsi
  */
-public abstract class BooleanChunk extends UByteChunk
-{
+public abstract class BooleanChunk extends UByteChunk {
 
-	public BooleanChunk(String type, String name, boolean value)
-	{
-		super(type, name, value ? 1 : 0);
-	}
+    public BooleanChunk(String type, String name, boolean value) {
+        super(type, name, value ? 1 : 0);
+    }
 
-	public boolean getBooleanValue()
-	{
-		return getValue() != 0;
-	}
+    public boolean getBooleanValue() {
+        return getValue() != 0;
+    }
 
-	public void setValue(boolean value)
-	{
-		super.setValue(value ? 1 : 0);
-	}
+    public void setValue(boolean value) {
+        super.setValue(value ? 1 : 0);
+    }
 
-	@Override
-	public void setValue(int value)
-	{
-		// normalize to 1 and 0 for easier debugging
-		super.setValue((value != 0) ? 1 : 0);
-	}
+    @Override
+    public void setValue(int value) {
+        // normalize to 1 and 0 for easier debugging
+        super.setValue((value != 0) ? 1 : 0);
+    }
 
-	@Override
-	public String toString(int indent)
-	{
-		return indent(indent) + name + "(" + getContentCodeString() + "; boolean)=" + getBooleanValue();
-	}
+    @Override
+    public String toString(int indent) {
+        return indent(indent) + name + "(" + getContentCodeString() + "; boolean)=" + getBooleanValue();
+    }
 }

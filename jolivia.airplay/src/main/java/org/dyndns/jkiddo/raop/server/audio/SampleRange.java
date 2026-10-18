@@ -5,56 +5,51 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
-
+ *
  * AirReceiver is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
-
+ *
  * You should have received a copy of the GNU General Public License
  * along with AirReceiver.  If not, see <http://www.gnu.org/licenses/>.
  */
 
 package org.dyndns.jkiddo.raop.server.audio;
 
-public class SampleRange
-{
-	public final SampleOffset offset;
-	public final SampleDimensions size;
+public class SampleRange {
 
-	public SampleRange(SampleOffset _offset, SampleDimensions _size)
-	{
-		offset = _offset;
-		size = _size;
-	}
+    public final SampleOffset offset;
+    public final SampleDimensions size;
 
-	public SampleRange(SampleDimensions _size)
-	{
-		offset = SampleOffset.Zero;
-		size = _size;
-	}
+    public SampleRange(SampleOffset _offset, SampleDimensions _size) {
+        offset = _offset;
+        size = _size;
+    }
 
-	public SampleRange slice(SampleOffset _offset, SampleDimensions _dimensions)
-	{
-		if(_offset == null)
-			_offset = SampleOffset.Zero;
+    public SampleRange(SampleDimensions _size) {
+        offset = SampleOffset.Zero;
+        size = _size;
+    }
 
-		if(_dimensions == null)
-			_dimensions = size.reduce(_offset.channel, _offset.sample);
+    public SampleRange slice(SampleOffset _offset, SampleDimensions _dimensions) {
+        if (_offset == null)
+            _offset = SampleOffset.Zero;
 
-		size.assertContains(_offset, _dimensions);
-		return new SampleRange(offset.add(_offset), _dimensions);
+        if (_dimensions == null)
+            _dimensions = size.reduce(_offset.channel, _offset.sample);
 
-	}
+        size.assertContains(_offset, _dimensions);
+        return new SampleRange(offset.add(_offset), _dimensions);
 
-	public SampleRange slice(SampleRange _range)
-	{
-		return slice(_range.offset, _range.size);
-	}
+    }
 
-	@Override
-	public String toString()
-	{
-		return "[" + offset.channel + "..." + (offset.channel + size.channels) + ";" + offset.sample + "..." + (offset.sample + size.samples) + "]";
-	}
+    public SampleRange slice(SampleRange _range) {
+        return slice(_range.offset, _range.size);
+    }
+
+    @Override
+    public String toString() {
+        return "[" + offset.channel + "..." + (offset.channel + size.channels) + ";" + offset.sample + "..." + (offset.sample + size.samples) + "]";
+    }
 }

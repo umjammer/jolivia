@@ -17,21 +17,21 @@ import org.dyndns.jkiddo.logic.interfaces.IImageStoreReader.IImageItem;
 import org.dyndns.jkiddo.service.dmap.IItemManager;
 import org.dyndns.jkiddo.service.dmap.Util;
 
-public class ImageItemManager implements IItemManager
-{
+
+public class ImageItemManager implements IItemManager {
+
     private static final Logger logger = System.getLogger(ImageItemManager.class.getName());
 
-	private final Library library;
-	private final IImageStoreReader reader;
-	private final Map<MediaItem, IImageItem> itemToIImageItem;
-	private PasswordMethod authentication;
+    private final Library library;
+    private final IImageStoreReader reader;
+    private final Map<MediaItem, IImageItem> itemToIImageItem;
+    private PasswordMethod authentication;
 
-	@Inject
-	public ImageItemManager(@Named(Util.APPLICATION_NAME) String applicationName, IImageStoreReader reader, PasswordMethod authentication) throws Exception
-	{
-		library = null;
-		itemToIImageItem = null;
-		this.reader = null; 
+    @Inject
+    public ImageItemManager(@Named(Util.APPLICATION_NAME) String applicationName, IImageStoreReader reader, PasswordMethod authentication) throws Exception {
+        library = null;
+        itemToIImageItem = null;
+        this.reader = null;
 		/*this.authentication = authentication;
 		this.reader = reader;
 		this.itemToIImageItem = Maps.uniqueIndex(reader.readImages(), new Function<IImageItem, MediaItem>() {
@@ -69,39 +69,32 @@ public class ImageItemManager implements IItemManager
 		Database database = new Database(this.library);
 		database.addMediaItems(itemToIImageItem.keySet());
 		this.library.addDatabase(database);*/
-	}
+    }
 
-	@Override
-	public PasswordMethod getAuthenticationMethod()
-	{
-		return this.authentication;
-	}
+    @Override
+    public PasswordMethod getAuthenticationMethod() {
+        return this.authentication;
+    }
 
-	@Override
-	public long getSessionId(String remoteHost)
-	{
-		return 42;
-	}
+    @Override
+    public long getSessionId(String remoteHost) {
+        return 42;
+    }
 
-	@Override
-	public void waitForUpdate()
-	{
-		try
-		{
-			Thread.sleep(100000000);
-		}
-		catch(InterruptedException ie)
-		{
-			logger.log(Level.ERROR, ie.getMessage(), ie);
+    @Override
+    public void waitForUpdate() {
+        try {
+            Thread.sleep(100000000);
+        } catch (InterruptedException ie) {
+            logger.log(Level.ERROR, ie.getMessage(), ie);
             Thread.currentThread().interrupt();
-		}
-	}
+        }
+    }
 
-	@Override
-	public long getRevision(String remoteHost, long sessionId)
-	{
-		return library.getRevision();
-	}
+    @Override
+    public long getRevision(String remoteHost, long sessionId) {
+        return library.getRevision();
+    }
 /*
 	@Override
 	public Database getDatabase(long databaseId)
@@ -109,9 +102,8 @@ public class ImageItemManager implements IItemManager
 		return library.getDatabase(databaseId);
 	}*/
 
-	@Override
-	public byte[] getItemAsByteArray(long databaseId, long itemId)
-	{
+    @Override
+    public byte[] getItemAsByteArray(long databaseId, long itemId) {
 		/*MediaItem image = library.getDatabase(databaseId).getMasterContainer().getItem(itemId);
 		try
 		{
@@ -121,11 +113,10 @@ public class ImageItemManager implements IItemManager
 		{
 			throw new RuntimeException(e);
 		}*/
-		return null;
-	}
+        return null;
+    }
 
-	public byte[] getThumb(long databaseId, long itemId)
-	{
+    public byte[] getThumb(long databaseId, long itemId) {
 		/*MediaItem image = library.getDatabase(databaseId).getMasterContainer().getItem(itemId);
 		try
 		{
@@ -135,34 +126,30 @@ public class ImageItemManager implements IItemManager
 		{
 			throw new RuntimeException(e);
 		}*/
-		return null;
-	}
+        return null;
+    }
 
-	@Override
-	public Listing getContainers(long databaseId, Iterable<String> parameters)
-	{
-		// TODO Auto-generated method stub
-		return null;
-	}
+    @Override
+    public Listing getContainers(long databaseId, Iterable<String> parameters) {
+        // TODO Auto-generated method stub
+        return null;
+    }
 
-	@Override
-	public Listing getMediaItems(long databaseId, long containerId, Iterable<String> parameters)
-	{
-		// TODO Auto-generated method stub
-		return null;
-	}
+    @Override
+    public Listing getMediaItems(long databaseId, long containerId, Iterable<String> parameters) {
+        // TODO Auto-generated method stub
+        return null;
+    }
 
-	@Override
-	public Listing getMediaItems(long databaseId, Iterable<String> parameters)
-	{
-		// TODO Auto-generated method stub
-		return null;
-	}
+    @Override
+    public Listing getMediaItems(long databaseId, Iterable<String> parameters) {
+        // TODO Auto-generated method stub
+        return null;
+    }
 
-	@Override
-	public Listing getDatabases() throws SQLException
-	{
-		// TODO Auto-generated method stub
-		return null;
-	}
+    @Override
+    public Listing getDatabases() throws SQLException {
+        // TODO Auto-generated method stub
+        return null;
+    }
 }

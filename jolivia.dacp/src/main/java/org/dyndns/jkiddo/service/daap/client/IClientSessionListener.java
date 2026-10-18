@@ -4,15 +4,16 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
+
 package org.dyndns.jkiddo.service.daap.client;
 
-public interface IClientSessionListener
-{
-	void registerNewSession(Session session) throws Exception;
+public interface IClientSessionListener {
 
-	void tearDownSession(String server, int port);
+    void registerNewSession(Session session) throws Exception;
+
+    void tearDownSession(String server, int port);
 }

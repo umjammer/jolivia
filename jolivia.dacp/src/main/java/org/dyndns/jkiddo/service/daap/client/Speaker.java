@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -33,93 +33,83 @@
  Copyright (C) 2008. Jeffrey Sharkey, http://jsharkey.org/
  All Rights Reserved.
  */
+
 package org.dyndns.jkiddo.service.daap.client;
 
 import org.dyndns.jkiddo.service.dmap.Util;
 
+
 /**
  * Representation of a speaker as can be constructed from the response of the <code>getspeakers</code> DACP call
- * 
+ *
  * @author Daniel Thommes
  */
-public class Speaker
-{
+public class Speaker {
 
-	/**
-	 * ID of the speaker, the computer speaker typically has ID 0. Tag in DACP response: <code>msma</code>
-	 */
-	private byte[] id;
-	/**
-	 * Name of the speaker. Tag in DACP response: <code>minm</code>
-	 */
-	private String name;
-	/**
-	 * Flag indicating that the speaker is activated. Tag in DACP response: <code>caia</code>
-	 */
-	private boolean active;
-	/**
-	 * Computed volume that is the product of the speakers relative volume and the master iTunes-Volume.
-	 */
-	private int absoluteVolume;
+    /**
+     * ID of the speaker, the computer speaker typically has ID 0. Tag in DACP response: <code>msma</code>
+     */
+    private byte[] id;
+    /**
+     * Name of the speaker. Tag in DACP response: <code>minm</code>
+     */
+    private String name;
+    /**
+     * Flag indicating that the speaker is activated. Tag in DACP response: <code>caia</code>
+     */
+    private boolean active;
+    /**
+     * Computed volume that is the product of the speakers relative volume and the master iTunes-Volume.
+     */
+    private int absoluteVolume;
 
-	public int getAbsoluteVolume()
-	{
-		return absoluteVolume;
-	}
+    public int getAbsoluteVolume() {
+        return absoluteVolume;
+    }
 
-	public void setAbsoluteVolume(int absoluteVolume)
-	{
-		this.absoluteVolume = absoluteVolume;
-	}
+    public void setAbsoluteVolume(int absoluteVolume) {
+        this.absoluteVolume = absoluteVolume;
+    }
 
-	public boolean isActive()
-	{
-		return active;
-	}
+    public boolean isActive() {
+        return active;
+    }
 
-	public boolean isLocalSpeaker()
-	{
-		return id.length == 0;
-	}
+    public boolean isLocalSpeaker() {
+        return id.length == 0;
+    }
 
-	public byte[] getId()
-	{
-		return id;
-	}
+    public byte[] getId() {
+        return id;
+    }
 
-	/**
-	 * @return The ID as hex string e.g. <code>0xFED123</code>
-	 */
-	public String getIdAsHex()
-	{
-		
-		return "0x" + Util.toHex(id);
-	}
+    /**
+     * @return The ID as hex string e.g. <code>0xFED123</code>
+     */
+    public String getIdAsHex() {
 
-	public void setId(byte[] speakerId)
-	{
-		this.id = speakerId;
-	}
+        return "0x" + Util.toHex(id);
+    }
 
-	public void setActive(boolean active)
-	{
-		this.active = active;
-	}
+    public void setId(byte[] speakerId) {
+        this.id = speakerId;
+    }
 
-	public String getName()
-	{
-		return name;
-	}
+    public void setActive(boolean active) {
+        this.active = active;
+    }
 
-	public void setName(String name)
-	{
-		this.name = name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	@Override
-	public String toString()
-	{
-		return "Speaker [id=" + id + ", name=" + name + ", active=" + active + ", absoluteVolume=" + absoluteVolume + "]";
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    @Override
+    public String toString() {
+        return "Speaker [id=" + id + ", name=" + name + ", active=" + active + ", absoluteVolume=" + absoluteVolume + "]";
+    }
 
 }

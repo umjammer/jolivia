@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Collection;
 
+import com.google.common.collect.Iterables;
+import com.google.common.collect.Lists;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -12,7 +14,6 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-
 import org.dyndns.jkiddo.dmap.chunks.audio.DatabaseContainerns;
 import org.dyndns.jkiddo.dmap.chunks.audio.ItemsContainer;
 import org.dyndns.jkiddo.dmap.chunks.audio.ServerDatabases;
@@ -29,99 +30,90 @@ import org.dyndns.jkiddo.dmp.chunks.media.UpdateType;
 import org.dyndns.jkiddo.dmp.util.DmapUtil;
 import org.dyndns.jkiddo.zeroconf.IZeroconfManager;
 
-import com.google.common.collect.Iterables;
-import com.google.common.collect.Lists;
 
 @Consumes(MediaType.WILDCARD)
 @Produces(MediaType.WILDCARD)
-public abstract class DMAPResource<T extends IItemManager> extends MDNSResource implements ILibraryResource
-{
-	final protected T itemManager;
-	protected String name;
+public abstract class DMAPResource<T extends IItemManager> extends MDNSResource implements ILibraryResource {
 
-	public DMAPResource(IZeroconfManager mDNS, Integer port, T itemManager) throws IOException
-	{
-		super(mDNS, port);
-		this.itemManager = itemManager;
-	}
+    final protected T itemManager;
+    protected String name;
 
-	@Override
-	@Path("login")
-	@GET
-	public Response login(@QueryParam("pairing-guid") String guid, @QueryParam("hasFP") int value, @QueryParam("hsgid") String hsgid) throws IOException
-	{
-		String s = String.valueOf(Thread.currentThread().getId());
-		LoginResponse loginResponse = new LoginResponse();
-		loginResponse.add(new Status(200));
-		loginResponse.add(new SessionId(itemManager.getSessionId(s)));
-		return Util.buildResponse(loginResponse, getDMAPKey(), name);
-	}
+    public DMAPResource(IZeroconfManager mDNS, Integer port, T itemManager) throws IOException {
+        super(mDNS, port);
+        this.itemManager = itemManager;
+    }
 
-	@Override
-	@Path("update")
-	@GET
-	public Response update(@QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("daap-no-disconnect") int daapNoDisconnect, @QueryParam("hsgid") String hsgid) throws IOException
-	{
-		String s = String.valueOf(Thread.currentThread().getId());
-		if(revisionNumber == delta || revisionNumber == itemManager.getRevision(s, sessionId))
-		{
-			itemManager.waitForUpdate();
-		}
-		UpdateResponse updateResponse = new UpdateResponse();
-		updateResponse.add(new Status(200));
-		updateResponse.add(new ServerRevision(itemManager.getRevision(s, sessionId)));
-		return Util.buildResponse(updateResponse, getDMAPKey(), name);
-	}
+    @Override
+    @Path("login")
+    @GET
+    public Response login(@QueryParam("pairing-guid") String guid, @QueryParam("hasFP") int value, @QueryParam("hsgid") String hsgid) throws IOException {
+        String s = String.valueOf(Thread.currentThread().getId());
+        LoginResponse loginResponse = new LoginResponse();
+        loginResponse.add(new Status(200));
+        loginResponse.add(new SessionId(itemManager.getSessionId(s)));
+        return Util.buildResponse(loginResponse, getDMAPKey(), name);
+    }
 
-	@Override
-	@Path("databases")
-	@GET
-	public Response databases(@QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("hsgid") String hsgid) throws IOException, SQLException
-	{
-		ServerDatabases serverDatabases = new ServerDatabases();
-		serverDatabases.add(new Status(200));
-		serverDatabases.add(new UpdateType(0));
-		
-		Listing listing = itemManager.getDatabases();
-		
-		serverDatabases.add(new SpecifiedTotalCount(Iterables.size(listing.getListingItems())));
-		serverDatabases.add(new ReturnedCount(Iterables.size(listing.getListingItems())));
-		
-		serverDatabases.add(listing);
-		
+    @Override
+    @Path("update")
+    @GET
+    public Response update(@QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("daap-no-disconnect") int daapNoDisconnect, @QueryParam("hsgid") String hsgid) throws IOException {
+        String s = String.valueOf(Thread.currentThread().getId());
+        if (revisionNumber == delta || revisionNumber == itemManager.getRevision(s, sessionId)) {
+            itemManager.waitForUpdate();
+        }
+        UpdateResponse updateResponse = new UpdateResponse();
+        updateResponse.add(new Status(200));
+        updateResponse.add(new ServerRevision(itemManager.getRevision(s, sessionId)));
+        return Util.buildResponse(updateResponse, getDMAPKey(), name);
+    }
 
-		// if(request.isUpdateType() && deletedDatabases != null)
-		// {
-		// DeletedIdListing deletedListing = new DeletedIdListing();
-		//
-		// for(Database database : deletedDatabases)
-		// deletedListing.add(new ItemId(database.getItemId()));
-		//
-		// serverDatabases.add(deletedListing);
-		// }
+    @Override
+    @Path("databases")
+    @GET
+    public Response databases(@QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("hsgid") String hsgid) throws IOException, SQLException {
+        ServerDatabases serverDatabases = new ServerDatabases();
+        serverDatabases.add(new Status(200));
+        serverDatabases.add(new UpdateType(0));
 
-		return Util.buildResponse(serverDatabases, getDMAPKey(), name);
-	}
+        Listing listing = itemManager.getDatabases();
 
-	@Override
-	@Path("databases/{databaseId}/containers")
-	@GET
-	public Response containers(@PathParam("databaseId") long databaseId, @QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("meta") String meta, @QueryParam("hsgid") String hsgid) throws IOException, SQLException
-	{
-		//Collection<Container> containers = itemManager.getDatabase(databaseId).getContainers();
-		Collection<String> parameters = DmapUtil.parseMeta(meta);
+        serverDatabases.add(new SpecifiedTotalCount(Iterables.size(listing.getListingItems())));
+        serverDatabases.add(new ReturnedCount(Iterables.size(listing.getListingItems())));
 
-		// iPhoto does not deliver any meta data which means the parameters is empty. Because of this, default parameters are set in
-		if(parameters.isEmpty())
-		{
-			parameters = Lists.newArrayList("dmap.itemkind", "dmap.itemid", "dmap.itemname", "daap.baseplaylist", "dmap.itemcount");
-		}
-		Listing listing = itemManager.getContainers(databaseId, parameters);
+        serverDatabases.add(listing);
 
-		DatabaseContainerns databaseContainers = new DatabaseContainerns();
 
-		databaseContainers.add(new Status(200));
-		databaseContainers.add(new UpdateType(0));
+        // if(request.isUpdateType() && deletedDatabases != null)
+        // {
+        // DeletedIdListing deletedListing = new DeletedIdListing();
+        //
+        // for(Database database : deletedDatabases)
+        // deletedListing.add(new ItemId(database.getItemId()));
+        //
+        // serverDatabases.add(deletedListing);
+        // }
+
+        return Util.buildResponse(serverDatabases, getDMAPKey(), name);
+    }
+
+    @Override
+    @Path("databases/{databaseId}/containers")
+    @GET
+    public Response containers(@PathParam("databaseId") long databaseId, @QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("meta") String meta, @QueryParam("hsgid") String hsgid) throws IOException, SQLException {
+        //Collection<Container> containers = itemManager.getDatabase(databaseId).getContainers();
+        Collection<String> parameters = DmapUtil.parseMeta(meta);
+
+        // iPhoto does not deliver any meta data which means the parameters is empty. Because of this, default parameters are set in
+        if (parameters.isEmpty()) {
+            parameters = Lists.newArrayList("dmap.itemkind", "dmap.itemid", "dmap.itemname", "daap.baseplaylist", "dmap.itemcount");
+        }
+        Listing listing = itemManager.getContainers(databaseId, parameters);
+
+        DatabaseContainerns databaseContainers = new DatabaseContainerns();
+
+        databaseContainers.add(new Status(200));
+        databaseContainers.add(new UpdateType(0));
 
 /*
 		Listing listing = new Listing();
@@ -147,43 +139,42 @@ public abstract class DMAPResource<T extends IItemManager> extends MDNSResource 
 			listing.add(listingItem);
 		}*/
 
-		databaseContainers.add(new SpecifiedTotalCount(Iterables.size(listing.getListingItems())));
-		databaseContainers.add(new ReturnedCount(Iterables.size(listing.getListingItems())));
-		databaseContainers.add(listing);
+        databaseContainers.add(new SpecifiedTotalCount(Iterables.size(listing.getListingItems())));
+        databaseContainers.add(new ReturnedCount(Iterables.size(listing.getListingItems())));
+        databaseContainers.add(listing);
 
-		// if(request.isUpdateType() && deletedPlaylists != null)
-		// {
-		// DeletedIdListing deletedListing = new DeletedIdListing();
-		//
-		// for(Playlist playlist : deletedPlaylists)
-		// {
-		// deletedListing.add(new ItemId(playlist.getItemId()));
-		// }
-		//
-		// databasePlaylists.add(deletedListing);
-		// }
+        // if(request.isUpdateType() && deletedPlaylists != null)
+        // {
+        // DeletedIdListing deletedListing = new DeletedIdListing();
+        //
+        // for(Playlist playlist : deletedPlaylists)
+        // {
+        // deletedListing.add(new ItemId(playlist.getItemId()));
+        // }
+        //
+        // databasePlaylists.add(deletedListing);
+        // }
 
-		return Util.buildResponse(databaseContainers, getDMAPKey(), name);
-	}
+        return Util.buildResponse(databaseContainers, getDMAPKey(), name);
+    }
 
-	@Override
-	@Path("databases/{databaseId}/containers/{containerId}/items")
-	@GET
-	public Response containerItems(@PathParam("containerId") long containerId, @PathParam("databaseId") long databaseId, @QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("meta") String meta, @QueryParam("type") String type, @QueryParam("group-type") String group_type, @QueryParam("sort") String sort, @QueryParam("include-sort-headers") String include_sort_headers, @QueryParam("query") String query, @QueryParam("index") String index, @QueryParam("hsgid") String hsgid) throws IOException, SQLException
-	{
-		// switch on type - for DPAP type is 'photo'
-		// dpap:
-		// http://192.168.1.2dpap://192.168.1.2:8770/databases/1/containers/5292/items?session-id=1101478641&meta=dpap.aspectratio,dmap.itemid,dmap.itemname,dpap.imagefilename,dpap.imagefilesize,dpap.creationdate,dpap.imagepixelwidth,dpap.imagepixelheight,dpap.imageformat,dpap.imagerating,dpap.imagecomments,dpap.imagelargefilesize&type=photo
-		//Container container = itemManager.getDatabase(databaseId).getContainer(containerId);
-		// throw new NotImplementedException();
-		// /databases/0/containers/1/items?session-id=1570434761&revision-number=2&delta=0&type=music&meta=dmap.itemkind,dmap.itemid,dmap.containeritemid
-		Iterable<String> parameters = DmapUtil.parseMeta(meta);
-		ItemsContainer itemsContainer = new ItemsContainer();
+    @Override
+    @Path("databases/{databaseId}/containers/{containerId}/items")
+    @GET
+    public Response containerItems(@PathParam("containerId") long containerId, @PathParam("databaseId") long databaseId, @QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("meta") String meta, @QueryParam("type") String type, @QueryParam("group-type") String group_type, @QueryParam("sort") String sort, @QueryParam("include-sort-headers") String include_sort_headers, @QueryParam("query") String query, @QueryParam("index") String index, @QueryParam("hsgid") String hsgid) throws IOException, SQLException {
+        // switch on type - for DPAP type is 'photo'
+        // dpap:
+        // http://192.168.1.2dpap://192.168.1.2:8770/databases/1/containers/5292/items?session-id=1101478641&meta=dpap.aspectratio,dmap.itemid,dmap.itemname,dpap.imagefilename,dpap.imagefilesize,dpap.creationdate,dpap.imagepixelwidth,dpap.imagepixelheight,dpap.imageformat,dpap.imagerating,dpap.imagecomments,dpap.imagelargefilesize&type=photo
+        //Container container = itemManager.getDatabase(databaseId).getContainer(containerId);
+        // throw new NotImplementedException();
+        // /databases/0/containers/1/items?session-id=1570434761&revision-number=2&delta=0&type=music&meta=dmap.itemkind,dmap.itemid,dmap.containeritemid
+        Iterable<String> parameters = DmapUtil.parseMeta(meta);
+        ItemsContainer itemsContainer = new ItemsContainer();
 
-		itemsContainer.add(new Status(200));
-		itemsContainer.add(new UpdateType(0));
-		
-		Listing listing = itemManager.getMediaItems(databaseId, containerId, parameters);
+        itemsContainer.add(new Status(200));
+        itemsContainer.add(new UpdateType(0));
+
+        Listing listing = itemManager.getMediaItems(databaseId, containerId, parameters);
 		
 		/*
 		Listing listing = new Listing();
@@ -210,22 +201,22 @@ public abstract class DMAPResource<T extends IItemManager> extends MDNSResource 
 
 			listing.add(listingItem);
 		}*/
-		
-		
-		itemsContainer.add(new SpecifiedTotalCount(Iterables.size(listing.getListingItems())));
-		itemsContainer.add(new ReturnedCount(Iterables.size(listing.getListingItems())));
-		itemsContainer.add(listing);
 
-		// if(request.isUpdateType() && deletedSongs != null)
-		// {
-		// DeletedIdListing deletedListing = new DeletedIdListing();
-		//
-		// for(Song song : deletedSongs)
-		// {
-		// deletedListing.add(song.getChunk("dmap.itemid"));
-		// }
-		// playlistSongs.add(deletedListing);
-		// }
+
+        itemsContainer.add(new SpecifiedTotalCount(Iterables.size(listing.getListingItems())));
+        itemsContainer.add(new ReturnedCount(Iterables.size(listing.getListingItems())));
+        itemsContainer.add(listing);
+
+        // if(request.isUpdateType() && deletedSongs != null)
+        // {
+        // DeletedIdListing deletedListing = new DeletedIdListing();
+        //
+        // for(Song song : deletedSongs)
+        // {
+        // deletedListing.add(song.getChunk("dmap.itemid"));
+        // }
+        // playlistSongs.add(deletedListing);
+        // }
 		
 		/*
 		SortingHeaderListing sortingHeaderListing = new SortingHeaderListing();
@@ -235,24 +226,22 @@ public abstract class DMAPResource<T extends IItemManager> extends MDNSResource 
 		item.add(new SortingHeaderNumber(listing.size()));
 		sortingHeaderListing.add(item);
 		itemsContainer.add(sortingHeaderListing);*/
-		return Util.buildResponse(itemsContainer, getDMAPKey(), name);
-	}
+        return Util.buildResponse(itemsContainer, getDMAPKey(), name);
+    }
 
-	@Override
-	@Path("content-codes")
-	@GET
-	public Response contentCodes() throws IOException
-	{
-		return Util.buildResponse(new ContentCodesResponseImpl(), getDMAPKey(), name);
-	}
+    @Override
+    @Path("content-codes")
+    @GET
+    public Response contentCodes() throws IOException {
+        return Util.buildResponse(new ContentCodesResponseImpl(), getDMAPKey(), name);
+    }
 
-	@Override
-	@Path("logout")
-	@GET
-	public Response logout(@QueryParam("session-id") long sessionId)
-	{
-		return Util.buildEmptyResponse(getDMAPKey(), name);
-	}
-	
-	abstract public String getDMAPKey();
+    @Override
+    @Path("logout")
+    @GET
+    public Response logout(@QueryParam("session-id") long sessionId) {
+        return Util.buildEmptyResponse(getDMAPKey(), name);
+    }
+
+    abstract public String getDMAPKey();
 }

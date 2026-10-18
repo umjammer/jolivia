@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,35 +27,33 @@
 
 package org.dyndns.jkiddo.dmap.chunks.audio;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 
 /**
  * The length of the Song in milliseconds.
- * 
+ *
  * @author Roger Kapsi
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.astm)
-public class SongTime extends UIntChunk
-{
 
-	/**
-	 * Creates a new SongTime with 0 length. You can change this value with {@see #setValue(int)}.
-	 */
-	public SongTime()
-	{
-		this(0);
-	}
+@DMAPAnnotation(type = DmapChunkDefinition.astm)
+public class SongTime extends UIntChunk {
 
-	/**
-	 * Creates a new SongTime with the assigned time. You can change this value with {@see #setValue(int)}.
-	 * 
-	 * @param  time the length of this song in milliseconds.
-	 */
-	public SongTime(long time)
-	{
-		super("astm", "daap.songtime", time);
-	}
+    /**
+     * Creates a new SongTime with 0 length. You can change this value with {@see #setValue(int)}.
+     */
+    public SongTime() {
+        this(0);
+    }
+
+    /**
+     * Creates a new SongTime with the assigned time. You can change this value with {@see #setValue(int)}.
+     *
+     * @param time the length of this song in milliseconds.
+     */
+    public SongTime(long time) {
+        super("astm", "daap.songtime", time);
+    }
 }

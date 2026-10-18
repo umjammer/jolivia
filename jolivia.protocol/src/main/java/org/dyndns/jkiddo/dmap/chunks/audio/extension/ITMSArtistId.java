@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,29 +27,27 @@
 
 package org.dyndns.jkiddo.dmap.chunks.audio.extension;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 
 /**
  * Unknown purpose.
- * 
+ *
  * @author Roger Kapsi
  * @since iTunes 4.5
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.aeAI)
-public class ITMSArtistId extends UIntChunk
-{
 
-	/** Creates a new instance of ITMSArtistId */
-	public ITMSArtistId()
-	{
-		this(0);
-	}
+@DMAPAnnotation(type = DmapChunkDefinition.aeAI)
+public class ITMSArtistId extends UIntChunk {
 
-	public ITMSArtistId(long artistId)
-	{
-		super("aeAI", "com.apple.itunes.itms-artistid", artistId);
-	}
+    /** Creates a new instance of ITMSArtistId */
+    public ITMSArtistId() {
+        this(0);
+    }
+
+    public ITMSArtistId(long artistId) {
+        super("aeAI", "com.apple.itunes.itms-artistid", artistId);
+    }
 }

@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,104 +27,102 @@
 
 package org.dyndns.jkiddo.dmap.chunks.audio;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.StringChunk;
 
 /**
  * The equalizer for the Song.
- * 
+ *
  * @author Roger Kapsi
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.aseq)
-public class SongEqPreset extends StringChunk
-{
 
-	/** No equilizer selected */
-	public static final String NONE = null;
+@DMAPAnnotation(type = DmapChunkDefinition.aseq)
+public class SongEqPreset extends StringChunk {
 
-	/** Acoustic */
-	public static final String ACOUSTIC = "Acoustic";
+    /** No equilizer selected */
+    public static final String NONE = null;
 
-	/** Bass Booster */
-	public static final String BASS_BOOSTER = "Bass Booster";
+    /** Acoustic */
+    public static final String ACOUSTIC = "Acoustic";
 
-	/** Bass Reducer */
-	public static final String BASS_REDUCER = "Bass Reducer";
+    /** Bass Booster */
+    public static final String BASS_BOOSTER = "Bass Booster";
 
-	/** Classical */
-	public static final String CLASSICAL = "Classical";
+    /** Bass Reducer */
+    public static final String BASS_REDUCER = "Bass Reducer";
 
-	/** Dance */
-	public static final String DANCE = "Dance";
+    /** Classical */
+    public static final String CLASSICAL = "Classical";
 
-	/** Deep */
-	public static final String DEEP = "Deep";
+    /** Dance */
+    public static final String DANCE = "Dance";
 
-	/** Electronic */
-	public static final String ELECTRONIC = "Electronic";
+    /** Deep */
+    public static final String DEEP = "Deep";
 
-	/** Flat */
-	public static final String FLAT = "Flat";
+    /** Electronic */
+    public static final String ELECTRONIC = "Electronic";
 
-	/** Hip-Hop */
-	public static final String HIP_HOP = "Hip-Hop";
+    /** Flat */
+    public static final String FLAT = "Flat";
 
-	/** Jazz */
-	public static final String JAZZ = "Jazz";
+    /** Hip-Hop */
+    public static final String HIP_HOP = "Hip-Hop";
 
-	/** Latin */
-	public static final String LATIN = "Latin";
+    /** Jazz */
+    public static final String JAZZ = "Jazz";
 
-	/** Loudness */
-	public static final String LOUDNESS = "Loudness";
+    /** Latin */
+    public static final String LATIN = "Latin";
 
-	/** Lounge */
-	public static final String LOUNGE = "Lounge";
+    /** Loudness */
+    public static final String LOUDNESS = "Loudness";
 
-	/** Piano */
-	public static final String PIANO = "Piano";
+    /** Lounge */
+    public static final String LOUNGE = "Lounge";
 
-	/** Pop */
-	public static final String POP = "Pop";
+    /** Piano */
+    public static final String PIANO = "Piano";
 
-	/** R&amp;B */
-	public static final String RB = "R&B";
+    /** Pop */
+    public static final String POP = "Pop";
 
-	/** Rock */
-	public static final String ROCK = "Rock";
+    /** R&amp;B */
+    public static final String RB = "R&B";
 
-	/** Small Speakers */
-	public static final String SMALL_SPEAKERS = "Small Speakers";
+    /** Rock */
+    public static final String ROCK = "Rock";
 
-	/** Spoken Word */
-	public static final String SPOKEN_WORD = "Spoken Word";
+    /** Small Speakers */
+    public static final String SMALL_SPEAKERS = "Small Speakers";
 
-	/** Treble Booster */
-	public static final String TREBLE_BOOSTER = "Treble Booster";
+    /** Spoken Word */
+    public static final String SPOKEN_WORD = "Spoken Word";
 
-	/** Treble Reducer */
-	public static final String TREBLE_REDUCER = "Treble Reducer";
+    /** Treble Booster */
+    public static final String TREBLE_BOOSTER = "Treble Booster";
 
-	/** Vocal Booster */
-	public static final String VOCAL_BOOSTER = "Vocal Booster";
+    /** Treble Reducer */
+    public static final String TREBLE_REDUCER = "Treble Reducer";
 
-	/**
-	 * Creates a new SongEqPreset where no equalizer is selected. You can change this value with {@see #setValue(String)}.
-	 */
-	public SongEqPreset()
-	{
-		this(NONE);
-	}
+    /** Vocal Booster */
+    public static final String VOCAL_BOOSTER = "Vocal Booster";
 
-	/**
-	 * Creates a new SongEqPreset with the assigned equalizer. You can change this value with {@see #setValue(String)}.
-	 * 
-	 * @param  preset the equalizer of this song.
-	 */
-	public SongEqPreset(String preset)
-	{
-		super("aseq", "daap.songeqpreset", preset);
-	}
+    /**
+     * Creates a new SongEqPreset where no equalizer is selected. You can change this value with {@see #setValue(String)}.
+     */
+    public SongEqPreset() {
+        this(NONE);
+    }
+
+    /**
+     * Creates a new SongEqPreset with the assigned equalizer. You can change this value with {@see #setValue(String)}.
+     *
+     * @param preset the equalizer of this song.
+     */
+    public SongEqPreset(String preset) {
+        super("aseq", "daap.songeqpreset", preset);
+    }
 }

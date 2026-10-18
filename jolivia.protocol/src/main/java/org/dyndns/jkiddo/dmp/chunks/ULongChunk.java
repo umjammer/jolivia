@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -31,71 +31,64 @@ import java.math.BigInteger;
 
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapTypeDefinition;
 
+
 /**
  * An unsigned long
  */
-public abstract class ULongChunk extends AbstractChunk implements LongChunk
-{
+public abstract class ULongChunk extends AbstractChunk implements LongChunk {
 
-	public static final String MIN_VALUE = "0";
-	public static final String MAX_VALUE = "18446744073709551615";
+    public static final String MIN_VALUE = "0";
+    public static final String MAX_VALUE = "18446744073709551615";
 
-	protected long value;
+    protected long value;
 
-	public ULongChunk(String type, String name, long value)
-	{
-		super(type, name);
-		setValue(value);
-	}
+    public ULongChunk(String type, String name, long value) {
+        super(type, name);
+        setValue(value);
+    }
 
-	@Override
-	public void setValue(long value)
-	{
-		this.value = value;
-	}
+    @Override
+    public void setValue(long value) {
+        this.value = value;
+    }
 
-	@Override
-	public long getValue()
-	{
-		return value;
-	}
+    @Override
+    public long getValue() {
+        return value;
+    }
 
-	public BigInteger getUnsignedValue()
-	{
-		long l = getValue();
-		byte[] b = new byte[8 + 1];
+    public BigInteger getUnsignedValue() {
+        long l = getValue();
+        byte[] b = new byte[8 + 1];
 
-		b[0] = 0;
-		b[1] = (byte) ((l >> 56l) & 0xFF);
-		b[2] = (byte) ((l >> 48l) & 0xFF);
-		b[3] = (byte) ((l >> 40l) & 0xFF);
-		b[4] = (byte) ((l >> 32l) & 0xFF);
-		b[5] = (byte) ((l >> 24l) & 0xFF);
-		b[6] = (byte) ((l >> 16l) & 0xFF);
-		b[7] = (byte) ((l >> 8l) & 0xFF);
-		b[8] = (byte) ((l) & 0xFF);
+        b[0] = 0;
+        b[1] = (byte) ((l >> 56l) & 0xFF);
+        b[2] = (byte) ((l >> 48l) & 0xFF);
+        b[3] = (byte) ((l >> 40l) & 0xFF);
+        b[4] = (byte) ((l >> 32l) & 0xFF);
+        b[5] = (byte) ((l >> 24l) & 0xFF);
+        b[6] = (byte) ((l >> 16l) & 0xFF);
+        b[7] = (byte) ((l >> 8l) & 0xFF);
+        b[8] = (byte) ((l) & 0xFF);
 
-		return new BigInteger(b);
-	}
+        return new BigInteger(b);
+    }
 
-	/**
-	 * Returns {@see #U_LONG_TYPE}
-	 */
-	@Override
-	public DmapTypeDefinition getType()
-	{
-		return DmapTypeDefinition.U_LONG_TYPE;
-	}
+    /**
+     * Returns {@see #U_LONG_TYPE}
+     */
+    @Override
+    public DmapTypeDefinition getType() {
+        return DmapTypeDefinition.U_LONG_TYPE;
+    }
 
-	@Override
-	public String toString(int indent)
-	{
-		return indent(indent) + name + "(" + getContentCodeString() + "; ulong)=" + getUnsignedValue();
-	}
-	
-	@Override
-	public void setObjectValue(Object object)
-	{
-		setValue((Long) object);
-	}
+    @Override
+    public String toString(int indent) {
+        return indent(indent) + name + "(" + getContentCodeString() + "; ulong)=" + getUnsignedValue();
+    }
+
+    @Override
+    public void setObjectValue(Object object) {
+        setValue((Long) object);
+    }
 }

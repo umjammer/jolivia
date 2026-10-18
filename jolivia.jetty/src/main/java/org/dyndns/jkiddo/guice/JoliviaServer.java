@@ -4,17 +4,30 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
+
 package org.dyndns.jkiddo.guice;
 
 import java.io.IOException;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.net.InetAddress;
 
+import com.google.common.base.Strings;
+import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.ImmutableSet.Builder;
+import com.google.inject.AbstractModule;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+import com.google.inject.name.Names;
+import com.google.inject.servlet.GuiceServletContextListener;
+import com.google.inject.servlet.ServletModule;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import jakarta.servlet.ServletContextEvent;
-
 import org.dyndns.jkiddo.dmp.chunks.media.AuthenticationMethod.PasswordMethod;
 import org.dyndns.jkiddo.jetty.JoliviaExceptionMapper;
 import org.dyndns.jkiddo.jetty.ProxyFilter;
@@ -35,176 +48,146 @@ import org.dyndns.jkiddo.service.dmap.Util;
 import org.dyndns.jkiddo.service.dpap.server.IImageLibrary;
 import org.dyndns.jkiddo.zeroconf.IZeroconfManager;
 import org.dyndns.jkiddo.zeroconf.ZeroconfManagerImpl;
-import org.h2.tools.Server;
-import java.lang.System.Logger;
-import java.lang.System.Logger.Level;
-
-import com.google.common.base.Strings;
-import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.ImmutableSet.Builder;
-import com.google.inject.AbstractModule;
-import com.google.inject.Guice;
-import com.google.inject.Injector;
-import com.google.inject.name.Names;
-import com.google.inject.servlet.GuiceServletContextListener;
-import com.google.inject.servlet.ServletModule;
-
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
-
 import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.servlet.ServletContainer;
+import org.h2.tools.Server;
 
-public class JoliviaServer extends GuiceServletContextListener
-{
-	private static final Logger logger = System.getLogger(JoliviaServer.class.getName());
 
-	private final String DB_NAME = "db";
-	private final Integer hostingPort;
-	private final Integer pairingCode;
-	private final Integer airplayPort;
-	private final String name;
-	private final IClientSessionListener clientSessionListener;
-	// final private ISpeakerListener speakerListener;
-	private final IImageStoreReader imageStoreReader;
-	private final IMusicStoreReader musicStoreReader;
-	private final IPlayingInformation iplayingInformation;
-	private final PasswordMethod passwordMethod;
-	private final String databaseUrl = "jdbc:h2:mem:test";
+public class JoliviaServer extends GuiceServletContextListener {
 
-	private Injector injector;
+    private static final Logger logger = System.getLogger(JoliviaServer.class.getName());
 
-	private final Server h2server;
+    private final String DB_NAME = "db";
+    private final Integer hostingPort;
+    private final Integer pairingCode;
+    private final Integer airplayPort;
+    private final String name;
+    private final IClientSessionListener clientSessionListener;
+    // final private ISpeakerListener speakerListener;
+    private final IImageStoreReader imageStoreReader;
+    private final IMusicStoreReader musicStoreReader;
+    private final IPlayingInformation iplayingInformation;
+    private final PasswordMethod passwordMethod;
+    private final String databaseUrl = "jdbc:h2:mem:test";
 
-	private final ZeroconfManagerImpl iZeroconfManager;
+    private Injector injector;
 
-	private final HomeSharingResource homeSharing;
+    private final Server h2server;
 
-	public JoliviaServer(Integer port, Integer airplayPort, Integer pairingCode, String name, IClientSessionListener clientSessionListener, ISpeakerListener speakerListener, IImageStoreReader imageStoreReader, IMusicStoreReader musicStoreReader, IPlayingInformation iplayingInformation, PasswordMethod security, String appleUsername, String applePassword) throws Exception
-	{
-		super();
-		System.setProperty("java.net.preferIPv4Stack", "true");
-		System.setProperty("java.net.preferIPv6Addresses", "false");
-		h2server = Server.createWebServer("-webPort", "9123", "-webAllowOthers");
-		h2server.start();
+    private final ZeroconfManagerImpl iZeroconfManager;
+
+    private final HomeSharingResource homeSharing;
+
+    public JoliviaServer(Integer port, Integer airplayPort, Integer pairingCode, String name, IClientSessionListener clientSessionListener, ISpeakerListener speakerListener, IImageStoreReader imageStoreReader, IMusicStoreReader musicStoreReader, IPlayingInformation iplayingInformation, PasswordMethod security, String appleUsername, String applePassword) throws Exception {
+        super();
+        System.setProperty("java.net.preferIPv4Stack", "true");
+        System.setProperty("java.net.preferIPv6Addresses", "false");
+        h2server = Server.createWebServer("-webPort", "9123", "-webAllowOthers");
+        h2server.start();
         logger.log(Level.INFO, "h2 web server started on port http://{0}:9123/", InetAddress.getLocalHost().getHostName());
-		logger.log(Level.INFO, "log in with empty username and password");
-		logger.log(Level.INFO, databaseUrl);
+        logger.log(Level.INFO, "log in with empty username and password");
+        logger.log(Level.INFO, databaseUrl);
 
-		this.hostingPort = port;
-		this.pairingCode = pairingCode;
-		this.airplayPort = airplayPort;
-		this.name = name;
-		this.passwordMethod = PasswordMethod.valueOf(security.toString());
+        this.hostingPort = port;
+        this.pairingCode = pairingCode;
+        this.airplayPort = airplayPort;
+        this.name = name;
+        this.passwordMethod = PasswordMethod.valueOf(security.toString());
 
-		this.clientSessionListener = clientSessionListener;
-		this.musicStoreReader = musicStoreReader;
-		this.imageStoreReader = imageStoreReader;
-		this.iplayingInformation = iplayingInformation;
-		this.iZeroconfManager = new ZeroconfManagerImpl();
-		if(!(Strings.isNullOrEmpty(appleUsername) && Strings.isNullOrEmpty(applePassword)))
-			this.homeSharing = new HomeSharingResource(iZeroconfManager, this.hostingPort, this.name, appleUsername, applePassword);
-		else
-			this.homeSharing = null;
-		
-	}
+        this.clientSessionListener = clientSessionListener;
+        this.musicStoreReader = musicStoreReader;
+        this.imageStoreReader = imageStoreReader;
+        this.iplayingInformation = iplayingInformation;
+        this.iZeroconfManager = new ZeroconfManagerImpl();
+        if (!(Strings.isNullOrEmpty(appleUsername) && Strings.isNullOrEmpty(applePassword)))
+            this.homeSharing = new HomeSharingResource(iZeroconfManager, this.hostingPort, this.name, appleUsername, applePassword);
+        else
+            this.homeSharing = null;
 
-	private ImmutableSet<MDNSResource> getMDNSResources()
-	{
-		Builder<MDNSResource> set = ImmutableSet.<MDNSResource> builder().add((MDNSResource) injector.getInstance(IImageLibrary.class)).add((MDNSResource) injector.getInstance(IMusicLibrary.class)).add((MDNSResource) injector.getInstance(ITouchRemoteResource.class)).add((MDNSResource) injector.getInstance(ITouchAbleServerResource.class)).add(injector.getInstance(RAOPResourceWrapper.class));
-		if(homeSharing != null)
-			return set.add(homeSharing).build();
-		else
-			return set.build();
-	}
-	public void reRegister()
-	{
-		try
-		{
-			for(MDNSResource r : getMDNSResources())
-			{
-				r.register();
-			}
-		}
-		catch(IOException e)
-		{
-			logger.log(Level.ERROR, e.getMessage(), e);
-		}
-	}
+    }
 
-	@Override
-	protected Injector getInjector()
-	{
-		this.injector = Guice.createInjector(new AbstractModule() {
+    private ImmutableSet<MDNSResource> getMDNSResources() {
+        Builder<MDNSResource> set = ImmutableSet.<MDNSResource>builder().add((MDNSResource) injector.getInstance(IImageLibrary.class)).add((MDNSResource) injector.getInstance(IMusicLibrary.class)).add((MDNSResource) injector.getInstance(ITouchRemoteResource.class)).add((MDNSResource) injector.getInstance(ITouchAbleServerResource.class)).add(injector.getInstance(RAOPResourceWrapper.class));
+        if (homeSharing != null)
+            return set.add(homeSharing).build();
+        else
+            return set.build();
+    }
 
-			@Override
-			protected void configure()
-			{
-				bind(IZeroconfManager.class).toInstance(iZeroconfManager);
-				bind(JoliviaExceptionMapper.class);
-				bind(DMAPInterface.class).asEagerSingleton();
-				bind(String.class).annotatedWith(Names.named(Util.APPLICATION_NAME)).toInstance(name);
-			}
+    public void reRegister() {
+        try {
+            for (MDNSResource r : getMDNSResources()) {
+                r.register();
+            }
+        } catch (IOException e) {
+            logger.log(Level.ERROR, e.getMessage(), e);
+        }
+    }
 
-		},
-		new DPAPModule(hostingPort, imageStoreReader), 
-		new DAAPModule(passwordMethod, musicStoreReader, hostingPort),
-		new DACPModule(pairingCode, hostingPort, DB_NAME, clientSessionListener), 
-		new AbstractModule() {
+    @Override
+    protected Injector getInjector() {
+        this.injector = Guice.createInjector(new AbstractModule() {
 
-			@Override
-			protected void configure()
-			{
-				// bind(RemoteSpeakerDiscoverer.class).asEagerSingleton();
-				// bind(ISpeakerListener.class).toInstance(speakerListener);
-			}
-		}, 
-		new RAOPModule(iplayingInformation, airplayPort), 
-		new ServletModule() {
+                                                 @Override
+                                                 protected void configure() {
+                                                     bind(IZeroconfManager.class).toInstance(iZeroconfManager);
+                                                     bind(JoliviaExceptionMapper.class);
+                                                     bind(DMAPInterface.class).asEagerSingleton();
+                                                     bind(String.class).annotatedWith(Names.named(Util.APPLICATION_NAME)).toInstance(name);
+                                                 }
 
-			@Override
-			protected void configureServlets()
-			{
-				bind(CustomByteArrayProvider.class);
-				filter("/*").through(ProxyFilter.class);
-				serve("/*").with(JerseyContainer.class);
-			}
-		});
-		return injector;
-	}
-	/**
-	 * Jersey servlet serving the JAX-RS resources and providers managed by Guice
-	 */
-	@Singleton
-	static class JerseyContainer extends ServletContainer
-	{
-		@Inject
-		JerseyContainer(Injector injector)
-		{
-			super(new ResourceConfig()
-					.register(injector.getInstance(DMAPInterface.class))
-					.register(injector.getInstance(JoliviaExceptionMapper.class))
-					.register(injector.getInstance(CustomByteArrayProvider.class)));
-		}
-	}
+                                             },
+                new DPAPModule(hostingPort, imageStoreReader),
+                new DAAPModule(passwordMethod, musicStoreReader, hostingPort),
+                new DACPModule(pairingCode, hostingPort, DB_NAME, clientSessionListener),
+                new AbstractModule() {
 
-	@Override
-	public void contextDestroyed(ServletContextEvent servletContextEvent)
-	{
-		h2server.stop();
-		for(MDNSResource r : getMDNSResources())
-		{
-			r.deRegister();
-		}
-		injector.getInstance(IZeroconfManager.class).unregisterAllServices();
-		try
-		{
-			injector.getInstance(IZeroconfManager.class).close();
-		}
-		catch(IOException e)
-		{
-			logger.log(Level.ERROR, e.getMessage(), e);
-		}
-		super.contextDestroyed(servletContextEvent);
-	}
+                    @Override
+                    protected void configure() {
+                        // bind(RemoteSpeakerDiscoverer.class).asEagerSingleton();
+                        // bind(ISpeakerListener.class).toInstance(speakerListener);
+                    }
+                },
+                new RAOPModule(iplayingInformation, airplayPort),
+                new ServletModule() {
+
+                    @Override
+                    protected void configureServlets() {
+                        bind(CustomByteArrayProvider.class);
+                        filter("/*").through(ProxyFilter.class);
+                        serve("/*").with(JerseyContainer.class);
+                    }
+                });
+        return injector;
+    }
+
+    /**
+     * Jersey servlet serving the JAX-RS resources and providers managed by Guice
+     */
+    @Singleton
+    static class JerseyContainer extends ServletContainer {
+
+        @Inject
+        JerseyContainer(Injector injector) {
+            super(new ResourceConfig()
+                    .register(injector.getInstance(DMAPInterface.class))
+                    .register(injector.getInstance(JoliviaExceptionMapper.class))
+                    .register(injector.getInstance(CustomByteArrayProvider.class)));
+        }
+    }
+
+    @Override
+    public void contextDestroyed(ServletContextEvent servletContextEvent) {
+        h2server.stop();
+        for (MDNSResource r : getMDNSResources()) {
+            r.deRegister();
+        }
+        injector.getInstance(IZeroconfManager.class).unregisterAllServices();
+        try {
+            injector.getInstance(IZeroconfManager.class).close();
+        } catch (IOException e) {
+            logger.log(Level.ERROR, e.getMessage(), e);
+        }
+        super.contextDestroyed(servletContextEvent);
+    }
 }

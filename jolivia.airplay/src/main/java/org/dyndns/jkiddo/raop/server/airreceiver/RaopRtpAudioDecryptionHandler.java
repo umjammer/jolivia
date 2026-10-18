@@ -5,12 +5,12 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
-
+ *
  * AirReceiver is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
-
+ *
  * You should have received a copy of the GNU General Public License
  * along with AirReceiver.  If not, see <http://www.gnu.org/licenses/>.
  */
@@ -26,58 +26,54 @@ import io.netty.channel.ChannelHandler.Sharable;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 
+
 /**
  * De-crypt AES encoded audio data
  */
 @Sharable
-public class RaopRtpAudioDecryptionHandler extends ChannelInboundHandlerAdapter
-{
-	/**
-	 * The AES cipher. We request no padding because RAOP/AirTunes only encrypts full block anyway and leaves the trailing byte unencrypted
-	 */
-	private final Cipher m_aesCipher = AirTunesCrytography.getCipher("AES/CBC/NoPadding");
+public class RaopRtpAudioDecryptionHandler extends ChannelInboundHandlerAdapter {
 
-	/**
-	 * AES key
-	 */
-	private final SecretKey m_aesKey;
+    /**
+     * The AES cipher. We request no padding because RAOP/AirTunes only encrypts full block anyway and leaves the trailing byte unencrypted
+     */
+    private final Cipher m_aesCipher = AirTunesCrytography.getCipher("AES/CBC/NoPadding");
 
-	/**
-	 * AES initialization vector
-	 */
-	private final IvParameterSpec m_aesIv;
+    /**
+     * AES key
+     */
+    private final SecretKey m_aesKey;
 
-	public RaopRtpAudioDecryptionHandler(SecretKey aesKey, IvParameterSpec aesIv)
-	{
-		m_aesKey = aesKey;
-		m_aesIv = aesIv;
-	}
+    /**
+     * AES initialization vector
+     */
+    private final IvParameterSpec m_aesIv;
 
-	@Override
-	public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception
-	{
-		ctx.fireChannelRead(decode(msg));
-	}
+    public RaopRtpAudioDecryptionHandler(SecretKey aesKey, IvParameterSpec aesIv) {
+        m_aesKey = aesKey;
+        m_aesIv = aesIv;
+    }
 
-	private synchronized Object decode(Object msg) throws Exception
-	{
-		if(msg instanceof RaopRtpPacket.Audio audioPacket)
-		{
+    @Override
+    public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
+        ctx.fireChannelRead(decode(msg));
+    }
+
+    private synchronized Object decode(Object msg) throws Exception {
+        if (msg instanceof RaopRtpPacket.Audio audioPacket) {
             ByteBuf audioPayload = audioPacket.getPayload();
 
-			/*
-			 * Cipher is restarted for every packet. We simply overwrite the encrypted data with the corresponding plain text
-			 */
-			m_aesCipher.init(Cipher.DECRYPT_MODE, m_aesKey, m_aesIv);
-			for(int i = 0; (i + 16) <= audioPayload.capacity(); i += 16)
-			{
-				byte[] block = new byte[16];
-				audioPayload.getBytes(i, block);
-				block = m_aesCipher.update(block);
-				audioPayload.setBytes(i, block);
-			}
-		}
+            /*
+             * Cipher is restarted for every packet. We simply overwrite the encrypted data with the corresponding plain text
+             */
+            m_aesCipher.init(Cipher.DECRYPT_MODE, m_aesKey, m_aesIv);
+            for (int i = 0; (i + 16) <= audioPayload.capacity(); i += 16) {
+                byte[] block = new byte[16];
+                audioPayload.getBytes(i, block);
+                block = m_aesCipher.update(block);
+                audioPayload.setBytes(i, block);
+            }
+        }
 
-		return msg;
-	}
+        return msg;
+    }
 }

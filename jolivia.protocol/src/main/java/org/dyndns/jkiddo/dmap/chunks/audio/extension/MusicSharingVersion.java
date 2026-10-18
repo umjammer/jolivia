@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,50 +27,44 @@
 
 package org.dyndns.jkiddo.dmap.chunks.audio.extension;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 import org.dyndns.jkiddo.dmp.chunks.VersionChunk;
 
 /**
  * Unknown purpose. Is for some reason derivated from signed int. Should be a VersionChunk!
- * 
+ *
  * @author Roger Kapsi
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.aeSV)
-public class MusicSharingVersion extends UIntChunk
-{
 
-	/** Creates a new instance of MusicSharingVersion */
-	public MusicSharingVersion()
-	{
-		this(0);
-	}
+@DMAPAnnotation(type = DmapChunkDefinition.aeSV)
+public class MusicSharingVersion extends UIntChunk {
 
-	public MusicSharingVersion(long sharingVersion)
-	{
-		super("aeSV", "com.apple.itunes.music-sharing-version", sharingVersion);
-	}
+    /** Creates a new instance of MusicSharingVersion */
+    public MusicSharingVersion() {
+        this(0);
+    }
 
-	public int getMajorVersion()
-	{
-		return VersionChunk.getMajorVersion(getValue());
-	}
+    public MusicSharingVersion(long sharingVersion) {
+        super("aeSV", "com.apple.itunes.music-sharing-version", sharingVersion);
+    }
 
-	public int getMinorVersion()
-	{
-		return VersionChunk.getMinorVersion(getValue());
-	}
+    public int getMajorVersion() {
+        return VersionChunk.getMajorVersion(getValue());
+    }
 
-	public int getMicroVersion()
-	{
-		return VersionChunk.getMicroVersion(getValue());
-	}
+    public int getMinorVersion() {
+        return VersionChunk.getMinorVersion(getValue());
+    }
 
-	@Override
-	public String toString(int indent)
-	{
-		return indent(indent) + name + "(" + contentCode + "; uint)=" + getMajorVersion() + "." + getMinorVersion() + "." + getMicroVersion();
-	}
+    public int getMicroVersion() {
+        return VersionChunk.getMicroVersion(getValue());
+    }
+
+    @Override
+    public String toString(int indent) {
+        return indent(indent) + name + "(" + contentCode + "; uint)=" + getMajorVersion() + "." + getMinorVersion() + "." + getMicroVersion();
+    }
 }

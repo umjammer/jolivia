@@ -4,7 +4,7 @@
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -27,27 +27,25 @@
 
 package org.dyndns.jkiddo.dmp.chunks.media;
 
+import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.ULongChunk;
 
 /**
  * In theory used for global unique IDs and afaik only required for the <tt>/resolve</tt> request.
- * 
+ *
  * @author Roger Kapsi
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 
-@DMAPAnnotation(type=DmapChunkDefinition.mper)
-public class PersistentId extends ULongChunk
-{
 
-	public PersistentId()
-	{
-		this(0l);
-	}
+@DMAPAnnotation(type = DmapChunkDefinition.mper)
+public class PersistentId extends ULongChunk {
 
-	public PersistentId(long id)
-	{
-		super("mper", "dmap.persistentid", id);
-	}
+    public PersistentId() {
+        this(0l);
+    }
+
+    public PersistentId(long id) {
+        super("mper", "dmap.persistentid", id);
+    }
 }

@@ -25,74 +25,68 @@ import org.dyndns.jkiddo.dmp.chunks.media.ItemName;
 import org.dyndns.jkiddo.dmp.chunks.media.ListingItem;
 import org.dyndns.jkiddo.dmp.model.Container;
 import org.dyndns.jkiddo.dmp.model.Database;
+
 import org.junit.jupiter.api.Test;
 
-public class DacpTestBed
-{
 
-	@Test
-	public void doDaap() throws Exception
-	{
-		TestSession session = new TestSession();
+public class DacpTestBed {
 
-		Database itunesDatabase = session.getDatabase();
-		ContentCodesResponse codes = session.getContentCodes();
-		
+    @Test
+    public void doDaap() throws Exception {
+        TestSession session = new TestSession();
 
-		// Get all playlists. For now the playlists only contains the
-		// master playlist. This is to be expanded
-		Container playlists = itunesDatabase.getMasterContainer();
+        Database itunesDatabase = session.getDatabase();
+        ContentCodesResponse codes = session.getContentCodes();
 
-		session.getLibrary().getAllAlbums();
-		session.getLibrary().getAllArtists();
 
-		AlbumSearchContainer searchContainer = session.getLibrary().getAlbums("Abba");
+        // Get all playlists. For now the playlists only contains the
+        // master playlist. This is to be expanded
+        Container playlists = itunesDatabase.getMasterContainer();
 
-		// Traverse the library for eg. all tracks
-		for(SongArtist artist : session.getLibrary().getAllArtists().getBrowseArtistListing().getSongArtists())
-		{
-			System.out.println(artist.getValue());
-		}
+        session.getLibrary().getAllAlbums();
+        session.getLibrary().getAllArtists();
 
-		long itemId = 0;
+        AlbumSearchContainer searchContainer = session.getLibrary().getAlbums("Abba");
 
-		// Extract information from a generic listing
-		for(ListingItem item : session.getLibrary().getAllTracks().getListing().getListingItems())
-		{
-			System.out.println(item.getSpecificChunk(ItemId.class).getValue());
-			System.out.println(item.getSpecificChunk(SongAlbum.class).getValue());
-			System.out.println(item.getSpecificChunk(SongArtist.class).getValue());
-			System.out.println(item.getSpecificChunk(SongTime.class).getValue());
-			System.out.println(item.getSpecificChunk(SongTrackNumber.class).getValue());
-			System.out.println(item.getSpecificChunk(SongUserRating.class).getValue());
-			System.out.println(item.getSpecificChunk(ItemName.class).getValue());
-			System.out.println(item.getSpecificChunk(ItemKind.class).getValue());
-			itemId = item.getSpecificChunk(ItemId.class).getValue();
+        // Traverse the library for eg. all tracks
+        for (SongArtist artist : session.getLibrary().getAllArtists().getBrowseArtistListing().getSongArtists()) {
+            System.out.println(artist.getValue());
+        }
 
-			session.getLibrary().getAlbumArtworkAsRemote(searchContainer.getListing().getListingItems().iterator().next().getSpecificChunk(ItemId.class).getValue(), 480, 480);
-			byte[] art = session.getLibrary().getAlbumArtworkAsDatabase(itemId, 480, 480);
+        long itemId = 0;
 
-			BufferedImage image = ImageIO.read(new ByteArrayInputStream(art));
+        // Extract information from a generic listing
+        for (ListingItem item : session.getLibrary().getAllTracks().getListing().getListingItems()) {
+            System.out.println(item.getSpecificChunk(ItemId.class).getValue());
+            System.out.println(item.getSpecificChunk(SongAlbum.class).getValue());
+            System.out.println(item.getSpecificChunk(SongArtist.class).getValue());
+            System.out.println(item.getSpecificChunk(SongTime.class).getValue());
+            System.out.println(item.getSpecificChunk(SongTrackNumber.class).getValue());
+            System.out.println(item.getSpecificChunk(SongUserRating.class).getValue());
+            System.out.println(item.getSpecificChunk(ItemName.class).getValue());
+            System.out.println(item.getSpecificChunk(ItemKind.class).getValue());
+            itemId = item.getSpecificChunk(ItemId.class).getValue();
 
-			// Debugging ...
-			try
-			{
-				JFrame frame = new JFrame("Image loaded from ImageInputStream");
-				JLabel label = new JLabel(new ImageIcon(image));
-				frame.getContentPane().add(label, BorderLayout.CENTER);
-				frame.pack();
-				frame.setVisible(true);
-			}
-			catch(Exception e)
-			{
-				e.printStackTrace();
-			}
+            session.getLibrary().getAlbumArtworkAsRemote(searchContainer.getListing().getListingItems().iterator().next().getSpecificChunk(ItemId.class).getValue(), 480, 480);
+            byte[] art = session.getLibrary().getAlbumArtworkAsDatabase(itemId, 480, 480);
 
-			if(item.getSpecificChunk(SongExtraData.class) != null)
-			{
-				item.getSpecificChunk(ArtworkChecksum.class).getValue();
-				item.getSpecificChunk(SongArtworkCount.class).getValue();
-			}
-		}
-	}
+            BufferedImage image = ImageIO.read(new ByteArrayInputStream(art));
+
+            // Debugging ...
+            try {
+                JFrame frame = new JFrame("Image loaded from ImageInputStream");
+                JLabel label = new JLabel(new ImageIcon(image));
+                frame.getContentPane().add(label, BorderLayout.CENTER);
+                frame.pack();
+                frame.setVisible(true);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            if (item.getSpecificChunk(SongExtraData.class) != null) {
+                item.getSpecificChunk(ArtworkChecksum.class).getValue();
+                item.getSpecificChunk(SongArtworkCount.class).getValue();
+            }
+        }
+    }
 }

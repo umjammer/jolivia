@@ -5,7 +5,7 @@ package org.dyndns.jkiddo.dmp.model;
  * are made available under the terms of the GNU Public License v3.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/gpl.html
- * 
+ *
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
  */
@@ -26,115 +26,104 @@ import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.field.ForeignCollectionField;
 import com.j256.ormlite.table.DatabaseTable;
 
+
 @DatabaseTable(tableName = "databases")
-public class Database implements IDatabase
-{
+public class Database implements IDatabase {
 
-	@DatabaseField(generatedId = true)
-	private int itemId;
+    @DatabaseField(generatedId = true)
+    private int itemId;
 
-	@DatabaseField(foreign = true, foreignAutoRefresh = true, foreignAutoCreate = true)
-	private Library library;
+    @DatabaseField(foreign = true, foreignAutoRefresh = true, foreignAutoCreate = true)
+    private Library library;
 
-	@DatabaseField(columnName = "dmap.itemname")
-	private String name;
+    @DatabaseField(columnName = "dmap.itemname")
+    private String name;
 
-	@DatabaseField
-	private String type;
+    @DatabaseField
+    private String type;
 
-	@ForeignCollectionField(eager = true)
-	private Collection<Container> containers;
+    @ForeignCollectionField(eager = true)
+    private Collection<Container> containers;
 
-	@ForeignCollectionField()
-	private Collection<MediaItem> mediaItems;
+    @ForeignCollectionField()
+    private Collection<MediaItem> mediaItems;
 
-	public Database()
-	{}
+    public Database() {
+    }
 
-	public Database(String databaseName, String type, Library library)
-	{
-		this.name = databaseName;
-		this.type = type;
-		this.library = library;
-		this.containers = Sets.newHashSet();
-	}
+    public Database(String databaseName, String type, Library library) {
+        this.name = databaseName;
+        this.type = type;
+        this.library = library;
+        this.containers = Sets.newHashSet();
+    }
 
-	public Database(String databaseName, int itemId, long persistentId, Container playlist)
-	{
-		throw new RuntimeException("Not implemented");
-	}
+    public Database(String databaseName, int itemId, long persistentId, Container playlist) {
+        throw new RuntimeException("Not implemented");
+    }
 
-	public Database(String databaseName, int itemId, long persistentId)
-	{
-		this.name = databaseName;
-		this.itemId = itemId;
-	}
+    public Database(String databaseName, int itemId, long persistentId) {
+        this.name = databaseName;
+        this.itemId = itemId;
+    }
 
-	public long getItemId()
-	{
-		return itemId;
-	}
+    public long getItemId() {
+        return itemId;
+    }
 
-	public Container getContainer(long containerId)
-	{
-		throw new RuntimeException("Not implemented");
-	}
+    public Container getContainer(long containerId) {
+        throw new RuntimeException("Not implemented");
+    }
 
-	public String getName()
-	{
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	/*
-	 * public long getMediaItemCount() { return getMasterContainer().getMediaItems().size(); }
-	 */
-	/*
-	 * public long getContainersCount() { return getContainers().size(); }
-	 */
+    /*
+     * public long getMediaItemCount() { return getMasterContainer().getMediaItems().size(); }
+     */
+    /*
+     * public long getContainersCount() { return getContainers().size(); }
+     */
 
-	public long getPersistentId()
-	{
-		return 0;
-	}
+    public long getPersistentId() {
+        return 0;
+    }
 
-	public ImmutableCollection<MediaItem> getMediaItems()
-	{
-		return ImmutableList.copyOf(mediaItems);
-	}
+    public ImmutableCollection<MediaItem> getMediaItems() {
+        return ImmutableList.copyOf(mediaItems);
+    }
 
-	public IContainer getMasterContainer()
-	{
-		return FluentIterable.from(containers).firstMatch(new Predicate<Container>() {
+    public IContainer getMasterContainer() {
+        return FluentIterable.from(containers).firstMatch(new Predicate<Container>() {
 
-			@Override
-			public boolean apply(Container input)
-			{
-				return input.getAudioBasePlayList() == 1 ? true : false;
-			}
-		}).get();
-	}
+            @Override
+            public boolean apply(Container input) {
+                return input.getAudioBasePlayList() == 1 ? true : false;
+            }
+        }).get();
+    }
 
-	public Collection<IContainer> getContainers()
-	{
-		return containers;
-		return ImmutableList.copyOf(containers);
-	}
+    public Collection<IContainer> getContainers() {
+        return containers;
+        return ImmutableList.copyOf(containers);
+    }
 
-	@Override
-	public Collection<IMediaItem> getItems() {
-		// TODO Auto-generated method stub
-		return null;
-	}
+    @Override
+    public Collection<IMediaItem> getItems() {
+        // TODO Auto-generated method stub
+        return null;
+    }
 
-	@Override
-	public int getSongCount() {
-		// TODO Auto-generated method stub
-		return 0;
-	}
+    @Override
+    public int getSongCount() {
+        // TODO Auto-generated method stub
+        return 0;
+    }
 
-	@Override
-	public void setMediaItems(Collection<IMediaItem> songs) {
-		// TODO Auto-generated method stub
-		
-	}
+    @Override
+    public void setMediaItems(Collection<IMediaItem> songs) {
+        // TODO Auto-generated method stub
+
+    }
 }
