@@ -27,5 +27,4 @@ public class ProgressRemain extends UIntChunk {
         // # remaining track time in ms
         super("cant", "dacp.nowplayingtime", value);
     }
-
 }

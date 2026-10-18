@@ -31,11 +31,10 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.BooleanChunk;
 
+
 /**
  * @since iTunes 5.0
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.aePC)
 public class Podcast extends BooleanChunk {
 

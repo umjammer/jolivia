@@ -27,34 +27,34 @@ public interface IMusicStoreReader {
 
     URI getTune(String tuneIdentifier) throws Exception;
 
-	/*interface IMusicItem
-	{
-		String getArtist();
-
-		String getAlbum();
-		
-		String getTitle();
-		
-		long getSize();
-
-		void setArtist(String artist);
-
-		void setAlbum(String album);
-
-		void setTitle(String title);
-
-		void setComposer(String composer);
-
-		void setGenre(String genre);
-
-		void setTrackNumber(int trackNumber);
-
-		void setYear(int Year);
-
-		void setSize(long size);
-
-		long getDuration();
-		
-		void setDuration(long value);
-	}*/
+//    interface IMusicItem {
+//
+//        String getArtist();
+//
+//        String getAlbum();
+//
+//        String getTitle();
+//
+//        long getSize();
+//
+//        void setArtist(String artist);
+//
+//        void setAlbum(String album);
+//
+//        void setTitle(String title);
+//
+//        void setComposer(String composer);
+//
+//        void setGenre(String genre);
+//
+//        void setTrackNumber(int trackNumber);
+//
+//        void setYear(int Year);
+//
+//        void setSize(long size);
+//
+//        long getDuration();
+//
+//        void setDuration(long value);
+//    }
 }

@@ -31,14 +31,13 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 
+
 /**
  * The total number of Songs, Databases or whatever the Library has. This chunk usually appears together with ReturnedCount.
  *
  * @author Roger Kapsi
  * @see ReturnedCount
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.mtco)
 public class SpecifiedTotalCount extends UIntChunk {
 

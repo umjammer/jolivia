@@ -31,13 +31,12 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.StringChunk;
 
+
 /**
  * The comment of the Song.
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.ascm)
 public class SongComment extends StringChunk {
 

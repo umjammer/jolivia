@@ -372,7 +372,6 @@ public interface IDmapProtocolDefinition {
         public String toString() {
             return "DmapTypeDefinition [longname=" + longname + ", shortname=" + shortname + ", type=" + type + ", clazz=" + clazz + "]";
         }
-
     }
 
     String getLongname();

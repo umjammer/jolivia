@@ -26,5 +26,4 @@ public class NowPlayingArtist extends StringChunk {
     public NowPlayingArtist(String value) {
         super("cana", "dacp.nowplayingartist", value);
     }
-
 }

@@ -31,13 +31,12 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 
+
 /**
  * Seems to be the equivalent to HTTP/1.1 200 OK but it's never changing even if an error occurs.
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.mstt)
 public class Status extends UIntChunk {
 

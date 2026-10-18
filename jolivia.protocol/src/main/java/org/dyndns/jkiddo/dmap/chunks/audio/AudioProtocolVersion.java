@@ -31,13 +31,12 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.VersionChunk;
 
+
 /**
  * The protocol version of DAAP. See Library for more information!
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.apro)
 public class AudioProtocolVersion extends VersionChunk {
 

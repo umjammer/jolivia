@@ -27,6 +27,7 @@
 
 package org.dyndns.jkiddo.dmp.chunks;
 
+
 /**
  * An implementation of a boolean chunk.
  *

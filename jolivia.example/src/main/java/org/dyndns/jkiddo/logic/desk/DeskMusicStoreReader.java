@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.net.URI;
+import java.nio.file.FileSystems;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.Map;
@@ -71,10 +72,8 @@ import org.xml.sax.SAXException;
 
 public class DeskMusicStoreReader implements IMusicStoreReader {
 
-    /**
-     *
-     */
     private static final Logger logger = System.getLogger(DeskMusicStoreReader.class.getName());
+
     private Collection<MediaItem> mapOfSongToFile;
     private final File path;
     private final Parser parser;
@@ -92,7 +91,7 @@ public class DeskMusicStoreReader implements IMusicStoreReader {
     }
 
     public DeskMusicStoreReader() {
-        this(System.getProperty("user.dir") + System.getProperty("file.separator") + "etc");
+        this(System.getProperty("user.dir") + FileSystems.getDefault().getSeparator() + "etc");
         this.mapOfSongToFile = Lists.newArrayList();
     }
 
@@ -132,16 +131,16 @@ public class DeskMusicStoreReader implements IMusicStoreReader {
         if (Strings.isNullOrEmpty(metadata.get(TikaCoreProperties.TITLE))) {
             song.setItemName(file.getName());
         }
-        // song.setGenre(metadata.get(XMPDM.GENRE));
+        //song.setGenre(metadata.get(XMPDM.GENRE));
         try {
-            // song.setTrackNumber(metadata.getInt(XMPDM.TRACK_NUMBER));
+            //song.setTrackNumber(metadata.getInt(XMPDM.TRACK_NUMBER));
         } catch (Exception e) {
             logger.log(Level.DEBUG, e.getMessage(), e);
         }
         song.setSongAlbum(metadata.get(XMPDM.ALBUM));
         song.setSongArtist(metadata.get(XMPDM.ARTIST));
-        // song.setComposer(metadata.get(XMPDM.COMPOSER));
-        // song.setSize(file.length());
+        //song.setComposer(metadata.get(XMPDM.COMPOSER));
+        //song.setSize(file.length());
         try {
             song.setSongTime((int) Double.parseDouble(metadata.get(XMPDM.DURATION)));
         } catch (Exception e) {
@@ -150,7 +149,7 @@ public class DeskMusicStoreReader implements IMusicStoreReader {
         try {
             Calendar c = Calendar.getInstance();
             c.setTime(metadata.getDate(XMPDM.SHOT_DATE));
-            // song.setYear(c.get(Calendar.YEAR));
+            //song.setYear(c.get(Calendar.YEAR));
         } catch (Exception e) {
             logger.log(Level.DEBUG, e.getMessage(), e);
         }
@@ -168,22 +167,27 @@ public class DeskMusicStoreReader implements IMusicStoreReader {
     public URI getTune(String tune) throws Exception {
         return new File(tune).toURI();
     }
-    /*
-     * class MusicItem implements IMusicItem { private String artist; private String album; private String title; private long duration; public String getTitle() { return title; }
-     * @Override public String getArtist() { return artist; }
-     * @Override public String getAlbum() { return album; }
-     * @Override public void setArtist(String artist) { this.artist = artist; }
-     * @Override public void setAlbum(String album) { this.album = album; }
-     * @Override public void setTitle(String title) { this.title = title; }
-     * @Override public void setComposer(String composer) { // TODO Auto-generated method stub }
-     * @Override public void setGenre(String genre) { // TODO Auto-generated method stub }
-     * @Override public void setTrackNumber(int trackNumber) { // TODO Auto-generated method stub }
-     * @Override public void setYear(int Year) { // TODO Auto-generated method stub }
-     * @Override public void setSize(long size) { // TODO Auto-generated method stub }
-     * @Override public long getSize() { // TODO Auto-generated method stub return 0; }
-     * @Override public long getDuration() { return duration; }
-     * @Override public void setDuration(long value) { duration = value; } }
-     */
+
+//    class MusicItem implements IMusicItem {
+//        private String artist;
+//        private String album;
+//        private String title;
+//        private long duration;
+//        public String getTitle() { return title; }
+//        @Override public String getArtist() { return artist; }
+//        @Override public String getAlbum() { return album; }
+//        @Override public void setArtist(String artist) { this.artist = artist; }
+//        @Override public void setAlbum(String album) { this.album = album; }
+//        @Override public void setTitle(String title) { this.title = title; }
+//        @Override public void setComposer(String composer) {}
+//        @Override public void setGenre (String genre){}
+//        @Override public void setTrackNumber(int trackNumber) {}
+//        @Override public void setYear(int Year) {}
+//        @Override public void setSize(long size) {}
+//        @Override public long getSize() { return 0; }
+//        @Override public long getDuration() { return duration; }
+//        @Override public void setDuration(long value) { duration = value; }
+//    }
 
     @Override
     public void readTunesMemoryOptimized(Listing listing, Map<Long, String> map) throws Exception {
@@ -229,6 +233,5 @@ public class DeskMusicStoreReader implements IMusicStoreReader {
             map.put(id.getAndIncrement(), song.getExternalIdentifer());
         }
         songs.clear();
-
     }
 }

@@ -30,5 +30,4 @@ public class PlayStatus extends UByteChunk {
         // # play status: 4=playing, 3=paused
         super("caps", "dacp.playerstate", value);
     }
-
 }

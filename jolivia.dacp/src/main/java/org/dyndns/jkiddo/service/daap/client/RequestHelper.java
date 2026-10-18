@@ -41,7 +41,7 @@ import java.io.InputStream;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.net.HttpURLConnection;
-import java.net.URL;
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.zip.GZIPInputStream;
@@ -89,10 +89,9 @@ public final class RequestHelper {
         return (T) chunk;
     }
 
-
     public static byte[] requestPost(String remoteUrl, byte[] content) throws Exception {
         byte[] buffer = new byte[1024];
-        HttpURLConnection connection = (HttpURLConnection) new URL(remoteUrl).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) URI.create(remoteUrl).toURL().openConnection();
         connection.setRequestMethod("POST");
         connection.setDoOutput(true);
         connection.getOutputStream().write(content);
@@ -146,7 +145,7 @@ public final class RequestHelper {
 
         byte[] buffer = new byte[1024];
 
-        HttpURLConnection connection = (HttpURLConnection) new URL(remoteUrl).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) URI.create(remoteUrl).toURL().openConnection();
         connection.setAllowUserInteraction(false);
 
         // Carefull either Client-DAAP or Client-DPAP
@@ -163,8 +162,8 @@ public final class RequestHelper {
 
         // iPhoto
         {
-            // connection.setRequestProperty("Client-DPAP-Version", "1.1");
-            // connection.setRequestProperty("User-Agent", "iPhoto/9.4.3  (Macintosh; N; PPC)");
+            //connection.setRequestProperty("Client-DPAP-Version", "1.1");
+            //connection.setRequestProperty("User-Agent", "iPhoto/9.4.3  (Macintosh; N; PPC)");
         }
 
         connection.setReadTimeout(READ_TIMEOUT);
@@ -218,7 +217,7 @@ public final class RequestHelper {
         String encoded = "";
         encoded = URLEncoder.encode(input, StandardCharsets.UTF_8);
         encoded = encoded.replaceAll("\\+", "%20");
-        encoded = encoded.replaceAll("%27", "%5C'");
+        encoded = encoded.replace("%27", "%5C'");
         return encoded;
     }
 }

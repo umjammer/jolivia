@@ -31,13 +31,12 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 
+
 /**
  * The number of items a container (Playlist, Database whatever) has.
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.mimc)
 public class ItemCount extends UIntChunk {
 

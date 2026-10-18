@@ -62,13 +62,13 @@ public abstract class ULongChunk extends AbstractChunk implements LongChunk {
         byte[] b = new byte[8 + 1];
 
         b[0] = 0;
-        b[1] = (byte) ((l >> 56l) & 0xFF);
-        b[2] = (byte) ((l >> 48l) & 0xFF);
-        b[3] = (byte) ((l >> 40l) & 0xFF);
-        b[4] = (byte) ((l >> 32l) & 0xFF);
-        b[5] = (byte) ((l >> 24l) & 0xFF);
-        b[6] = (byte) ((l >> 16l) & 0xFF);
-        b[7] = (byte) ((l >> 8l) & 0xFF);
+        b[1] = (byte) ((l >> 56L) & 0xFF);
+        b[2] = (byte) ((l >> 48L) & 0xFF);
+        b[3] = (byte) ((l >> 40L) & 0xFF);
+        b[4] = (byte) ((l >> 32L) & 0xFF);
+        b[5] = (byte) ((l >> 24L) & 0xFF);
+        b[6] = (byte) ((l >> 16L) & 0xFF);
+        b[7] = (byte) ((l >> 8L) & 0xFF);
         b[8] = (byte) ((l) & 0xFF);
 
         return new BigInteger(b);

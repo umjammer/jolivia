@@ -100,7 +100,7 @@ public class InMemoryMusicManager implements IItemManager {
         databasesResponse = databaselisting;
 
         Listing containerlisting = new Listing();
-        //Base container
+        // Base container
         {
             ListingItem containerlistingItem = new ListingItem();
             containerlistingItem.add(new ItemId(1));
@@ -199,5 +199,4 @@ public class InMemoryMusicManager implements IItemManager {
             throw new RuntimeException(e);
         }
     }
-
 }

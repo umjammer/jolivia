@@ -31,14 +31,13 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.ContainerChunk;
 
+
 /**
  * List of deleted items (a list of {@see ItemId}).
  *
  * @author Roger Kapsi
  * @see Listing
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.mudl)
 public class DeletedIdListing extends ContainerChunk {
 

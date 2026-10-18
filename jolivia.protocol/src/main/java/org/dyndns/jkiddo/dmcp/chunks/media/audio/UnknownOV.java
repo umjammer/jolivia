@@ -15,5 +15,4 @@ public class UnknownOV extends BooleanChunk {
     public UnknownOV(boolean value) {
         super("caov", "unknown.ov", value);
     }
-
 }

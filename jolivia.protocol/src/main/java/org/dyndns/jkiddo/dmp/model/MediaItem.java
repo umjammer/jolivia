@@ -141,5 +141,4 @@ public class MediaItem {
     public int getSongTime() {
         return songTime;
     }
-
 }

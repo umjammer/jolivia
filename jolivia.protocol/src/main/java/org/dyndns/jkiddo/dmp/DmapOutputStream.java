@@ -64,19 +64,21 @@ public class DmapOutputStream extends BufferedOutputStream {
     }
 
     public void writeLong(long l) throws IOException {
-        write((int) ((l >> 56l) & 0xFF));
-        write((int) ((l >> 48l) & 0xFF));
-        write((int) ((l >> 40l) & 0xFF));
-        write((int) ((l >> 32l) & 0xFF));
-        write((int) ((l >> 24l) & 0xFF));
-        write((int) ((l >> 16l) & 0xFF));
-        write((int) ((l >> 8l) & 0xFF));
+        write((int) ((l >> 56L) & 0xFF));
+        write((int) ((l >> 48L) & 0xFF));
+        write((int) ((l >> 40L) & 0xFF));
+        write((int) ((l >> 32L) & 0xFF));
+        write((int) ((l >> 24L) & 0xFF));
+        write((int) ((l >> 16L) & 0xFF));
+        write((int) ((l >> 8L) & 0xFF));
         write((int) (l & 0xFF));
     }
 
-    /*
-     * public void writeString(String s) throws IOException { if (s != null && s.length() > 0) { write(s.getBytes(DaapUtil.UTF_8)); } }
-     */
+//    public void writeString(String s) throws IOException {
+//        if (s != null && s.length() > 0) {
+//            write(s.getBytes(DaapUtil.UTF_8));
+//        }
+//    }
 
     public void writeContentCode(int contentCode) throws IOException {
         writeInt(contentCode);
@@ -143,7 +145,7 @@ public class DmapOutputStream extends BufferedOutputStream {
     }
 
     public void writeDateChunk(DateChunk chunk) throws IOException {
-        int value = (int) (chunk.getValue() & 0xFFFFFFFF);
+        int value = (int) (chunk.getValue() & 0xFFFF_FFFFL);
 
         writeContentCode(chunk.getContentCode());
         writeLength(4);
@@ -151,7 +153,7 @@ public class DmapOutputStream extends BufferedOutputStream {
     }
 
     public void writeVersionChunk(VersionChunk chunk) throws IOException {
-        int value = (int) (chunk.getValue() & 0xFFFFFFFF);
+        int value = (int) (chunk.getValue() & 0xFFFF_FFFFL);
 
         writeContentCode(chunk.getContentCode());
         writeLength(4);
@@ -186,6 +188,5 @@ public class DmapOutputStream extends BufferedOutputStream {
             case ContainerChunk chunks -> writeContainerChunk(chunks);
             default -> throw new RuntimeException("Unknown Chunk Type: " + chunk + ", " + chunk.getClass());
         }
-
     }
 }

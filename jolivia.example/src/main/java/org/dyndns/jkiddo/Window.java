@@ -28,6 +28,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.UIManager;
@@ -41,16 +42,29 @@ import org.dyndns.jkiddo.logic.interfaces.IMusicStoreReader;
 
 public class Window {
 
-    private static final String AboutMessage = "   * Jolivia *\n" + "\n" + "Copyright (c) 2013 Jens Kristian Villadsen\n" +
-            "\n" + "Jolivia is free software: you can redistribute it and/or modify\n" +
-            "it under the terms of the GNU General Public License as published by\n" +
-            "the Free Software Foundation, either version 3 of the License, or\n" +
-            "(at your option) any later version.\n" + "\n" + "didms is distributed" +
-            " in the hope that it will be useful,\n" + "but WITHOUT ANY WARRANTY; without " +
-            "even the implied warranty of\n" + "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. " +
-            "See the\n" + "GNU General Public License for more details.\n" + "\n" + "You should have received " +
-            "a copy of the GNU General Public License\n"
-            + "along with didms.  If not, see <http://www.gnu.org/licenses/>." + "\n\n";
+    private static final String AboutMessage = """
+               * Jolivia *
+            
+            Copyright (c) 2013 Jens Kristian Villadsen
+            
+            Jolivia is free software: you can redistribute it and/or modify
+            it under the terms of the GNU General Public License as published by
+            the Free Software Foundation, either version 3 of the License, or
+            (at your option) any later version.
+            
+            didms is distributed\
+             in the hope that it will be useful,
+            but WITHOUT ANY WARRANTY; without \
+            even the implied warranty of
+            MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. \
+            See the
+            GNU General Public License for more details.
+            
+            You should have received \
+            a copy of the GNU General Public License
+            along with didms.  If not, see <http://www.gnu.org/licenses/>.
+            
+            """;
 
     private static final Logger logger = System.getLogger(Window.class.getName());
 
@@ -91,7 +105,7 @@ public class Window {
         mainFormJolivia.setBounds(100, 100, 450, 258);
         mainFormJolivia.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         mainFormJolivia.getContentPane().setLayout(null);
-        // mainFormJolivia.pack();
+        //mainFormJolivia.pack();
         mainFormJolivia.setVisible(true);
 
         chckbxUseGoogleMusic = new JCheckBox("Use Google Music as backend");
@@ -184,12 +198,10 @@ public class Window {
                     jolivia.start();
                     btnNewButton_1.setText("Reregister to networks");
                     btnNewButton_1.setEnabled(true);
-                }
-				/*catch(InvalidCredentialsException ice)
-				{
-					JOptionPane.showMessageDialog(mainFormJolivia, "Don't! - Do it more right ..." + ice.getMessage());
-					resetGuiState();
-				}*/ catch (Exception e) {
+//                } catch (InvalidCredentialsException ice) {
+//                    JOptionPane.showMessageDialog(mainFormJolivia, "Don't! - Do it more right ..." + ice.getMessage());
+//                    resetGuiState();
+				} catch (Exception e) {
                     logger.log(Level.ERROR, e.getMessage(), e);
                     onShutdown();
                 }
@@ -202,7 +214,6 @@ public class Window {
 
     /**
      * Launch the application.
-     *
      */
     public static void main(String[] args) {
         EventQueue.invokeLater(() -> {
@@ -234,7 +245,7 @@ public class Window {
 //		Runtime.getRuntime().addShutdownHook(new Thread(this::onShutdown));
 
         try {
-            /* Create about dialog */
+            // Create about dialog
             Dialog aboutDialog = new Dialog((Dialog) null);
             GridBagLayout aboutLayout = new GridBagLayout();
             aboutDialog.setLayout(aboutLayout);
@@ -242,7 +253,7 @@ public class Window {
             aboutDialog.setTitle("About Jolivia");
             aboutDialog.setResizable(false);
             {
-                /* Message */
+                // Message
                 TextArea title = new TextArea(AboutMessage.split("\n").length + 1, 64);
                 title.setText(AboutMessage);
                 title.setEditable(false);
@@ -255,7 +266,7 @@ public class Window {
                 aboutDialog.add(title);
             }
             {
-                /* Done button */
+                // Done button
                 Button aboutDoneButton = new Button("Done");
                 aboutDoneButton.addActionListener(evt -> aboutDialog.setVisible(false));
                 GridBagConstraints aboutDoneConstraints = new GridBagConstraints();
@@ -271,7 +282,7 @@ public class Window {
             aboutDialog.setLocationByPlatform(true);
             aboutDialog.pack();
 
-            /* Create tray icon */
+            // Create tray icon
             URL trayIconUrl = Thread.currentThread().getContextClassLoader().getResource("icon_32.png");
             if (trayIconUrl == null) {
                 throw new Exception("No image found");
@@ -292,7 +303,7 @@ public class Window {
             trayIcon.setPopupMenu(popupMenu);
             SystemTray.getSystemTray().add(trayIcon);
 
-            // logger.log(Level.INFO, "Running with GUI, created system tray icon and menu");
+            //logger.log(Level.INFO, "Running with GUI, created system tray icon and menu");
         } catch (Exception e) {
             logger.log(Level.ERROR, e.getMessage(), e);
         }

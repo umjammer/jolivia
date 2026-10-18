@@ -31,13 +31,7 @@ public class ProxyFilter implements Filter {
 
     private static final Logger logger = System.getLogger(ProxyFilter.class.getName());
 
-    //http://simplapi.wordpress.com/2013/01/24/jersey-jax-rs-implements-a-http-basic-auth-decoder/
-
-    @Override
-    public void init(FilterConfig filterConfig) throws ServletException {
-        // TODO Auto-generated method stub
-
-    }
+    // http://simplapi.wordpress.com/2013/01/24/jersey-jax-rs-implements-a-http-basic-auth-decoder/
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
@@ -58,11 +52,4 @@ public class ProxyFilter implements Filter {
         logger.log(Level.INFO, "");
         chain.doFilter(request, response);
     }
-
-    @Override
-    public void destroy() {
-        // TODO Auto-generated method stub
-
-    }
-
 }

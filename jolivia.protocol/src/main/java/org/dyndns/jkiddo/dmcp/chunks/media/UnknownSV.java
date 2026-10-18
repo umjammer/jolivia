@@ -15,5 +15,4 @@ public class UnknownSV extends BooleanChunk {
     public UnknownSV(boolean value) {
         super("cmsv", "unknown.sv", value);
     }
-
 }

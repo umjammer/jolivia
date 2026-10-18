@@ -72,7 +72,11 @@ public class TouchRemoteResource extends MDNSResource implements ITouchRemoteRes
     }
 
     @Inject
-    public TouchRemoteResource(IZeroconfManager mDNS, @Named(DACP_CLIENT_PORT_NAME) Integer port, IPairingDatabase database, @Named(DACP_CLIENT_PAIRING_CODE) Integer code, @Named(Util.APPLICATION_NAME) String applicationName) throws IOException {
+    public TouchRemoteResource(IZeroconfManager mDNS,
+                               @Named(DACP_CLIENT_PORT_NAME) Integer port,
+                               IPairingDatabase database,
+                               @Named(DACP_CLIENT_PAIRING_CODE) Integer code,
+                               @Named(Util.APPLICATION_NAME) String applicationName) throws IOException {
         super(mDNS, port);
         if (code < 0 || code > 9999)
             throw new RuntimeException("Pairing code is not within required interval");
@@ -88,7 +92,10 @@ public class TouchRemoteResource extends MDNSResource implements ITouchRemoteRes
     @Override
     @GET
     @Path("pair")
-    public Response pair(@Context HttpServletRequest httpServletRequest, @Context HttpServletResponse httpServletResponse, @QueryParam("pairingcode") String pairingcode, @QueryParam("servicename") String servicename) throws IOException {
+    public Response pair(@Context HttpServletRequest httpServletRequest,
+                         @Context HttpServletResponse httpServletResponse,
+                         @QueryParam("pairingcode") String pairingcode,
+                         @QueryParam("servicename") String servicename) throws IOException {
         byte[] code = new byte[] {0, 0, 0, 0, 0, 0, 0, 1};
 
         String match = expectedPairingCode(actualCode, database.getPairCode());

@@ -26,5 +26,4 @@ public class SpeakerActive extends BooleanChunk {
     public SpeakerActive(boolean value) {
         super("caia", "dacp.isactive", value);
     }
-
 }

@@ -31,13 +31,12 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.SByteChunk;
 
+
 /**
  * The relative loudness of the Song to the main volume adjuster. You can increase or decrease the loundness by +/- 100%.
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.asrv)
 public class SongRelativeVolume extends SByteChunk {
 

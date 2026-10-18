@@ -101,7 +101,6 @@ public interface IDatabase {
      * @param song
      */
 
-
     /**
      * Gets and returns a Song by its ID
      *
@@ -116,5 +115,4 @@ public interface IDatabase {
      * @return
      */
     Container getContainer(long playlistId);
-
 }

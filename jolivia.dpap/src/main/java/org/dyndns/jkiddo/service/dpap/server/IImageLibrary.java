@@ -24,7 +24,6 @@ public interface IImageLibrary extends ILibraryResource {
 
     String DPAP_SERVICE_TYPE = "_dpap._tcp.local.";
 
-
     @Path("this_request_is_simply_to_send_a_close_connection_header")
     @GET
     Response closeConnection() throws IOException;

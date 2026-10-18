@@ -15,13 +15,12 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.DateChunk;
 
+
 /**
  * DPAP.CreationDate The creation date of the image.
  *
  * @author Charles Ikeson
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.picd)
 public class CreationDate extends DateChunk {
 

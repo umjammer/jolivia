@@ -27,5 +27,4 @@ public class ProgressTotal extends UIntChunk {
         // # total track length in ms
         super("cast", "dacp.songtime", value);
     }
-
 }

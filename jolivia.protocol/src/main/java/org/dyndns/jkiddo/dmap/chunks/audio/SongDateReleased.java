@@ -9,7 +9,7 @@ import org.dyndns.jkiddo.dmp.chunks.DateChunk;
 public class SongDateReleased extends DateChunk {
 
     public SongDateReleased() {
-        this(0l);
+        this(0L);
     }
 
     public SongDateReleased(long l) {

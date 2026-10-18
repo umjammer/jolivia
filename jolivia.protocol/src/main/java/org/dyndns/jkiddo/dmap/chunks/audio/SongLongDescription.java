@@ -31,11 +31,10 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.StringChunk;
 
+
 /**
  * @since iTines 5.0
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.aslc)
 public class SongLongDescription extends StringChunk {
 

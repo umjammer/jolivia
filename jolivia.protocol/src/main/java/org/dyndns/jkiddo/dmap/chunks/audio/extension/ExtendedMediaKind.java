@@ -19,7 +19,7 @@ import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 @DMAPAnnotation(type = DmapChunkDefinition.aeMk)
 public class ExtendedMediaKind extends UIntChunk {
 
-    //Probably resembles DatabaseShareType values
+    // Probably resembles DatabaseShareType values
     public static final int UNKNOWN_ONE = 0x01;
 
     public ExtendedMediaKind() {

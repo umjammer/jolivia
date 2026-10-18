@@ -27,5 +27,4 @@ public class RepeatStatus extends UByteChunk {
         // # repeat status: 0=none, 1=single, 2=all
         super("carp", "dacp.repeatstate", value);
     }
-
 }

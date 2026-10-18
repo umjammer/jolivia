@@ -79,19 +79,15 @@ public class Jolivia {
 
             @Override
             public void readTunesMemoryOptimized(Listing listing, Map<Long, String> map) throws Exception {
-                // TODO Auto-generated method stub
-
             }
 
             @Override
             public Collection<MediaItem> readTunes() throws Exception {
-                // TODO Auto-generated method stub
                 return null;
             }
 
             @Override
             public URI getTune(String tuneIdentifier) throws Exception {
-                // TODO Auto-generated method stub
                 return null;
             }
         };
@@ -99,19 +95,16 @@ public class Jolivia {
 
             @Override
             public Set<IImageItem> readImages() throws Exception {
-                // TODO Auto-generated method stub
                 return null;
             }
 
             @Override
             public byte[] getImageThumb(IImageItem image) throws Exception {
-                // TODO Auto-generated method stub
                 return null;
             }
 
             @Override
             public URI getImage(IImageItem image) throws Exception {
-                // TODO Auto-generated method stub
                 return null;
             }
         };
@@ -181,7 +174,7 @@ public class Jolivia {
             return new Jolivia(this);
         }
 
-        class DefaultClientSessionListener implements IClientSessionListener {
+        static class DefaultClientSessionListener implements IClientSessionListener {
 
             private Session session;
 
@@ -337,7 +330,7 @@ public class Jolivia {
 
     private void buildUI() throws AWTException {
 
-        /* Create about dialog */
+        // Create about dialog
         Dialog aboutDialog = new Dialog((Dialog) null);
         GridBagLayout aboutLayout = new GridBagLayout();
         aboutDialog.setLayout(aboutLayout);
@@ -345,7 +338,7 @@ public class Jolivia {
         aboutDialog.setTitle("About Jolivia");
         aboutDialog.setResizable(false);
         {
-            /* Message */
+            // Message
             TextArea title = new TextArea(AboutMessage.split("\n").length + 1, 64);
             title.setText(AboutMessage);
             title.setEditable(false);
@@ -358,7 +351,7 @@ public class Jolivia {
             aboutDialog.add(title);
         }
         {
-            /* Done button */
+            // Done button
             Button aboutDoneButton = new Button("Done");
             aboutDoneButton.addActionListener(evt -> aboutDialog.setVisible(false));
             GridBagConstraints aboutDoneConstraints = new GridBagConstraints();
@@ -374,7 +367,7 @@ public class Jolivia {
         aboutDialog.setLocationByPlatform(true);
         aboutDialog.pack();
 
-        /* Create tray icon */
+        // Create tray icon
         URL trayIconUrl = Thread.currentThread().getContextClassLoader().getResource("Ceres.png");
         TrayIcon trayIcon1 = new TrayIcon(new ImageIcon(trayIconUrl, "AirReceiver").getImage());
         trayIcon1.setToolTip("Jolivia");
@@ -399,8 +392,7 @@ public class Jolivia {
         trayIcon1.setPopupMenu(popupMenu);
         SystemTray.getSystemTray().add(trayIcon1);
 
-        // trayIcon1.displayMessage("sldkjfsldkfj", "æslkfædslkf",
-        // MessageType.INFO);
+        //trayIcon1.displayMessage("sldkjfsldkfj", "æslkfædslkf", MessageType.INFO);
 
         if (!SystemTray.isSupported()) {
             // Go directory to the task;

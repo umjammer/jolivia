@@ -15,13 +15,12 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.StringChunk;
 
+
 /**
  * DPAP.ImageFilename The filename of the image.
  *
  * @author Charles Ikeson
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.pimf)
 public class ImageFilename extends StringChunk {
 
@@ -40,5 +39,4 @@ public class ImageFilename extends StringChunk {
     public ImageFilename(String filename) {
         super("pimf", "dpap.imagefilename", filename);
     }
-
 }

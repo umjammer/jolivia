@@ -31,14 +31,13 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 
+
 /**
  * The number of items (e.g. the number of Songs in a Playlist) a DAAP response has. This chunk usually appears together with SpecifiedTotalCount.
  *
  * @author Roger Kapsi
  * @see SpecifiedTotalCount
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.mrco)
 public class ReturnedCount extends UIntChunk {
 

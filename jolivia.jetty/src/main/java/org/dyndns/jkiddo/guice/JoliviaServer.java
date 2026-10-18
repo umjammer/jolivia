@@ -57,18 +57,18 @@ public class JoliviaServer extends GuiceServletContextListener {
 
     private static final Logger logger = System.getLogger(JoliviaServer.class.getName());
 
-    private final String DB_NAME = "db";
+    private static final String DB_NAME = "db";
     private final Integer hostingPort;
     private final Integer pairingCode;
     private final Integer airplayPort;
     private final String name;
     private final IClientSessionListener clientSessionListener;
-    // final private ISpeakerListener speakerListener;
+    //private ISpeakerListener speakerListener;
     private final IImageStoreReader imageStoreReader;
     private final IMusicStoreReader musicStoreReader;
     private final IPlayingInformation iplayingInformation;
     private final PasswordMethod passwordMethod;
-    private final String databaseUrl = "jdbc:h2:mem:test";
+    private static final String databaseUrl = "jdbc:h2:mem:test";
 
     private Injector injector;
 
@@ -103,7 +103,6 @@ public class JoliviaServer extends GuiceServletContextListener {
             this.homeSharing = new HomeSharingResource(iZeroconfManager, this.hostingPort, this.name, appleUsername, applePassword);
         else
             this.homeSharing = null;
-
     }
 
     private ImmutableSet<MDNSResource> getMDNSResources() {
@@ -144,8 +143,8 @@ public class JoliviaServer extends GuiceServletContextListener {
 
                     @Override
                     protected void configure() {
-                        // bind(RemoteSpeakerDiscoverer.class).asEagerSingleton();
-                        // bind(ISpeakerListener.class).toInstance(speakerListener);
+                        //bind(RemoteSpeakerDiscoverer.class).asEagerSingleton();
+                        //bind(ISpeakerListener.class).toInstance(speakerListener);
                     }
                 },
                 new RAOPModule(iplayingInformation, airplayPort),

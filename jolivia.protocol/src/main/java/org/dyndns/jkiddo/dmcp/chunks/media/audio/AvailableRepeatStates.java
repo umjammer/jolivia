@@ -26,5 +26,4 @@ public class AvailableRepeatStates extends UIntChunk {
     public AvailableRepeatStates(int value) {
         super("caar", "dacp.availablerepeatstates", value);
     }
-
 }

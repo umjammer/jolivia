@@ -15,13 +15,13 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.ULongChunk;
 
+
 /**
- * DPAP.ImageLargeFileSize The filesize of the image as a long. Note: Not sure how this is viable since the pfdt tag can only be as large as an integer allows?
+ * DPAP.ImageLargeFileSize The filesize of the image as a long.
+ * Note: Not sure how this is viable since the pfdt tag can only be as large as an integer allows?
  *
  * @author Charles Ikeson
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.plsz)
 public class ImageLargeFileSize extends ULongChunk {
 
@@ -40,5 +40,4 @@ public class ImageLargeFileSize extends ULongChunk {
     public ImageLargeFileSize(long filesize) {
         super("plsz", "dpap.imagelargefilesize", filesize);
     }
-
 }

@@ -32,13 +32,12 @@ import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.ContainerChunk;
 import org.dyndns.jkiddo.dmp.chunks.media.Listing;
 
+
 /**
  * Container for the <tt>/databases</tt> request
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.avdb)
 public class ServerDatabases extends ContainerChunk {
 

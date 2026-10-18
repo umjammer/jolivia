@@ -15,13 +15,12 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 
+
 /**
  * DPAP.ImageFileSize The file size of the image.
  *
  * @author Charles Ikeson
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.pifs)
 public class ImageFileSize extends UIntChunk {
 

@@ -40,8 +40,8 @@ public abstract class UIntChunk extends AbstractChunk implements IntChunk {
 
     private static final Logger logger = System.getLogger(UIntChunk.class.getName());
 
-    public static final long MIN_VALUE = 0l;
-    public static final long MAX_VALUE = 0xFFFFFFFFl;
+    public static final long MIN_VALUE = 0L;
+    public static final long MAX_VALUE = 0xFFFF_FFFFL;
 
     protected int value;
 

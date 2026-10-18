@@ -26,5 +26,4 @@ public class VolumeControllable extends UIntChunk {
     public VolumeControllable(int value) {
         super("cavc", "dacp.volumecontrollable", value);
     }
-
 }

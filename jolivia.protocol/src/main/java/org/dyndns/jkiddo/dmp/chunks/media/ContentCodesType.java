@@ -31,13 +31,12 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UShortChunk;
 
+
 /**
  * The type of a ContentCode (i.e. boolean or String etc. etc.). It is needed to build a list of capabilities of the Server which is send to the client...
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.mcty)
 public class ContentCodesType extends UShortChunk {
 

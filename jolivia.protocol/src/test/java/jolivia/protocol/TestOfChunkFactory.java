@@ -103,8 +103,8 @@ public class TestOfChunkFactory {
 
         // iPhoto
         {
-            // connection.setRequestProperty("Client-DPAP-Version", "1.1");
-            // connection.setRequestProperty("User-Agent", "iPhoto/9.4.3  (Macintosh; N; PPC)");
+            //connection.setRequestProperty("Client-DPAP-Version", "1.1");
+            //connection.setRequestProperty("User-Agent", "iPhoto/9.4.3  (Macintosh; N; PPC)");
         }
 
         connection.setReadTimeout(READ_TIMEOUT);

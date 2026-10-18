@@ -15,13 +15,12 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 
+
 /**
  * DPAP.ImageRating The rating of the image.
  *
  * @author Charles Ikeson
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.prat)
 public class ImageRating extends UIntChunk {
 

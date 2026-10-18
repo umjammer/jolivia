@@ -31,13 +31,12 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UByteChunk;
 
+
 /**
  * You can use this class to assign a rating to a Song to indicate how much you like or dislike a Song. iTunes displays this rating as a set of stars.
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.asur)
 public class SongUserRating extends UByteChunk {
 

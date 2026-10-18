@@ -38,14 +38,13 @@ import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.Chunk;
 import org.dyndns.jkiddo.dmp.chunks.ContainerChunk;
 
+
 /**
  * Used to group ListingItems objects.
  *
  * @author Roger Kapsi
  * @see ListingItem
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.mlcl)
 public class Listing extends ContainerChunk {
 
@@ -64,7 +63,7 @@ public class Listing extends ContainerChunk {
     }
 
     public ListingItem getSingleListingItemContainingClass(Class<? extends Chunk> clazz) {
-        return getSingleListingItem((Predicate<ListingItem>) input -> input.getSpecificChunk(clazz) != null ? true : false);
+        return getSingleListingItem((Predicate<ListingItem>) input -> input.getSpecificChunk(clazz) != null);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

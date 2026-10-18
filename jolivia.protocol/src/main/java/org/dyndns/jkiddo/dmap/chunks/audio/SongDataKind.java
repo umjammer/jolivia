@@ -28,15 +28,15 @@
 package org.dyndns.jkiddo.dmap.chunks.audio;
 
 import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
+import org.dyndns.jkiddo.dmp.chunks.UByteChunk;
+
+
 /**
  * This class describes if a song is either a Radio stream or DAAP stream. Radio streams have a different icon and and the data is usually streamed from an URL ({@see SongDataUrl}).
  *
  * @author Roger Kapsi
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.chunks.UByteChunk;
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.asdk)
 public class SongDataKind extends UByteChunk {
 

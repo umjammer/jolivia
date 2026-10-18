@@ -39,20 +39,18 @@ public class UnpairedRemoteCrawler implements IDiscoverer {
     @Inject
     public UnpairedRemoteCrawler(IZeroconfManager mDNS,
                                  IClientSessionListener clientSessionListener,
-                                 @Named(SERVICE_PORT_NAME) Integer port, @Named(Util.APPLICATION_NAME) String name) {
+                                 @Named(SERVICE_PORT_NAME) Integer port,
+                                 @Named(Util.APPLICATION_NAME) String name) {
         this.mDNS = mDNS;
         this.port = port;
         this.serviceGuid = Util.toServiceGuid(name);
-        this.mDNS.addServiceListener(ITouchRemoteResource.TOUCH_REMOTE_CLIENT,
-                this);
+        this.mDNS.addServiceListener(ITouchRemoteResource.TOUCH_REMOTE_CLIENT, this);
         this.mDNS.addNetworkTopologyListener(this);
-
     }
 
     @Override
     public void serviceAdded(ServiceEvent event) {
-        logger.log(Level.INFO, "ADD: {0}", event.getDNS().getServiceInfo(event.getType(),
-                event.getName()));
+        logger.log(Level.INFO, "ADD: {0}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
     }
 
     @Override
@@ -62,12 +60,10 @@ public class UnpairedRemoteCrawler implements IDiscoverer {
 
     @Override
     public void serviceResolved(ServiceEvent event) {
-        logger.log(Level.INFO, "ADD: {0}", event.getDNS().getServiceInfo(event.getType(),
-                event.getName()));
+        logger.log(Level.INFO, "ADD: {0}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
 
         try {
-            if (event.getInfo().getPort() != port
-                    && ((JmDNSImpl) event.getSource()).getGroup() instanceof Inet6Address)
+            if (event.getInfo().getPort() != port && ((JmDNSImpl) event.getSource()).getGroup() instanceof Inet6Address)
 
                 for (int i = 0; i < 10000; i++) {
                     try {
@@ -104,8 +100,7 @@ public class UnpairedRemoteCrawler implements IDiscoverer {
     @Override
     public void inetAddressRemoved(NetworkTopologyEvent event) {
         JmDNS mdns = event.getDNS();
-        mdns.removeServiceListener(ITouchRemoteResource.TOUCH_REMOTE_CLIENT,
-                this);
+        mdns.removeServiceListener(ITouchRemoteResource.TOUCH_REMOTE_CLIENT, this);
         mdns.unregisterAllServices();
         interfaces.remove(mdns);
     }

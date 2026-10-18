@@ -32,13 +32,12 @@ import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.Chunk;
 import org.dyndns.jkiddo.dmp.chunks.ContainerChunk;
 
+
 /**
  * This container is used to group Items. An such group represents for example a Song.
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.mlit)
 public class ListingItem extends ContainerChunk {
 

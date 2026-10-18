@@ -40,11 +40,17 @@ public interface ITouchAbleServerResource {
 
     @GET
     @Path("login")
-    Response login(@QueryParam("pairing-guid") String guid, @QueryParam("hasFP") int value, @QueryParam("hsgid") String hsgid) throws IOException;
+    Response login(@QueryParam("pairing-guid") String guid,
+                   @QueryParam("hasFP") int value,
+                   @QueryParam("hsgid") String hsgid) throws IOException;
 
     @Path("update")
     @GET
-    Response update(@QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("daap-no-disconnect") int daapNoDisconnect, @QueryParam("hsgid") String hsgid) throws IOException;
+    Response update(@QueryParam("session-id") long sessionId,
+                    @QueryParam("revision-number") long revisionNumber,
+                    @QueryParam("delta") long delta,
+                    @QueryParam("daap-no-disconnect") int daapNoDisconnect,
+                    @QueryParam("hsgid") String hsgid) throws IOException;
 
     @GET
     @Path("logout")
@@ -52,43 +58,88 @@ public interface ITouchAbleServerResource {
 
     @GET
     @Path("fp-setup")
-    Response fpSetup(@QueryParam("session-id") long session_id, @QueryParam("hsgid") String hsgid, InputStream inputStream) throws IOException;
+    Response fpSetup(@QueryParam("session-id") long session_id,
+                     @QueryParam("hsgid") String hsgid,
+                     InputStream inputStream) throws IOException;
 
     @GET
     @Path("home-share-verify")
-    Response homeShareVerify(@QueryParam("session-id") long session_id, @QueryParam("hsgid") String hsgid, @QueryParam("hspid") String hspid);
+    Response homeShareVerify(@QueryParam("session-id") long session_id,
+                             @QueryParam("hsgid") String hsgid,
+                             @QueryParam("hspid") String hspid);
 
     @Path("databases")
     @GET
-    Response databases(@QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("hsgid") String hsgid) throws IOException, SQLException;
+    Response databases(@QueryParam("session-id") long sessionId,
+                       @QueryParam("revision-number") long revisionNumber,
+                       @QueryParam("delta") long delta,
+                       @QueryParam("hsgid") String hsgid) throws IOException, SQLException;
 
     @Path("databases/{databaseId}/edit")
     @GET
-    Response editPlaylist(@PathParam("databaseId") long databaseId, @QueryParam("session-id") long sessionId, @QueryParam("action") String action, @QueryParam("edit-params") String edit_params) throws IOException;
+    Response editPlaylist(@PathParam("databaseId") long databaseId,
+                          @QueryParam("session-id") long sessionId,
+                          @QueryParam("action") String action,
+                          @QueryParam("edit-params") String edit_params) throws IOException;
 
     @Path("databases/{databaseId}/containers")
     @GET
-    Response containers(@PathParam("databaseId") long databaseId, @QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("meta") String meta, @QueryParam("hsgid") String hsgid) throws IOException, SQLException;
+    Response containers(@PathParam("databaseId") long databaseId,
+                        @QueryParam("session-id") long sessionId,
+                        @QueryParam("revision-number") long revisionNumber,
+                        @QueryParam("delta") long delta,
+                        @QueryParam("meta") String meta,
+                        @QueryParam("hsgid") String hsgid) throws IOException, SQLException;
 
     @Path("databases/{databaseId}/groups")
     @GET
-    Response groups(@PathParam("databaseId") long databaseId, @QueryParam("meta") String meta, @QueryParam("type") String type, @QueryParam("group-type") String groupType, @QueryParam("sort") String sort, @QueryParam("include-sort-headers") long includeSortHeaders, @QueryParam("query") String query, @QueryParam("session-id") long sessionId, @QueryParam("hsgid") String hsgid) throws IOException, SQLException;
+    Response groups(@PathParam("databaseId") long databaseId,
+                    @QueryParam("meta") String meta,
+                    @QueryParam("type") String type,
+                    @QueryParam("group-type") String groupType,
+                    @QueryParam("sort") String sort,
+                    @QueryParam("include-sort-headers") long includeSortHeaders,
+                    @QueryParam("query") String query,
+                    @QueryParam("session-id") long sessionId,
+                    @QueryParam("hsgid") String hsgid) throws IOException, SQLException;
 
     @Path("databases/{databaseId}/containers/{containerId}/items")
     @GET
-    Response containerItems(@PathParam("containerId") long containerId, @PathParam("databaseId") long databaseId, @QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("meta") String meta, @QueryParam("type") String type, @QueryParam("group-type") String group_type, @QueryParam("sort") String sort, @QueryParam("include-sort-headers") String include_sort_headers, @QueryParam("query") String query, @QueryParam("index") String index, @QueryParam("hsgid") String hsgid) throws IOException, SQLException;
+    Response containerItems(@PathParam("containerId") long containerId,
+                            @PathParam("databaseId") long databaseId,
+                            @QueryParam("session-id") long sessionId,
+                            @QueryParam("revision-number") long revisionNumber,
+                            @QueryParam("delta") long delta,
+                            @QueryParam("meta") String meta,
+                            @QueryParam("type") String type,
+                            @QueryParam("group-type") String group_type,
+                            @QueryParam("sort") String sort,
+                            @QueryParam("include-sort-headers") String include_sort_headers,
+                            @QueryParam("query") String query,
+                            @QueryParam("index") String index,
+                            @QueryParam("hsgid") String hsgid) throws IOException, SQLException;
 
     @Path("databases/{databaseId}/groups/{groupdId}/extra_data/artwork")
     @GET
-    Response artwork(@PathParam("databaseId") long databaseId, @QueryParam("mw") String mw, @QueryParam("mh") String mh, @QueryParam("session-id") long sessionId, @QueryParam("group-type") String groupType, @QueryParam("hsgid") String hsgid);
+    Response artwork(@PathParam("databaseId") long databaseId,
+                     @QueryParam("mw") String mw,
+                     @QueryParam("mh") String mh,
+                     @QueryParam("session-id") long sessionId,
+                     @QueryParam("group-type") String groupType,
+                     @QueryParam("hsgid") String hsgid);
 
     @Path("databases/{databaseId}/browse/artists")
     @GET
-    Response artists(@PathParam("databaseId") long databaseId, @QueryParam("session-id") long sessionId, @QueryParam("include-sort-headers") long includeSortHeaders, @QueryParam("filter") String filter);
+    Response artists(@PathParam("databaseId") long databaseId,
+                     @QueryParam("session-id") long sessionId,
+                     @QueryParam("include-sort-headers") long includeSortHeaders,
+                     @QueryParam("filter") String filter);
 
     @GET
     @Path("ctrl-int")
-    Response ctrlInt(@Context HttpServletRequest httpServletRequest, @Context HttpServletResponse httpServletResponse, @QueryParam("hsgid") String hsgid) throws IOException;
+    Response ctrlInt(@Context HttpServletRequest httpServletRequest,
+                     @Context HttpServletResponse httpServletResponse,
+                     @QueryParam("hsgid") String hsgid) throws IOException;
 
     @GET
     @Path("ctrl-int/1/pause")
@@ -116,45 +167,79 @@ public interface ITouchAbleServerResource {
 
     @GET
     @Path("ctrl-int/1/setproperty")
-    Response setproperty(@Context UriInfo uriInfo, @QueryParam("dmcp.volume") String dmcpVolume, @QueryParam("dacp.playingtime") String dacpPlayingtime, @QueryParam("dacp.shufflestate") String dacpShufflestate, @QueryParam("dacp.repeatstate") String dacpRepeatstate, @QueryParam("session-id") long session_id);
+    Response setproperty(@Context UriInfo uriInfo,
+                         @QueryParam("dmcp.volume") String dmcpVolume,
+                         @QueryParam("dacp.playingtime") String dacpPlayingtime,
+                         @QueryParam("dacp.shufflestate") String dacpShufflestate,
+                         @QueryParam("dacp.repeatstate") String dacpRepeatstate,
+                         @QueryParam("session-id") long session_id);
 
     @GET
     @Path("ctrl-int/1/getproperty")
-    Response getproperty(@Context UriInfo uriInfo, @QueryParam("properties") String properties, @QueryParam("session-id") long session_id, @QueryParam("hsgid") String hsgid) throws IOException;
+    Response getproperty(@Context UriInfo uriInfo,
+                         @QueryParam("properties") String properties,
+                         @QueryParam("session-id") long session_id,
+                         @QueryParam("hsgid") String hsgid) throws IOException;
 
     @GET
     @Path("ctrl-int/1/playstatusupdate")
-    Response playstatusupdate(@QueryParam("revision-number") long revisionNumber, @QueryParam("session-id") long session_id, @QueryParam("hsgid") String hsgid) throws IOException;
+    Response playstatusupdate(@QueryParam("revision-number") long revisionNumber,
+                              @QueryParam("session-id") long session_id,
+                              @QueryParam("hsgid") String hsgid) throws IOException;
 
     @GET
     @Path("ctrl-int/1/cue")
-    Response cue(@QueryParam("commmand") String command, @QueryParam("query") String query, @QueryParam("index") String index, @QueryParam("sort") String sort, @QueryParam("session-id") long session_id);
+    Response cue(@QueryParam("commmand") String command,
+                 @QueryParam("query") String query,
+                 @QueryParam("index") String index,
+                 @QueryParam("sort") String sort,
+                 @QueryParam("session-id") long session_id);
 
     @GET
     @Path("ctrl-int/1/getspeakers")
-    Response getspeakers(@QueryParam("session-id") long session_id, @QueryParam("hsgid") String hsgid) throws IOException;
+    Response getspeakers(@QueryParam("session-id") long session_id,
+                         @QueryParam("hsgid") String hsgid) throws IOException;
 
     @GET
     @Path("ctrl-int/1/setspeakers")
-    Response setspeakers(@QueryParam("speaker-id") String speaker_id, @QueryParam("session-id") long session_id);
+    Response setspeakers(@QueryParam("speaker-id") String speaker_id,
+                         @QueryParam("session-id") long session_id);
 
     @GET
     @Path("ctrl-int/1/playspec")
-    Response playspec(@QueryParam("container-item-spec") String container_item_spec, @QueryParam("item-spec") String item_spec, @QueryParam("container-spec") String container_spec, @QueryParam("dacp.shufflestate") String dacp_shufflestate, @QueryParam("database-spec") String database_spec, @QueryParam("playlist-spec") String playlist_spec, @QueryParam("session-id") long session_id);
+    Response playspec(@QueryParam("container-item-spec") String container_item_spec,
+                      @QueryParam("item-spec") String item_spec,
+                      @QueryParam("container-spec") String container_spec,
+                      @QueryParam("dacp.shufflestate") String dacp_shufflestate,
+                      @QueryParam("database-spec") String database_spec,
+                      @QueryParam("playlist-spec") String playlist_spec,
+                      @QueryParam("session-id") long session_id);
 
     @GET
     @Path("ctrl-int/1/playqueue-contents")
-    Response playQueueContents(@QueryParam("span") int span, @QueryParam("session-id") long session_id);
+    Response playQueueContents(@QueryParam("span") int span,
+                               @QueryParam("session-id") long session_id);
 
     @GET
     @Path("ctrl-int/1/nowplayingartwork")
-    Response nowplayingartwork(@QueryParam("mw") String mw, @QueryParam("mh") String mh, @QueryParam("session-id") long session_id, @QueryParam("hsgid") String hsgid);
+    Response nowplayingartwork(@QueryParam("mw") String mw,
+                               @QueryParam("mh") String mh,
+                               @QueryParam("session-id") long session_id,
+                               @QueryParam("hsgid") String hsgid);
 
     @GET
     @Path("ctrl-int/1/set-genius-seed")
-    Response editGenius(@QueryParam("database-spec") String database_spec, @QueryParam("item-spec") String item_spec, @QueryParam("session-id") long session_id);
+    Response editGenius(@QueryParam("database-spec") String database_spec,
+                        @QueryParam("item-spec") String item_spec,
+                        @QueryParam("session-id") long session_id);
 
     @Path("ctrl-int/1/playqueue-edit")
     @GET
-    Response playQueueEdit(@Context HttpServletRequest httpServletRequest, @Context HttpServletResponse httpServletResponse, @QueryParam("commmand") String command, @QueryParam("query") String query, @QueryParam("queuefilter") String index, @QueryParam("sort") String sort, @QueryParam("session-id") long session_id) throws Exception;
+    Response playQueueEdit(@Context HttpServletRequest httpServletRequest,
+                           @Context HttpServletResponse httpServletResponse,
+                           @QueryParam("commmand") String command,
+                           @QueryParam("query") String query,
+                           @QueryParam("queuefilter") String index,
+                           @QueryParam("sort") String sort,
+                           @QueryParam("session-id") long session_id) throws Exception;
 }

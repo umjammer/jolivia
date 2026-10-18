@@ -94,12 +94,8 @@ public class Database {
         return name;
     }
 
-    /*
-     * public long getMediaItemCount() { return getMasterContainer().getMediaItems().size(); }
-     */
-    /*
-     * public long getContainersCount() { return getContainers().size(); }
-     */
+//    public long getMediaItemCount() { return getMasterContainer().getMediaItems().size(); }
+//    public long getContainersCount() { return getContainers().size(); }
 
     public long getPersistentId() {
         return 0;
@@ -110,7 +106,7 @@ public class Database {
     }
 
     public Container getMasterContainer() {
-        return FluentIterable.from(containers).firstMatch(input -> input.getAudioBasePlayList() == 1 ? true : false).get();
+        return FluentIterable.from(containers).firstMatch(input -> input.getAudioBasePlayList() == 1).get();
     }
 
     public Collection<Container> getContainers() {

@@ -40,7 +40,6 @@ public abstract class SIntChunk extends AbstractChunk implements IntChunk {
 
     protected int value;
 
-
     public SIntChunk(String type, String name, int value) {
         super(type, name);
         setValue(value);

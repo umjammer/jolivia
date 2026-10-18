@@ -32,7 +32,7 @@ public final class JoliviaMainer {
         System.setProperty("java.net.preferIPv4Stack", "true");
 
         try {
-//            final IMusicStoreReader reader = new DeskMusicStoreReader();
+//            IMusicStoreReader reader = new DeskMusicStoreReader();
             IMusicStoreReader reader = new GoogleStoreReader(args[0], args[1], args[2]);
             new Jolivia.JoliviaBuilder().name("Google Play Music Library")
 //					.homeSharing("someuser", "somepass")

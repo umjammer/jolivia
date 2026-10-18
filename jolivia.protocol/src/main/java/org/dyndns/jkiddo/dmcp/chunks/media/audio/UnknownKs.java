@@ -15,5 +15,4 @@ public class UnknownKs extends UByteChunk {
     public UnknownKs(int value) {
         super("caks", "unknown.ss", value);
     }
-
 }

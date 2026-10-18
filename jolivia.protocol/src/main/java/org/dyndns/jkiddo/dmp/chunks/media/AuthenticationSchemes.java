@@ -31,13 +31,14 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UByteChunk;
 
+
 /**
- * Authentication Schemes. ATTENTION: There's a bug in DAAP/iTunes! /content-codes says 'msas' is of type 0x0005 (signed int) however it has the 'msas' Chunk a length of 1 in /server-info respones and is thus a Byte!
+ * Authentication Schemes. ATTENTION: There's a bug in DAAP/iTunes!
+ * /content-codes says 'msas' is of type 0x0005 (signed int) however it has the 'msas' Chunk a length of 1 in
+ * /server-info response and is thus a Byte!
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.msas)
 public class AuthenticationSchemes extends UByteChunk {
 

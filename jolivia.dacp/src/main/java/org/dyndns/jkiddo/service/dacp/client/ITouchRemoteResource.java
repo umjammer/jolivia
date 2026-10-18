@@ -28,6 +28,8 @@ public interface ITouchRemoteResource {
 
     @GET
     @Path("pair")
-    Response pair(@Context HttpServletRequest httpServletRequest, @Context HttpServletResponse httpServletResponse, @QueryParam("pairingcode") String pairingcode, @QueryParam("servicename") String servicename) throws IOException;
-
+    Response pair(@Context HttpServletRequest httpServletRequest,
+                  @Context HttpServletResponse httpServletResponse,
+                  @QueryParam("pairingcode") String pairingcode,
+                  @QueryParam("servicename") String servicename) throws IOException;
 }

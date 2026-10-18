@@ -31,11 +31,10 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.StringChunk;
 
+
 /**
  * @since iTunes 5.0
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.ascn)
 public class SongContentDescription extends StringChunk {
 

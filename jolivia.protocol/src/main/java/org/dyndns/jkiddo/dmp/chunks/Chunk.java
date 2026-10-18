@@ -39,6 +39,7 @@ public interface Chunk {
 
     // Note this is technically a char as known
     // from C. An 8 bit unsigned value.
+
     /** Type for unsigned byte Chunks */
     int U_BYTE_TYPE = DmapTypeDefinition.U_BYTE_TYPE.getType();
 

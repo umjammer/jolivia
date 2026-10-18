@@ -31,13 +31,12 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.BooleanChunk;
 
+
 /**
  * Unknown purpose. Auth requests are triggered by HTTP and iTunes doesn't care about this chunk.
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.mslr)
 public class LoginRequired extends BooleanChunk {
 

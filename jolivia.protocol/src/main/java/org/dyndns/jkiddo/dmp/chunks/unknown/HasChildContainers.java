@@ -35,7 +35,6 @@ import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 /**
  * @since iTunes 5.0
  */
-
 @DMAPAnnotation(type = DmapChunkDefinition.fch, hash = 0x668D6368)
 public class HasChildContainers extends UIntChunk {
 

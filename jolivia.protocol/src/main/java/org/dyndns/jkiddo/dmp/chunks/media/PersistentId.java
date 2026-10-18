@@ -31,13 +31,12 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.ULongChunk;
 
+
 /**
  * In theory used for global unique IDs and afaik only required for the <tt>/resolve</tt> request.
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.mper)
 public class PersistentId extends ULongChunk {
 

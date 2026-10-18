@@ -26,5 +26,4 @@ public class CMediaKind extends UIntChunk {
     public CMediaKind(int value) {
         super("cmmk", "dmcp.mediakind", value);
     }
-
 }

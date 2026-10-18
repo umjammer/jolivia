@@ -36,11 +36,11 @@ import org.dyndns.jkiddo.dmp.chunks.ContainerChunk;
 
 
 /**
- * The ContentCodesResponse is a list of ContentCodes-Numbers, Names and Types. It is needed to build a list of capabilities of the Server which is send to the client...
+ * The ContentCodesResponse is a list of ContentCodes-Numbers, Names and Types.
+ * It is needed to build a list of capabilities of the Server which is send to the client...
  *
  * @author Roger Kapsi
  */
-
 @DMAPAnnotation(type = DmapChunkDefinition.mccr)
 public class ContentCodesResponse extends ContainerChunk {
 

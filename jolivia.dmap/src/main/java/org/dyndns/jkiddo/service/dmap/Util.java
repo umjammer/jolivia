@@ -74,7 +74,11 @@ public class Util {
 
     public static Response buildBinaryResponse(byte[] buffer, String dmapKey, String dmapServiceName) {
 
-        ResponseBuilder response = Response.ok().header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_OCTET_STREAM).header(HttpHeaders.CONTENT_ENCODING, "gzip");
+        ResponseBuilder response = Response.ok()
+                .header(HttpHeaders.DATE, DmapUtil.now())
+                .header(dmapKey, dmapServiceName)
+                .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_ENCODING, "gzip");
         response.status(Response.Status.OK);
         response.entity(buffer);
         response.header(HttpHeaders.CONTENT_LENGTH, Long.toString(buffer.length));
@@ -82,7 +86,12 @@ public class Util {
     }
 
     private static ResponseBuilder buildResponse(String dmapKey, String dmapServiceName) {
-        return Response.ok().header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, APPLICATION_X_DMAP_TAGGED).header("Connection", "Keep-Alive").status(Response.Status.OK);
+        return Response.ok()
+                .header(HttpHeaders.DATE, DmapUtil.now())
+                .header(dmapKey, dmapServiceName)
+                .header(HttpHeaders.CONTENT_TYPE, APPLICATION_X_DMAP_TAGGED)
+                .header("Connection", "Keep-Alive")
+                .status(Response.Status.OK);
     }
 
     enum SecurityType {
@@ -90,7 +99,13 @@ public class Util {
     }
 
     public static Response buildAuthenticationResponse(String dmapKey, String dmapServiceName, SecurityType sm) throws NoSuchAlgorithmException, UnsupportedEncodingException {
-        ResponseBuilder builder = Response.ok().header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, MediaType.TEXT_HTML).header(HttpHeaders.CONTENT_LENGTH, "0").header("Connection", "Keep-Alive").status(Response.Status.UNAUTHORIZED);
+        ResponseBuilder builder = Response.ok()
+                .header(HttpHeaders.DATE, DmapUtil.now())
+                .header(dmapKey, dmapServiceName)
+                .header(HttpHeaders.CONTENT_TYPE, MediaType.TEXT_HTML)
+                .header(HttpHeaders.CONTENT_LENGTH, "0")
+                .header("Connection", "Keep-Alive")
+                .status(Response.Status.UNAUTHORIZED);
 
         switch (sm) {
             case BASIC:
@@ -161,7 +176,7 @@ public class Util {
      */
     public static byte[] getHardwareAddress() {
         try {
-            /* Search network interfaces for an interface with a valid, non-blocked hardware address */
+            // Search network interfaces for an interface with a valid, non-blocked hardware address
             for (NetworkInterface iface : Collections.list(NetworkInterface.getNetworkInterfaces())) {
                 if (iface.isLoopback())
                     continue;
@@ -175,24 +190,21 @@ public class Util {
                         logger.log(Level.INFO, "Hardware address is {0} ({1})", toHexString(ifaceMacAddress), iface.getDisplayName());
                         return Arrays.copyOfRange(ifaceMacAddress, 0, 6);
                     }
-                } catch (Throwable e) {
-                    /* Ignore */
+                } catch (Throwable _) {
                 }
             }
-        } catch (Throwable e) {
-            /* Ignore */
+        } catch (Throwable _) {
         }
 
-        /* Fallback to the IP address padded to 6 bytes */
+        // Fallback to the IP address padded to 6 bytes
         try {
             byte[] hostAddress = Arrays.copyOfRange(InetAddress.getLocalHost().getAddress(), 0, 6);
             logger.log(Level.INFO, "Hardware address is {0} (IP address)", toHexString(hostAddress));
             return hostAddress;
-        } catch (Throwable e) {
-            /* Ignore */
+        } catch (Throwable _) {
         }
 
-        /* Fallback to a constant */
+        // Fallback to a constant
         logger.log(Level.INFO, "Hardware address is 00DEADBEEF00 (last resort)");
         return new byte[] {(byte) 0x00, (byte) 0xDE, (byte) 0xAD, (byte) 0xBE, (byte) 0xEF, (byte) 0x00};
     }
@@ -205,16 +217,16 @@ public class Util {
      */
     public static boolean isBlockedHardwareAddress(byte[] addr) {
         if ((addr[0] & 0x02) != 0)
-            /* Locally administered */
+            // Locally administered
             return true;
         else if ((addr[0] == 0x00) && (addr[1] == 0x50) && (addr[2] == 0x56))
-            /* VMware */
+            // VMware
             return true;
         else if ((addr[0] == 0x00) && (addr[1] == 0x1C) && (addr[2] == 0x42))
-            /* Parallels */
+            // Parallels
             return true;
         else if ((addr[0] == 0x00) && (addr[1] == 0x25) && (addr[2] == (byte) 0xAE))
-            /* Microsoft */
+            // Microsoft
             return true;
         else
             return false;
@@ -241,13 +253,11 @@ public class Util {
         connection.connect();
 
         OutputStream os = connection.getOutputStream();
-        BufferedWriter writer = new BufferedWriter(
-                new OutputStreamWriter(os, StandardCharsets.UTF_8));
+        BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(os, StandardCharsets.UTF_8));
         writer.write(xml);
         writer.flush();
         writer.close();
         os.close();
-
 
         if (connection.getResponseCode() >= HttpURLConnection.HTTP_UNAUTHORIZED)
             throw new Exception("HTTP Error Response Code: " + connection.getResponseCode());

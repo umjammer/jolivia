@@ -3,6 +3,8 @@ package org.dyndns.jkiddo.dmp.tools;
 import java.io.File;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.lang.annotation.Annotation;
 import java.net.URL;
 import java.net.URLDecoder;
@@ -23,13 +25,15 @@ import com.google.common.collect.ImmutableSet;
 
 public final class ReflectionsHelper {
 
+    private static final Logger logger = System.getLogger(ReflectionsHelper.class.getName());
+
     private ReflectionsHelper() throws InstantiationException {
         throw new InstantiationException("This class is not created for instantiation");
     }
 
     public static ImmutableSet<Class<?>> getClasses(String packageName, Class<? extends Annotation> annotation) {
         try {
-            return ImmutableSet.copyOf(FluentIterable.from(getClasses(packageName)).filter(input -> input.getAnnotation(annotation) != null ? true : false).filter(Predicates.notNull()));
+            return ImmutableSet.copyOf(FluentIterable.from(getClasses(packageName)).filter(input -> input.getAnnotation(annotation) != null).filter(Predicates.notNull()));
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -76,7 +80,7 @@ public final class ReflectionsHelper {
                     String name = entries.nextElement().getName();
                     if (name.endsWith(".class")) {
                         name = name.replace(".class", "");
-                        name = name.replaceAll("/", "."); // replace / with .
+                        name = name.replace("/", "."); // replace / with .
                         Class<?> clazz = Class.forName(name);
                         result.add(clazz);
                     }
@@ -87,12 +91,11 @@ public final class ReflectionsHelper {
                 try {
                     jarFile.close();
                 } catch (IOException e) {
-                    throw new RuntimeException(e);
+                    logger.log(Level.ERROR, e.getMessage(), e);
                 }
             }
         }
         return result;
-
     }
 
     private static Collection<Class<?>> handleFile(URL resource, String packageName) throws UnsupportedEncodingException, ClassNotFoundException {

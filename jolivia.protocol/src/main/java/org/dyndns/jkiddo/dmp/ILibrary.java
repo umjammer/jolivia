@@ -45,7 +45,5 @@ public interface ILibrary {
      *
      */
 
-
     String toString();
-
 }

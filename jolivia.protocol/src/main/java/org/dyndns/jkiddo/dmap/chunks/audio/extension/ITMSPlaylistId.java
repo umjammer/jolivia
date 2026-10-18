@@ -37,8 +37,6 @@ import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
  * @author Roger Kapsi
  * @since iTunes 4.5
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.aePI)
 public class ITMSPlaylistId extends UIntChunk {
 

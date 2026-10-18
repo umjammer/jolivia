@@ -32,13 +32,12 @@ import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 import org.dyndns.jkiddo.dmp.chunks.VersionChunk;
 
+
 /**
  * Unknown purpose. Is for some reason derivated from signed int. Should be a VersionChunk!
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.aeSV)
 public class MusicSharingVersion extends UIntChunk {
 

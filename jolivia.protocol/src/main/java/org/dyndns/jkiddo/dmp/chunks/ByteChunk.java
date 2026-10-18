@@ -27,6 +27,7 @@
 
 package org.dyndns.jkiddo.dmp.chunks;
 
+
 public interface ByteChunk extends Chunk {
 
     void setValue(int value);

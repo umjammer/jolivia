@@ -39,7 +39,7 @@ import org.dyndns.jkiddo.zeroconf.IZeroconfManager;
 
 
 @Consumes(MediaType.WILDCARD)
-// @Produces(MediaType.WILDCARD)
+//@Produces(MediaType.WILDCARD)
 public class DPAPResource extends DMAPResource<ImageItemManager> implements IImageLibrary {
 
     private static final Logger logger = System.getLogger(DPAPResource.class.getName());
@@ -58,7 +58,10 @@ public class DPAPResource extends DMAPResource<ImageItemManager> implements IIma
     private static final String PASSWORD_KEY = "Password";
 
     @Inject
-    public DPAPResource(IZeroconfManager mDNS, @Named(DPAP_SERVER_PORT_NAME) Integer port, @Named(Util.APPLICATION_NAME) String applicationName, @Named(DPAP_RESOURCE) ImageItemManager itemManager) throws IOException {
+    public DPAPResource(IZeroconfManager mDNS,
+                        @Named(DPAP_SERVER_PORT_NAME) Integer port,
+                        @Named(Util.APPLICATION_NAME) String applicationName,
+                        @Named(DPAP_RESOURCE) ImageItemManager itemManager) throws IOException {
         super(mDNS, port, itemManager);
         this.name = applicationName;
         this.register();
@@ -99,7 +102,14 @@ public class DPAPResource extends DMAPResource<ImageItemManager> implements IIma
     @Override
     @Path("databases/{databaseId}/items")
     @GET
-    public Response items(@PathParam("databaseId") long databaseId, @QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("type") String type, @QueryParam("meta") String meta, @QueryParam("query") String query, @QueryParam("hsgid") String hsgid) throws IOException {
+    public Response items(@PathParam("databaseId") long databaseId,
+                          @QueryParam("session-id") long sessionId,
+                          @QueryParam("revision-number") long revisionNumber,
+                          @QueryParam("delta") long delta,
+                          @QueryParam("type") String type,
+                          @QueryParam("meta") String meta,
+                          @QueryParam("query") String query,
+                          @QueryParam("hsgid") String hsgid) throws IOException {
         // dpap: limited by query
         // GET dpap://192.168.1.2:8770/databases/1/items?session-id=1101478641&meta=dpap.thumb,dmap.itemid,dpap.filedata&query=('dmap.itemid:2770','dmap.itemid:2771','dmap.itemid:2772','dmap.itemid:2773','dmap.itemid:2774','dmap.itemid:2775','dmap.itemid:2776','dmap.itemid:2777','dmap.itemid:2778','dmap.itemid:2779','dmap.itemid:2780','dmap.itemid:2781','dmap.itemid:2782','dmap.itemid:2783','dmap.itemid:2784','dmap.itemid:2785','dmap.itemid:2786','dmap.itemid:2787','dmap.itemid:2788','dmap.itemid:2789') HTTP/1.1
 
@@ -118,94 +128,72 @@ public class DPAPResource extends DMAPResource<ImageItemManager> implements IIma
         databaseItems.add(new ReturnedCount(items.size()));
 
         Listing listing = new Listing();
-		/*for(MediaItem item : items)
-		{
-			ListingItem listingItem = new ListingItem();
-
-			listingItem.add(item.getChunk("dmap.itemkind"));
-			
-			for(String key : metaParameters)
-			{
-				Chunk chunk = item.getChunk(key);
-
-				if(chunk != null)
-				{
-					listingItem.add(chunk);
-				}
-				else if("dpap.thumb".equals(key))
-				{
-					listingItem.add(new FileData(itemManager.getThumb(databaseId, ((ItemId) item.getChunk("dmap.itemid")).getUnsignedValue())));
-				}
-				else if("dpap.hires".equals(key))
-				{
-					listingItem.add(new FileData(itemManager.getItemAsByteArray(databaseId, ((ItemId) item.getChunk("dmap.itemid")).getUnsignedValue())));
-				}
-				else if("dpap.filedata".equals(key))
-				{
-					continue;
-				}
-				else
-					logger.log(Level.INFO, "Unknown chunk type: " + key);
-				// if("dpap.filedata".equals(chunk.getName()) && !isThumbRequest)
-				// {
-				// listingItem.add(new FileData(itemManager.getItemAsByteArray(databaseId, ((ItemId) item.getChunk("dmap.itemid")).getUnsignedValue())));
-				// }
-				// else if("dpap.filedata".equals(chunk.getName()) && isThumbRequest)
-				// {
-				// listingItem.add(new FileData(itemManager.getThumb(databaseId, ((ItemId) item.getChunk("dmap.itemid")).getUnsignedValue())));
-				// }
-				// else
-				// }
-				// else
-				// {
-				// if(isThumbRequest && "dpap.thumb".equals(key))
-				// continue;
-				// if(!isThumbRequest && "dpap.hires".equals(key))
-				// continue;
-				// logger.log(Level.INFO, "Unknown chunk type: " + key);
-				// }
-			}
-
-			listing.add(listingItem);
-		}*/
+//        for (MediaItem item : items) {
+//            ListingItem listingItem = new ListingItem();
+//
+//            listingItem.add(item.getChunk("dmap.itemkind"));
+//
+//            for (String key : metaParameters) {
+//                Chunk chunk = item.getChunk(key);
+//
+//                if (chunk != null) {
+//                    listingItem.add(chunk);
+//                } else if ("dpap.thumb".equals(key)) {
+//                    listingItem.add(new FileData(itemManager.getThumb(databaseId, ((ItemId) item.getChunk("dmap.itemid")).getUnsignedValue())));
+//                } else if ("dpap.hires".equals(key)) {
+//                    listingItem.add(new FileData(itemManager.getItemAsByteArray(databaseId, ((ItemId) item.getChunk("dmap.itemid")).getUnsignedValue())));
+//                } else if ("dpap.filedata".equals(key)) {
+//                    continue;
+//                } else
+//                    logger.log(Level.INFO, "Unknown chunk type: " + key);
+//                if ("dpap.filedata".equals(chunk.getName()) && !isThumbRequest) {
+//                    listingItem.add(new FileData(itemManager.getItemAsByteArray(databaseId, ((ItemId) item.getChunk("dmap.itemid")).getUnsignedValue())));
+//                } else if ("dpap.filedata".equals(chunk.getName()) && isThumbRequest) {
+//                    listingItem.add(new FileData(itemManager.getThumb(databaseId, ((ItemId) item.getChunk("dmap.itemid")).getUnsignedValue())));
+//                } else
+//                } else {
+//                    if (isThumbRequest && "dpap.thumb".equals(key))
+//                        continue;
+//                    if (!isThumbRequest && "dpap.hires".equals(key))
+//                        continue;
+//                    logger.log(Level.INFO, "Unknown chunk type: " + key);
+//                }
+//            }
+//
+//            listing.add(listingItem);
+//        }
 
         databaseItems.add(listing);
 
-        // if(request.isUpdateType() && deletedSongs != null)
-        // {
-        // DeletedIdListing deletedListing = new DeletedIdListing();
-        //
-        // for(Song song : deletedSongs)
-        // {
-        // deletedListing.add(song.getChunk("dmap.itemid"));
-        // }
-        //
-        // databaseSongs.add(deletedListing);
-        // }
+//        if (request.isUpdateType() && deletedSongs != null) {
+//            DeletedIdListing deletedListing = new DeletedIdListing();
+//
+//            for (Song song : deletedSongs) {
+//                deletedListing.add(song.getChunk("dmap.itemid"));
+//            }
+//
+//            databaseSongs.add(deletedListing);
+//        }
 
         return Util.buildResponse(databaseItems, getDMAPKey(), name);
     }
 
     private Collection<MediaItem> getMediaItems(long databaseId, String query) {
-		/*final Collection<Integer> itemIds = Collections2.transform(Sets.newHashSet(Splitter.on(",").split(query.replace("(", "").replace(")", ""))), new Function<String, Integer>() {
-			public Integer apply(String s)
-			{
-				if(s.startsWith("'dmap.itemid:"))
-					return Integer.parseInt(s.replace("'", "").split(":")[1]);
-				return null;
-			}
-		});
-
-		Collection<MediaItem> items = Collections2.filter(itemManager.getDatabase(databaseId).getItems(), new Predicate<MediaItem>() {
-
-			@Override
-			public boolean apply(MediaItem obj)
-			{
-				ItemId chunk = (ItemId) obj.getChunk("dmap.itemid");
-				return itemIds.contains(new Integer(chunk.getValue()));
-			}
-		});
-		return items;*/
+//        Collection<Integer> itemIds = Collections2.transform(Sets.newHashSet(Splitter.on(",").split(query.replace("(", "").replace(")", ""))), new Function<String, Integer>() {
+//            public Integer apply(String s) {
+//                if (s.startsWith("'dmap.itemid:"))
+//                    return Integer.parseInt(s.replace("'", "").split(":")[1]);
+//                return null;
+//            }
+//        });
+//
+//        Collection<MediaItem> items = Collections2.filter(itemManager.getDatabase(databaseId).getItems(), new Predicate<MediaItem>() {
+//            @Override public boolean apply(MediaItem obj) {
+//                ItemId chunk = (ItemId) obj.getChunk("dmap.itemid");
+//                return itemIds.contains(new Integer(chunk.getValue()));
+//            }
+//        });
+//        return items;
         return null;
     }
 

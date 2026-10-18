@@ -26,5 +26,4 @@ public class NowPlayingAlbum extends StringChunk {
     public NowPlayingAlbum(String value) {
         super("canl", "dacp.nowplayingalbum", value);
     }
-
 }

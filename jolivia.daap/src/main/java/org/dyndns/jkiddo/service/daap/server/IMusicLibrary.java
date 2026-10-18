@@ -36,7 +36,7 @@ public interface IMusicLibrary extends ILibraryResource {
     @GET
     Response groups(@PathParam("databaseId") long databaseId, @QueryParam("meta") String meta, @QueryParam("type") String type, @QueryParam("group-type") String groupType, @QueryParam("sort") String sort, @QueryParam("include-sort-headers") long includeSortHeaders, @QueryParam("query") String query, @QueryParam("session-id") long sessionId, @QueryParam("hsgid") String hsgid) throws IOException, SQLException;
 
-    // @Path("databases/{databaseId}/groups/{groupdId}/extra_data/artwork")
+    //@Path("databases/{databaseId}/groups/{groupdId}/extra_data/artwork")
     @Path("databases/{databaseId}/items/{groupdId}/extra_data/artwork")
     @GET
     Response artwork(@PathParam("databaseId") long databaseId, @PathParam("groupId") long groupId, @QueryParam("session-id") long sessionId, @QueryParam("mw") String mw, @QueryParam("mh") String mh, @QueryParam("group-type") String group_type, @QueryParam("daapSecInfo") String daapSecInfo) throws IOException;

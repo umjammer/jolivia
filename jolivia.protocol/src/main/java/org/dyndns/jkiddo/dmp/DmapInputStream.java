@@ -36,6 +36,7 @@ import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.nio.charset.StandardCharsets;
 
+import com.google.common.primitives.Bytes;
 import org.dyndns.jkiddo.dmap.chunks.audio.SongArtist;
 import org.dyndns.jkiddo.dmp.chunks.ByteChunk;
 import org.dyndns.jkiddo.dmp.chunks.Chunk;
@@ -85,9 +86,11 @@ public class DmapInputStream extends BufferedInputStream {
         return b;
     }
 
-    /*
-     * Re: skip(length-Chunk.XYZ_LENGTH); iTunes states in Content-Codes responses that Chunk X is of type Y and has hence the length Z. A Byte has for example the length 1. But in some cases iTunes uses a different length for Bytes! It's probably a bug in iTunes...
-     */
+    //
+    // Re: skip(length-Chunk.XYZ_LENGTH); iTunes states in Content-Codes responses that
+    // Chunk X is of type Y and has hence the length Z. A Byte has for example the length 1.
+    // But in some cases iTunes uses a different length for Bytes! It's probably a bug in iTunes...
+    //
 
     private int readByte(int length) throws IOException {
         skip(length - Chunk.BYTE_LENGTH);
@@ -134,10 +137,9 @@ public class DmapInputStream extends BufferedInputStream {
         return new String(b, StandardCharsets.UTF_8);
     }
 
-	/*private int readContentCode() throws IOException
-	{
-		return readInt(Chunk.INT_LENGTH);
-	}*/
+//	private int readContentCode() throws IOException {
+//        return readInt(Chunk.INT_LENGTH);
+//    }
 
     private String readContentCode() throws IOException {
         return readString(Chunk.INT_LENGTH);

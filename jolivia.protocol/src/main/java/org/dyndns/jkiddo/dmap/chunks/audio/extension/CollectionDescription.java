@@ -15,5 +15,4 @@ public class CollectionDescription extends StringChunk {
     public CollectionDescription(String string) {
         super("aecp", "com.apple.itunes.collection-description", string);
     }
-
 }

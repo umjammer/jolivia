@@ -31,13 +31,14 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UByteChunk;
 
+
 /**
- * This Chunk is used to indicate if a response is either an update or a full response. The first request is always followed by a full response (e.g. the list of all Songs in the Library) and thenceforward it's awlays an update (a diff between client's and server's Library).
+ * This Chunk is used to indicate if a response is either an update or a full response.
+ * The first request is always followed by a full response (e.g. the list of all Songs in the Library)
+ * and thenceforward it's awlays an update (a diff between client's and server's Library).
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.muty)
 public class UpdateType extends UByteChunk {
 

@@ -36,8 +36,6 @@ import org.dyndns.jkiddo.dmp.chunks.BooleanChunk;
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.aeSP)
 public class SmartPlaylist extends BooleanChunk {
 

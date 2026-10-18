@@ -103,7 +103,7 @@ public class GoogleStoreReader implements IMusicStoreReader {
             item.add(new SongTime(song.getDurationMillis()));
             item.add(new SongDateAdded(System.currentTimeMillis() / 1000));
             item.add(new ItemName(song.getTitle()));
-            item.add(new SongGenre(song.getGenre().get()));
+            item.add(new SongGenre(song.getGenre().orElse(SongGenre.NONE)));
             item.add(new ContainerItemId(id.get()));
             item.add(new ItemId(id.get()));
             item.add(new SongSampleRate(SongSampleRate.KHZ_44100));
@@ -116,7 +116,7 @@ public class GoogleStoreReader implements IMusicStoreReader {
             item.add(new SortArtist(song.getArtist()));
             item.add(new SongTrackNumber(song.getTrackNumber()));
             item.add(new SongDiscNumber(song.getDiscNumber()));
-            item.add(new SongYear(song.getYear().getAsInt()));
+            item.add(new SongYear(song.getYear().orElse(1970)));
 
             item.add(new SongDateModified(System.currentTimeMillis() / 1000 / 3600 / 24));
             item.add(new SortName(song.getTitle()));

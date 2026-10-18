@@ -104,11 +104,25 @@ public class MusicItemManager implements IItemManager {
         this.annotatedtable = annotatedtable;
         this.passwordMethod = pm;
         this.reader = reader;
-        /*
-         * this.itemToIMusicItem = Maps.uniqueIndex(reader.readTunes(), new Function<IMusicItem, MediaItem>() {
-         * @Override public MediaItem apply(IMusicItem iMusicItem) { MediaItem item = new MediaItem(database); item.setExternalIdentifer(externalIdentifer); item.setItemKind(new ItemKind(ItemKind.AUDIO).getValue()); item.setSongAlbum(new SongAlbum(iMusicItem.getAlbum()).getValue()); item.setSongArtist(new SongArtist(iMusicItem.getArtist()).getValue()); if(Strings.isNullOrEmpty(iMusicItem.getTitle())) { logger.log(Level.WARNING, "Name of " + iMusicItem + " was null. Song/Item may not be displayed"); } item.setItemName(new ItemName(iMusicItem.getTitle()).getValue()); item.setMediaFormat(new SongFormat(SongFormat.MP3).getValue()); item.setSongSampleRate(new SongSampleRate(SongSampleRate.KHZ_44100).getValue()); item.setSongTime(new SongTime(iMusicItem.getDuration()).getValue()); // if musicItem has album
-         * art remember the following: // // new SongExtraData(1); // new ArtworkChecksum(); 4 bytes // new SongArtworkCount(1); return item; } });
-         */
+
+//        this.itemToIMusicItem = Maps.uniqueIndex(reader.readTunes(), new Function<IMusicItem, MediaItem>() {
+//            @Override
+//            public MediaItem apply(IMusicItem iMusicItem) {
+//                MediaItem item = new MediaItem(database);
+//                item.setExternalIdentifer(externalIdentifer);
+//                item.setItemKind(new ItemKind(ItemKind.AUDIO).getValue());
+//                item.setSongAlbum(new SongAlbum(iMusicItem.getAlbum()).getValue());
+//                item.setSongArtist(new SongArtist(iMusicItem.getArtist()).getValue());
+//                if (Strings.isNullOrEmpty(iMusicItem.getTitle())) {
+//                    logger.log(Level.WARNING, "Name of " + iMusicItem + " was null. Song/Item may not be displayed");
+//                }
+//                item.setItemName(new ItemName(iMusicItem.getTitle()).getValue());
+//                item.setMediaFormat(new SongFormat(SongFormat.MP3).getValue());
+//                item.setSongSampleRate(new SongSampleRate(SongSampleRate.KHZ_44100).getValue());
+//                item.setSongTime(new SongTime(iMusicItem.getDuration()).getValue()); // if musicItem has album art remember the following: // // new SongExtraData(1); // new ArtworkChecksum(); 4 bytes // new SongArtworkCount(1);
+//                return item;
+//            }
+//        });
 
         Map<Class<?>, Map<DmapChunkDefinition, Field>> _definitionToFieldsMap = Maps.newHashMap();
 
@@ -123,7 +137,6 @@ public class MusicItemManager implements IItemManager {
             item.setItemKind(ItemKind.AUDIO);
             mediaItemDao.createIfNotExists(item);
         }
-
     }
 
     private void clearAll() throws SQLException {
@@ -131,7 +144,6 @@ public class MusicItemManager implements IItemManager {
         TableUtils.dropTable(this.connectionSource, Database.class, true);
         TableUtils.dropTable(this.connectionSource, Container.class, true);
         TableUtils.dropTable(this.connectionSource, MediaItem.class, true);
-
     }
 
     @Override
@@ -211,7 +223,7 @@ public class MusicItemManager implements IItemManager {
             // and parse it
             Class<? extends AbstractChunk> chunkClass = annotatedtable.get(DmapUtil.toContentCodeNumber(param.getShortname()), param.getLongname());
             try {
-                AbstractChunk chunk = chunkClass.newInstance();
+                AbstractChunk chunk = chunkClass.getDeclaredConstructor().newInstance();
                 Field field = definitionToFieldsMap.get(input.getClass()).get(param);
                 if (field != null) {
                     field.setAccessible(true);
@@ -263,16 +275,22 @@ public class MusicItemManager implements IItemManager {
             return definitionsTable.get(clazz);
         } else {
             ImmutableCollection<DmapChunkDefinition> collection = definitionsTable.get(clazz);
-            return new ImmutableList.Builder<IDmapProtocolDefinition.DmapChunkDefinition>().addAll(FluentIterable.from(parameters).transform(inputName -> Iterables.tryFind(collection, input -> input.getLongname().equals(inputName)).orNull()).filter(Predicates.notNull())).build();
+            return new ImmutableList.Builder<IDmapProtocolDefinition.DmapChunkDefinition>().addAll(
+                    FluentIterable
+                            .from(parameters)
+                            .transform(inputName -> Iterables.tryFind(collection, input -> input.getLongname().equals(inputName)).orNull()).filter(Predicates.notNull())).build();
         }
     }
 
     private ImmutableCollection<IDmapProtocolDefinition.DmapChunkDefinition> findDbStructureFields(Class<?> clazz) {
         ArrayList<DmapChunkDefinition> collection = Lists.newArrayList(DmapChunkDefinition.values());
 
-        return new ImmutableList.Builder<IDmapProtocolDefinition.DmapChunkDefinition>().addAll(FluentIterable.from(Lists.newArrayList(clazz.getDeclaredFields())).transform((Function<Field, Annotation>) input -> input.getAnnotation(DatabaseField.class)).filter(Predicates.notNull()).transform(input -> {
-            DatabaseField correctAnnotation = (DatabaseField) input;
-            Optional<DmapChunkDefinition> result = Iterables.tryFind(collection, input1 -> input1.getLongname().equals(correctAnnotation.columnName()));
+        return new ImmutableList.Builder<IDmapProtocolDefinition.DmapChunkDefinition>().addAll(
+                FluentIterable
+                        .from(Lists.newArrayList(clazz.getDeclaredFields()))
+                        .transform((Function<Field, Annotation>) input -> input.getAnnotation(DatabaseField.class)).filter(Predicates.notNull()).transform(input -> {
+                            DatabaseField correctAnnotation = (DatabaseField) input;
+                            Optional<DmapChunkDefinition> result = Iterables.tryFind(collection, input1 -> input1.getLongname().equals(correctAnnotation.columnName()));
             return result.orNull();
         }).filter(Predicates.notNull())).build();
     }

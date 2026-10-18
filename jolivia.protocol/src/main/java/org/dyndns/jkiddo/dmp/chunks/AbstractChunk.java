@@ -77,7 +77,7 @@ public abstract class AbstractChunk implements Chunk {
     }
 
     /**
-     * Returns the 4 charecter content code of this Chunk as String
+     * Returns the 4 character content code of this Chunk as String
      */
     @Override
     public String getContentCodeString() {

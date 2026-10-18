@@ -31,14 +31,13 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 
+
 /**
  * Unknown purpose.
  *
  * @author Roger Kapsi
  * @since iTunes 4.5
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.ascs)
 public class SongCodecSubtype extends UIntChunk {
 

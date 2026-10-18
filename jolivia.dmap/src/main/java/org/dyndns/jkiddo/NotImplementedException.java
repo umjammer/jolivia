@@ -16,10 +16,6 @@ import java.io.Serial;
 
 public class NotImplementedException extends RuntimeException {
 
-    /**
-     *
-     */
     @Serial
     private static final long serialVersionUID = 6232734193595430060L;
-
 }

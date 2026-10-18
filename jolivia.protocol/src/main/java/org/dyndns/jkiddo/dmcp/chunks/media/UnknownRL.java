@@ -15,5 +15,4 @@ public class UnknownRL extends BooleanChunk {
     public UnknownRL(boolean value) {
         super("cmrl", "unknown.rl", value);
     }
-
 }

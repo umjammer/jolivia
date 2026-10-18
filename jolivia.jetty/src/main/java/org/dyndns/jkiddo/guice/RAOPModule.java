@@ -23,5 +23,4 @@ public class RAOPModule extends AbstractModule {
         bind(Integer.class).annotatedWith(Names.named(RAOPResourceWrapper.RAOP_PORT_NAME)).toInstance(airplayPort);
         bind(RAOPResourceWrapper.class).asEagerSingleton();
     }
-
 }

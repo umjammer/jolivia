@@ -15,13 +15,14 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.RawChunk;
 
+
 /**
- * DPAP.FileDate This tag holds the raw file data of a picture or thumb nail. The data that is stored depends on what is requested by the client. This differs from the DAAP protocol where the file is requested separately from the tag.
+ * DPAP.FileDate This tag holds the raw file data of a picture or thumb nail.
+ * The data that is stored depends on what is requested by the client.
+ * This differs from the DAAP protocol where the file is requested separately from the tag.
  *
  * @author Charles Ikeson
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.pfdt)
 public class FileData extends RawChunk {
 

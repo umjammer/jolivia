@@ -26,5 +26,4 @@ public class DPAPModule extends AbstractModule {
         bind(ImageItemManager.class).annotatedWith(Names.named(DPAPResource.DPAP_RESOURCE)).to(ImageItemManager.class);
         bind(IImageStoreReader.class).toInstance(imageStoreReader);
     }
-
 }

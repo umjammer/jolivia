@@ -11,12 +11,14 @@
 
 package org.dyndns.jkiddo.service.dmap;
 
+import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.SQLException;
 
 import com.google.common.base.Strings;
 import com.google.common.io.ByteStreams;
+import com.google.common.primitives.Bytes;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.servlet.http.HttpServletRequest;
@@ -47,11 +49,11 @@ public class DMAPInterface implements ITouchAbleServerResource,
     @Context
     private HttpServletRequest httpServletRequest;
 
-    // @Context
-    // private HttpServletResponse httpServletResponse;
+    //@Context
+    //private HttpServletResponse httpServletResponse;
 
-    // @Context
-    // private UriInfo uriInfo;
+    //@Context
+    //private UriInfo uriInfo;
 
     private final ITouchAbleServerResource remoteControlResource;
     private final ITouchRemoteResource pairingResource;
@@ -74,32 +76,28 @@ public class DMAPInterface implements ITouchAbleServerResource,
         this.imageLibraryResource = imageLibraryResource;
     }
 
-    private static boolean isDaapRequest(
-            HttpServletRequest httpServletRequest) {
+    private static boolean isDaapRequest(HttpServletRequest httpServletRequest) {
         if (Strings.isNullOrEmpty(httpServletRequest
                 .getHeader(DAAP_HEADER_NAME)))
             return false;
         return true;
     }
 
-    private static boolean isDpapRequest(
-            HttpServletRequest httpServletRequest) {
+    private static boolean isDpapRequest(HttpServletRequest httpServletRequest) {
         if (Strings.isNullOrEmpty(httpServletRequest
                 .getHeader(DPAP_HEADER_NAME)))
             return false;
         return true;
     }
 
-    private static boolean isRemoteControlRequest(
-            HttpServletRequest httpServletRequest) {
+    private static boolean isRemoteControlRequest(HttpServletRequest httpServletRequest) {
         return false;
-        /*
-         * if(Strings.isNullOrEmpty(httpServletRequest.getHeader(
-         * CONTROLLER_HEADER_NAME))) return false;
-         * if(!httpServletRequest.getHeader
-         * (HttpHeaders.USER_AGENT).startsWith(CONTROLLER_USER_AGENT)) return
-         * false; return true;
-         */
+//        if (Strings.isNullOrEmpty(httpServletRequest.getHeader(
+//                CONTROLLER_HEADER_NAME))) return false;
+//        if (!httpServletRequest.getHeader
+//                (HttpHeaders.USER_AGENT).startsWith(CONTROLLER_USER_AGENT)) return
+//                false;
+//        return true;
     }
 
     @Path("favicon.ico")
@@ -111,8 +109,7 @@ public class DMAPInterface implements ITouchAbleServerResource,
     @Override
     @Path("server-info")
     @GET
-    public Response serverInfo(@QueryParam("hsgid") String hsgid)
-            throws IOException, SQLException {
+    public Response serverInfo(@QueryParam("hsgid") String hsgid) throws IOException, SQLException {
         if (isRemoteControlRequest(httpServletRequest))
             return remoteControlResource.serverInfo(hsgid);
         if (isDaapRequest(httpServletRequest))
@@ -166,14 +163,11 @@ public class DMAPInterface implements ITouchAbleServerResource,
     public Response databases(@QueryParam("session-id") long sessionId,
                               @QueryParam("revision-number") long revisionNumber,
                               @QueryParam("delta") long delta,
-                              @QueryParam("hsgid") String hsgid) throws IOException,
-            SQLException {
+                              @QueryParam("hsgid") String hsgid) throws IOException, SQLException {
         if (isDaapRequest(httpServletRequest))
-            return musicLibraryResource.databases(sessionId, revisionNumber,
-                    delta, hsgid);
+            return musicLibraryResource.databases(sessionId, revisionNumber, delta, hsgid);
         if (isDpapRequest(httpServletRequest))
-            return imageLibraryResource.databases(sessionId, revisionNumber,
-                    delta, hsgid);
+            return imageLibraryResource.databases(sessionId, revisionNumber, delta, hsgid);
         throw new UnknownClientTypeException();
     }
 
@@ -187,14 +181,11 @@ public class DMAPInterface implements ITouchAbleServerResource,
                           @QueryParam("type") String type,
                           @QueryParam("meta") String meta,
                           @QueryParam("query") String query,
-                          @QueryParam("hsgid") String hsgid) throws IOException,
-            SQLException {
+                          @QueryParam("hsgid") String hsgid) throws IOException, SQLException {
         if (isDaapRequest(httpServletRequest))
-            return musicLibraryResource.items(databaseId, sessionId,
-                    revisionNumber, delta, type, meta, query, hsgid);
+            return musicLibraryResource.items(databaseId, sessionId, revisionNumber, delta, type, meta, query, hsgid);
         if (isDpapRequest(httpServletRequest))
-            return imageLibraryResource.items(databaseId, sessionId,
-                    revisionNumber, delta, type, meta, query, hsgid);
+            return imageLibraryResource.items(databaseId, sessionId, revisionNumber, delta, type, meta, query, hsgid);
         throw new UnknownClientTypeException();
     }
 
@@ -209,11 +200,9 @@ public class DMAPInterface implements ITouchAbleServerResource,
                                @QueryParam("hsgid") String hsgid) throws IOException,
             SQLException {
         if (isDaapRequest(httpServletRequest))
-            return musicLibraryResource.containers(databaseId, sessionId,
-                    revisionNumber, delta, meta, hsgid);
+            return musicLibraryResource.containers(databaseId, sessionId, revisionNumber, delta, meta, hsgid);
         if (isDpapRequest(httpServletRequest))
-            return imageLibraryResource.containers(databaseId, sessionId,
-                    revisionNumber, delta, meta, hsgid);
+            return imageLibraryResource.containers(databaseId, sessionId, revisionNumber, delta, meta, hsgid);
         throw new UnknownClientTypeException();
     }
 
@@ -264,8 +253,7 @@ public class DMAPInterface implements ITouchAbleServerResource,
                          @PathParam("itemId") long itemId,
                          @PathParam("format") String format,
                          @HeaderParam("Range") String rangeHeader) throws IOException {
-        return musicLibraryResource.item(databaseId, itemId, format,
-                rangeHeader);
+        return musicLibraryResource.item(databaseId, itemId, format, rangeHeader);
     }
 
     @Override
@@ -274,10 +262,8 @@ public class DMAPInterface implements ITouchAbleServerResource,
     public Response pair(@Context HttpServletRequest httpServletRequest,
                          @Context HttpServletResponse httpServletResponse,
                          @QueryParam("pairingcode") String pairingcode,
-                         @QueryParam("servicename") String servicename)
-            throws IOException {
-        return pairingResource.pair(httpServletRequest, httpServletResponse,
-                pairingcode, servicename);
+                         @QueryParam("servicename") String servicename) throws IOException {
+        return pairingResource.pair(httpServletRequest, httpServletResponse, pairingcode, servicename);
     }
 
     @Override
@@ -342,8 +328,7 @@ public class DMAPInterface implements ITouchAbleServerResource,
             @QueryParam("revision-number") long revisionNumber,
             @QueryParam("session-id") long session_id,
             @QueryParam("hsgid") String hsgid) throws IOException {
-        return remoteControlResource.playstatusupdate(revisionNumber,
-                session_id, hsgid);
+        return remoteControlResource.playstatusupdate(revisionNumber, session_id, hsgid);
     }
 
     @Override
@@ -395,8 +380,7 @@ public class DMAPInterface implements ITouchAbleServerResource,
             SQLException {
         if (isDaapRequest(httpServletRequest))
             return musicLibraryResource.groups(databaseId, meta, type,
-                    groupType, sort, includeSortHeaders, query, sessionId,
-                    hsgid);
+                    groupType, sort, includeSortHeaders, query, sessionId, hsgid);
         throw new UnknownClientTypeException();
     }
 
@@ -420,8 +404,7 @@ public class DMAPInterface implements ITouchAbleServerResource,
                                 @QueryParam("properties") String properties,
                                 @QueryParam("session-id") long session_id,
                                 @QueryParam("hsgid") String hsgid) throws IOException {
-        return remoteControlResource.getproperty(uriInfo, properties,
-                session_id, hsgid);
+        return remoteControlResource.getproperty(uriInfo, properties, session_id, hsgid);
     }
 
     @Override
@@ -432,8 +415,7 @@ public class DMAPInterface implements ITouchAbleServerResource,
                         @QueryParam("index") String index,
                         @QueryParam("sort") String sort,
                         @QueryParam("session-id") long session_id) {
-        return remoteControlResource.cue(command, query, index, sort,
-                session_id);
+        return remoteControlResource.cue(command, query, index, sort, session_id);
     }
 
     @Override
@@ -443,8 +425,7 @@ public class DMAPInterface implements ITouchAbleServerResource,
                                       @QueryParam("mh") String mh,
                                       @QueryParam("session-id") long session_id,
                                       @QueryParam("hsgid") String hsgid) {
-        return remoteControlResource.nowplayingartwork(mw, mh, session_id,
-                hsgid);
+        return remoteControlResource.nowplayingartwork(mw, mh, session_id, hsgid);
     }
 
     @Override
@@ -454,8 +435,7 @@ public class DMAPInterface implements ITouchAbleServerResource,
             @QueryParam("database-spec") String database_spec,
             @QueryParam("item-spec") String item_spec,
             @QueryParam("session-id") long session_id) {
-        return remoteControlResource.editGenius(database_spec, item_spec,
-                session_id);
+        return remoteControlResource.editGenius(database_spec, item_spec, session_id);
     }
 
     @Override
@@ -467,8 +447,7 @@ public class DMAPInterface implements ITouchAbleServerResource,
             @QueryParam("action") String action,
             @QueryParam("edit-params") String edit_params)
             throws IOException {
-        return remoteControlResource.editPlaylist(databaseId, sessionId,
-                action, edit_params);
+        return remoteControlResource.editPlaylist(databaseId, sessionId, action, edit_params);
     }
 
     @Override
@@ -488,50 +467,75 @@ public class DMAPInterface implements ITouchAbleServerResource,
                             InputStream inputStream) throws IOException {
         byte[] bytes = ByteStreams.toByteArray(inputStream);
         System.out.println(Base64.encodePadded(bytes));
-        byte[] firstResponse = new
-                byte[] {0x1f, (byte) 0x8b, (byte) 0x08, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0xff, (byte) 0x01, (byte) 0x8e, (byte) 0x00, (byte) 0x71, (byte) 0xff, (byte) 0x46, (byte) 0x50, (byte) 0x4c, (byte) 0x59, (byte) 0x02, (byte) 0x01, (byte) 0x02, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x82, (byte) 0x02, (byte) 0x00, (byte) 0x39, (byte) 0x71, (byte) 0x80, (byte) 0xa9, (byte) 0x21, (byte) 0xfa, (byte) 0xdd, (byte) 0xbb, (byte) 0x32, (byte) 0xdc, (byte) 0x3f, (byte) 0x50, (byte) 0x6f, (byte) 0x10, (byte) 0xc5, (byte) 0x28, (byte) 0x77, (byte) 0x90, (byte) 0xbf, (byte) 0xb5, (byte) 0x87, (byte) 0x34, (byte) 0x0c, (byte) 0xf1, (byte) 0xe8, (byte) 0xdd, (byte) 0x80, (byte) 0x88, (byte) 0x8b, (byte) 0x68, (byte) 0xbc, (byte) 0x35, (byte) 0x0c, (byte) 0x58, (byte) 0x69, (byte) 0x96, (byte) 0x9d, (byte) 0x2e, (byte) 0x31, (byte) 0x9f, (byte) 0x35, (byte) 0x46, (byte) 0x19, (byte) 0x97, (byte) 0x9b, (byte) 0x22, (byte) 0x65, (byte) 0xdf, (byte) 0x06, (byte) 0xc7, (byte) 0x46, (byte) 0x23, (byte) 0x47, (byte) 0xa1, (byte) 0x12, (byte) 0x48, (byte) 0x4a, (byte) 0xe0, (byte) 0xa4, (byte) 0x30, (byte) 0x02, (byte) 0xba, (byte) 0xfa, (byte) 0xaf, (byte) 0x10, (byte) 0xa2, (byte) 0x2b, (byte) 0xa1, (byte) 0x0f, (byte) 0xb6, (byte) 0xc3, (byte) 0x54, (byte) 0x6d, (byte) 0x99, (byte) 0x9b, (byte) 0xa1, (byte) 0xf0, (byte) 0xe2, (byte) 0x05, (byte) 0xa6, (byte) 0xf1, (byte) 0xab, (byte) 0xc8, (byte) 0x6c, (byte) 0x70, (byte) 0xb6, (byte) 0x7c, (byte) 0xbb, (byte) 0xff, (byte) 0x83, (byte) 0xa3, (byte) 0xd0, (byte) 0xa1, (byte) 0x68, (byte) 0x06, (byte) 0x48, (byte) 0x9e, (byte) 0x49, (byte) 0xf4, (byte) 0x69, (byte) 0xac, (byte) 0x8c, (byte) 0x3b, (byte) 0xad, (byte) 0xc2, (byte) 0xe7, (byte) 0x5a, (byte) 0xde, (byte) 0x52, (byte) 0x9b, (byte) 0x01, (byte) 0x60, (byte) 0x1a, (byte) 0xcb, (byte) 0x46, (byte) 0xc9, (byte) 0x48, (byte) 0xcb, (byte) 0x80, (byte) 0xaf, (byte) 0x59, (byte) 0x1f, (byte) 0x1b, (byte) 0xfc, (byte) 0x0c, (byte) 0x56, (byte) 0xe0, (byte) 0x55, (byte) 0xfd, (byte) 0xd0, (byte) 0x61, (byte) 0x0b, (byte) 0x8e, (byte) 0x00, (byte) 0x00, (byte) 0x00};
-        byte[] secondResponse = new
-                byte[] {(byte) 0x1f, (byte) 0x8b, (byte) 0x08, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0xff, (byte) 0x73, (byte) 0x0b, (byte) 0xf0, (byte) 0x89, (byte) 0x64, (byte) 0x62, (byte) 0x64, (byte) 0x61, (byte) 0x00, (byte) 0x02, (byte) 0x91, (byte) 0xa2, (byte) 0x23, (byte) 0x3f, (byte) 0xff, (byte) 0xda, (byte) 0xd7, (byte) 0x09, (byte) 0x2e, (byte) 0xcf, (byte) 0x72, (byte) 0x9e, (byte) 0x94, (byte) 0x5d, (byte) 0xe4, (byte) 0x7f, (byte) 0xea, (byte) 0xbd, (byte) 0x5a, (byte) 0x6b, (byte) 0x77, (byte) 0x01, (byte) 0x00, (byte) 0xb7, (byte) 0x30, (byte) 0xf1, (byte) 0x65, (byte) 0x20, (byte) 0x00, (byte) 0x00, (byte) 0x00};
+        byte[] firstResponse = {
+                0x1f, (byte) 0x8b, (byte) 0x08, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00,
+                (byte) 0x00, (byte) 0xff, (byte) 0x01, (byte) 0x8e, (byte) 0x00, (byte) 0x71, (byte) 0xff, (byte) 0x46,
+                (byte) 0x50, (byte) 0x4c, (byte) 0x59, (byte) 0x02, (byte) 0x01, (byte) 0x02, (byte) 0x00, (byte) 0x00,
+                (byte) 0x00, (byte) 0x00, (byte) 0x82, (byte) 0x02, (byte) 0x00, (byte) 0x39, (byte) 0x71, (byte) 0x80,
+                (byte) 0xa9, (byte) 0x21, (byte) 0xfa, (byte) 0xdd, (byte) 0xbb, (byte) 0x32, (byte) 0xdc, (byte) 0x3f,
+                (byte) 0x50, (byte) 0x6f, (byte) 0x10, (byte) 0xc5, (byte) 0x28, (byte) 0x77, (byte) 0x90, (byte) 0xbf,
+                (byte) 0xb5, (byte) 0x87, (byte) 0x34, (byte) 0x0c, (byte) 0xf1, (byte) 0xe8, (byte) 0xdd, (byte) 0x80,
+                (byte) 0x88, (byte) 0x8b, (byte) 0x68, (byte) 0xbc, (byte) 0x35, (byte) 0x0c, (byte) 0x58, (byte) 0x69,
+                (byte) 0x96, (byte) 0x9d, (byte) 0x2e, (byte) 0x31, (byte) 0x9f, (byte) 0x35, (byte) 0x46, (byte) 0x19,
+                (byte) 0x97, (byte) 0x9b, (byte) 0x22, (byte) 0x65, (byte) 0xdf, (byte) 0x06, (byte) 0xc7, (byte) 0x46,
+                (byte) 0x23, (byte) 0x47, (byte) 0xa1, (byte) 0x12, (byte) 0x48, (byte) 0x4a, (byte) 0xe0, (byte) 0xa4,
+                (byte) 0x30, (byte) 0x02, (byte) 0xba, (byte) 0xfa, (byte) 0xaf, (byte) 0x10, (byte) 0xa2, (byte) 0x2b,
+                (byte) 0xa1, (byte) 0x0f, (byte) 0xb6, (byte) 0xc3, (byte) 0x54, (byte) 0x6d, (byte) 0x99, (byte) 0x9b,
+                (byte) 0xa1, (byte) 0xf0, (byte) 0xe2, (byte) 0x05, (byte) 0xa6, (byte) 0xf1, (byte) 0xab, (byte) 0xc8,
+                (byte) 0x6c, (byte) 0x70, (byte) 0xb6, (byte) 0x7c, (byte) 0xbb, (byte) 0xff, (byte) 0x83, (byte) 0xa3,
+                (byte) 0xd0, (byte) 0xa1, (byte) 0x68, (byte) 0x06, (byte) 0x48, (byte) 0x9e, (byte) 0x49, (byte) 0xf4,
+                (byte) 0x69, (byte) 0xac, (byte) 0x8c, (byte) 0x3b, (byte) 0xad, (byte) 0xc2, (byte) 0xe7, (byte) 0x5a,
+                (byte) 0xde, (byte) 0x52, (byte) 0x9b, (byte) 0x01, (byte) 0x60, (byte) 0x1a, (byte) 0xcb, (byte) 0x46,
+                (byte) 0xc9, (byte) 0x48, (byte) 0xcb, (byte) 0x80, (byte) 0xaf, (byte) 0x59, (byte) 0x1f, (byte) 0x1b,
+                (byte) 0xfc, (byte) 0x0c, (byte) 0x56, (byte) 0xe0, (byte) 0x55, (byte) 0xfd, (byte) 0xd0, (byte) 0x61,
+                (byte) 0x0b, (byte) 0x8e, (byte) 0x00, (byte) 0x00, (byte) 0x00
+        };
+        byte[] secondResponse = {
+                (byte) 0x1f, (byte) 0x8b, (byte) 0x08, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00,
+                (byte) 0x00, (byte) 0xff, (byte) 0x73, (byte) 0x0b, (byte) 0xf0, (byte) 0x89, (byte) 0x64, (byte) 0x62,
+                (byte) 0x64, (byte) 0x61, (byte) 0x00, (byte) 0x02, (byte) 0x91, (byte) 0xa2, (byte) 0x23, (byte) 0x3f,
+                (byte) 0xff, (byte) 0xda, (byte) 0xd7, (byte) 0x09, (byte) 0x2e, (byte) 0xcf, (byte) 0x72, (byte) 0x9e,
+                (byte) 0x94, (byte) 0x5d, (byte) 0xe4, (byte) 0x7f, (byte) 0xea, (byte) 0xbd, (byte) 0x5a, (byte) 0x6b,
+                (byte) 0x77, (byte) 0x01, (byte) 0x00, (byte) 0xb7, (byte) 0x30, (byte) 0xf1, (byte) 0x65, (byte) 0x20,
+                (byte) 0x00, (byte) 0x00, (byte) 0x00
+        };
 
-/*		final Socket clientSocket = new Socket("192.168.1.78", 19999);
-		final DataOutputStream outToServer = new DataOutputStream(
-				clientSocket.getOutputStream());
-
-		byte challenge;
-		if (bytes.length == 16)
-			challenge = 1;
-		else
-			challenge = 2;
-		
-		final byte[] fullChallenge = Bytes.concat(new byte[] { challenge, (byte) (bytes.length + 2)}, bytes);
-
-		System.out.println(Base64.encodePadded(fullChallenge));
-		
-		outToServer.write(fullChallenge);
-		outToServer.flush();
-
-	    byte[] resultBuff = new byte[0];
-	    final byte[] buff = new byte[1024];
-	    int k = -1;
-	    while((k = clientSocket.getInputStream().read(buff, 0, buff.length)) > -1) {
-	        final byte[] tbuff = new byte[resultBuff.length + k]; // temp buffer size = bytes already read + bytes last read
-	        System.arraycopy(resultBuff, 0, tbuff, 0, resultBuff.length); // copy previous bytes
-	        System.arraycopy(buff, 0, tbuff, resultBuff.length, k);  // copy current lot
-	        resultBuff = tbuff; // call the temp buffer as your result buff
-	    }
-
-		clientSocket.close();
-		
-		System.out.println(Base64.encodePadded(resultBuff));*/
+//        Socket clientSocket = new Socket("192.168.1.78", 19999);
+//        DataOutputStream outToServer = new DataOutputStream(clientSocket.getOutputStream());
+//
+//        byte challenge;
+//        if (bytes.length == 16)
+//            challenge = 1;
+//        else
+//            challenge = 2;
+//
+//        final byte[] fullChallenge = Bytes.concat(new byte[] {challenge, (byte) (bytes.length + 2)}, bytes);
+//
+//        System.out.println(Base64.encodePadded(fullChallenge));
+//
+//        outToServer.write(fullChallenge);
+//        outToServer.flush();
+//
+//        byte[] resultBuff = new byte[0];
+//        final byte[] buff = new byte[1024];
+//        int k = -1;
+//        while ((k = clientSocket.getInputStream().read(buff, 0, buff.length)) > -1) {
+//            final byte[] tbuff = new byte[resultBuff.length + k]; // temp buffer size = bytes already read + bytes last read
+//            System.arraycopy(resultBuff, 0, tbuff, 0, resultBuff.length); // copy previous bytes
+//            System.arraycopy(buff, 0, tbuff, resultBuff.length, k);  // copy current lot
+//            resultBuff = tbuff; // call the temp buffer as your result buff
+//        }
+//
+//        clientSocket.close();
+//
+//        System.out.println(Base64.encodePadded(resultBuff));
         byte[] resultBuff;
         if (bytes.length == 16)
             resultBuff = firstResponse;
         else
             resultBuff = secondResponse;
 
-
-        return Util.buildBinaryResponse(resultBuff, "DAAP-Server",
-                "iTunes/12.3.0.44 (OS X)");
+        return Util.buildBinaryResponse(resultBuff, "DAAP-Server", "iTunes/12.3.0.44 (OS X)");
     }
 
     @Override
@@ -541,8 +545,7 @@ public class DMAPInterface implements ITouchAbleServerResource,
             @Context HttpServletRequest httpServletRequest,
             @Context HttpServletResponse httpServletResponse,
             @QueryParam("hsgid") String hsgid) throws IOException {
-        return remoteControlResource.ctrlInt(httpServletRequest,
-                httpServletResponse, hsgid);
+        return remoteControlResource.ctrlInt(httpServletRequest, httpServletResponse, hsgid);
     }
 
     @Override
@@ -593,7 +596,6 @@ public class DMAPInterface implements ITouchAbleServerResource,
             @QueryParam("session-id") long session_id,
             @QueryParam("hsgid") String hsgid,
             @QueryParam("hspid") String hspid) {
-        // TODO Auto-generated method stub
         return null;
     }
 
@@ -605,15 +607,18 @@ public class DMAPInterface implements ITouchAbleServerResource,
 
     @Override
     public Response artwork(long databaseId, String mw,
-                            String mh, long sessionId, String groupType,
+                            String mh,
+                            long sessionId,
+                            String groupType,
                             String hsgid) {
         return null;
     }
 
     @Override
-    public Response artists(long databaseId, long sessionId,
-                            long includeSortHeaders, String filter) {
-        // TODO Auto-generated method stub
+    public Response artists(long databaseId,
+                            long sessionId,
+                            long includeSortHeaders,
+                            String filter) {
         return null;
     }
 }

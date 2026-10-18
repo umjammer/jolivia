@@ -65,7 +65,8 @@ public class PairingDatabase implements IPairingDatabase {
         void createTable();
 
         @SqlUpdate("insert or replace into " + TABLE_PAIR + " (" + FIELD_PAIR_SERVICENAME + "," + FIELD_PAIR_GUID + ") VALUES (:" + FIELD_PAIR_SERVICENAME + ", :" + FIELD_PAIR_GUID + ")")
-        void updateEntry(@Bind(FIELD_PAIR_SERVICENAME) String serviceName, @Bind(FIELD_PAIR_GUID) String guid);
+        void updateEntry(@Bind(FIELD_PAIR_SERVICENAME) String serviceName,
+                         @Bind(FIELD_PAIR_GUID) String guid);
 
         @SqlQuery("select " + FIELD_PAIR_GUID + " from " + TABLE_PAIR + " where " + FIELD_PAIR_SERVICENAME + " = :" + FIELD_PAIR_SERVICENAME)
         String getCode(@Bind(FIELD_PAIR_SERVICENAME) String servicename);

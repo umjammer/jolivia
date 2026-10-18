@@ -26,5 +26,4 @@ public class RelativeVolume extends UIntChunk {
     public RelativeVolume(long value) {
         super("cmvo", "dmcp.volume", value);
     }
-
 }

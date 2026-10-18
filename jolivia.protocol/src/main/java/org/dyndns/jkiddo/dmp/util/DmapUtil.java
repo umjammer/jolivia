@@ -28,6 +28,7 @@
 package org.dyndns.jkiddo.dmp.util;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
@@ -47,6 +48,7 @@ import java.util.zip.GZIPOutputStream;
 import com.google.common.io.Resources;
 import org.dyndns.jkiddo.dmp.DmapOutputStream;
 import org.dyndns.jkiddo.dmp.chunks.Chunk;
+import org.dyndns.jkiddo.dmp.chunks.UIntChunk;
 
 
 /**
@@ -82,13 +84,13 @@ public final class DmapUtil {
     public static final int MUSIC_SHARING_VERSION_3012 = 0x0003000C;
 
     public static final int MUSIC_SHARING_VERSION_2001 = 131073;
-    /**
-     * NEWEST BELOW
-     */
+
+    //
+    // NEWEST BELOW
+    //
 
     /** MPRO Version 2.0.10 (iTunes 11.1.5.5) */
     public static final int MPRO_VERSION_2010 = 0x0002000A;
-
 
     public static final int CONTROL_VERSION_205 = 0x00020005;
 
@@ -114,22 +116,19 @@ public final class DmapUtil {
     private DmapUtil() {
     }
 
-    /**
-     * Returns <code>true</code> if version is a supported protocol version. At the moment only {@see #VERSION_3} and later are supported.
-     *
-     * @param version
-     *            a protocol version
-     * @return <code>true</code> if version is a supported
-     */
-    // public static boolean isSupportedProtocolVersion(int version)
-    // {
-    // if(version >= DAAP_VERSION_3)
-    // {
-    // return true;
-    // }
-    // return false;
-    // }
-    //
+//    /**
+//     * Returns <code>true</code> if version is a supported protocol version.
+//     * At the moment only {@see #VERSION_3} and later are supported.
+//     *
+//     * @param version a protocol version
+//     * @return <code>true</code> if version is a supported
+//     */
+//    public static boolean isSupportedProtocolVersion(int version) {
+//        if (version >= DAAP_VERSION_3) {
+//            return true;
+//        }
+//        return false;
+//    }
 
     /**
      * Converts a four character content code to an int and returns it.
@@ -259,251 +258,210 @@ public final class DmapUtil {
     public static int toVersion(int major, int minor, int micro) {
         return (major & 0xFFFF) << 16 | (minor & 0xFF) << 8 | (micro & 0xFF);
     }
-    //
-    // /**
-    // * This method tries the determinate the protocol version and returns it or {@see #NULL} if version could not be estimated...
-    // */
-    // public static int getProtocolVersion(DaapRequest request)
-    // {
-    //
-    // if(request.isUnknownRequest())
-    // return DaapUtil.NULL;
-    //
-    // Header header = request.getHeader(DaapRequest.CLIENT_DAAP_VERSION);
-    //
-    // if(header == null && request.isSongRequest())
-    // {
-    // header = request.getHeader(DaapRequest.USER_AGENT);
-    // }
-    //
-    // if(header == null)
-    // return DaapUtil.NULL;
-    //
-    // String name = header.getName();
-    // String value = header.getValue();
-    //
-    // // Unfortunately song requests do not have a Client-DAAP-Version
-    // // header. As a workaround we can estimate the protocol version
-    // // by User-Agent but that is weak an may break with non iTunes
-    // // hosts...
-    // if(request.isSongRequest() && name.equals(DaapRequest.USER_AGENT))
-    // {
-    //
-    // // Note: the protocol version of a Song request is estimated
-    // // by the server with the aid of the sessionId, i.e. this block
-    // // is actually never touched...
-    // if(value.startsWith("iTunes/5.0"))
-    // {
-    // return DaapUtil.DAAP_VERSION_302;
-    // }
-    // else if(value.startsWith("iTunes/4.9") || value.startsWith("iTunes/4.8") || value.startsWith("iTunes/4.7") || value.startsWith("iTunes/4.6") || value.startsWith("iTunes/4.5"))
-    // {
-    // return DaapUtil.DAAP_VERSION_3;
-    // }
-    // else if(value.startsWith("iTunes/4.2") || value.startsWith("iTunes/4.1"))
-    // {
-    // return DaapUtil.DAAP_VERSION_2;
-    // }
-    // else if(value.startsWith("iTunes/4.0"))
-    // {
-    // return DaapUtil.DAAP_VERSION_1;
-    // }
-    // else
-    // {
-    // return DaapUtil.NULL;
-    // }
-    // }
-    // StringTokenizer tokenizer = new StringTokenizer(value, ".");
-    // int count = tokenizer.countTokens();
-    //
-    // if(count >= 2 && count <= 3)
-    // {
-    // try
-    // {
-    //
-    // int major = DaapUtil.NULL;
-    // int minor = DaapUtil.NULL;
-    // int patch = DaapUtil.NULL;
-    //
-    // major = Integer.parseInt(tokenizer.nextToken());
-    // minor = Integer.parseInt(tokenizer.nextToken());
-    //
-    // if(count == 3)
-    // patch = Integer.parseInt(tokenizer.nextToken());
-    //
-    // return DaapUtil.toVersion(major, minor, patch);
-    //
-    // }
-    // catch(NumberFormatException err)
-    // {}
-    // }
-    //
-    // return DaapUtil.NULL;
-    // }
-    //
-    // /**
-    // *
-    // */
-    // public static long parseUInt(String value) throws NumberFormatException
-    // {
-    // try
-    // {
-    // return UIntChunk.checkUIntRange(Long.parseLong(value));
-    // }
-    // catch(IllegalArgumentException err)
-    // {
-    // throw new NumberFormatException("For input: " + value);
-    // }
-    // }
-    //
-    // /**
-    // * Generates a random int
-    // */
-    // public static int nextInt()
-    // {
-    // synchronized(generator)
-    // {
-    // return generator.nextInt();
-    // }
-    // }
-    //
-    // /**
-    // * Generates a random int
-    // */
-    // public static int nextInt(int max)
-    // {
-    // synchronized(generator)
-    // {
-    // return generator.nextInt(max);
-    // }
-    // }
-    //
-    /**
-     * String to byte Array
-     */
-    // public static byte[] getBytes(String s, String charsetName)
-    // {
-    // try
-    // {
-    // return s.getBytes(charsetName);
-    // }
-    // catch(UnsupportedEncodingException e)
-    // {
-    // // should never happen
-    // throw new RuntimeException(e);
-    // }
-    // }
-    //
-    // /**
-    // * Byte Array to String
-    // */
-    // public static String toString(byte[] b, String charsetName)
-    // {
-    // try
-    // {
-    // return new String(b, charsetName);
-    // }
-    // catch(UnsupportedEncodingException e)
-    // {
-    // // should never happen
-    // throw new RuntimeException(e);
-    // }
-    // }
-    //
-    // /**
-    // * Returns b as hex String
-    // */
-    // public static String toHexString(byte[] b)
-    // {
-    // if(b.length % 2 != 0)
-    // {
-    // throw new IllegalArgumentException("Argument's length must be power of 2");
-    // }
-    //
-    // StringBuffer buffer = new StringBuffer(b.length * 2);
-    // for(int i = 0; i < b.length; i++)
-    // {
-    // char hi = HEX[((b[i] >> 4) & 0xF)];
-    // char lo = HEX[b[i] & 0xF];
-    //
-    // buffer.append(hi).append(lo);
-    // }
-    // return buffer.toString();
-    // }
-    //
-    // public static byte[] parseHexString(String s)
-    // {
-    // if(s.length() % 2 != 0)
-    // {
-    // throw new IllegalArgumentException("Argument's length() must be power of 2");
-    // }
-    //
-    // byte[] buffer = new byte[s.length() / 2];
-    // for(int i = 0, j = 0; i < buffer.length; i++)
-    // {
-    // buffer[i] = (byte) ((parseHexToInt(s.charAt(j++) & 0xFF) << 0x4) | parseHexToInt(s.charAt(j++) & 0xFF));
-    // }
-    // return buffer;
-    // }
-    //
-    // private static int parseHexToInt(int hex)
-    // {
-    // switch(hex)
-    // {
-    // case '0':
-    // return 0;
-    // case '1':
-    // return 1;
-    // case '2':
-    // return 2;
-    // case '3':
-    // return 3;
-    // case '4':
-    // return 4;
-    // case '5':
-    // return 5;
-    // case '6':
-    // return 6;
-    // case '7':
-    // return 7;
-    // case '8':
-    // return 8;
-    // case '9':
-    // return 9;
-    // case 'A':
-    // return 10;
-    // case 'a':
-    // return 10;
-    // case 'B':
-    // return 11;
-    // case 'b':
-    // return 11;
-    // case 'C':
-    // return 12;
-    // case 'c':
-    // return 12;
-    // case 'D':
-    // return 13;
-    // case 'd':
-    // return 13;
-    // case 'E':
-    // return 14;
-    // case 'e':
-    // return 14;
-    // case 'F':
-    // return 15;
-    // case 'f':
-    // return 15;
-    // default:
-    // throw new NumberFormatException("'" + Character.toString((char) hex) + "'");
-    // }
-    // }
-    //
+
+//    /**
+//     * This method tries the determinate the protocol version and returns it or {@see #NULL} if version could not be estimated...
+//     */
+//    public static int getProtocolVersion(DaapRequest request) {
+//
+//        if (request.isUnknownRequest())
+//            return DaapUtil.NULL;
+//
+//        Header header = request.getHeader(DaapRequest.CLIENT_DAAP_VERSION);
+//
+//        if (header == null && request.isSongRequest()) {
+//            header = request.getHeader(DaapRequest.USER_AGENT);
+//        }
+//
+//        if (header == null)
+//            return DaapUtil.NULL;
+//
+//        String name = header.getName();
+//        String value = header.getValue();
+//
+//        // Unfortunately song requests do not have a Client-DAAP-Version
+//        // header. As a workaround we can estimate the protocol version
+//        // by User-Agent but that is weak an may break with non iTunes
+//        // hosts...
+//        if (request.isSongRequest() && name.equals(DaapRequest.USER_AGENT)) {
+//
+//            // Note: the protocol version of a Song request is estimated
+//            // by the server with the aid of the sessionId, i.e. this block
+//            // is actually never touched...
+//            if (value.startsWith("iTunes/5.0")) {
+//                return DaapUtil.DAAP_VERSION_302;
+//            } else if (value.startsWith("iTunes/4.9") || value.startsWith("iTunes/4.8") || value.startsWith("iTunes/4.7") || value.startsWith("iTunes/4.6") || value.startsWith("iTunes/4.5")) {
+//                return DaapUtil.DAAP_VERSION_3;
+//            } else if (value.startsWith("iTunes/4.2") || value.startsWith("iTunes/4.1")) {
+//                return DaapUtil.DAAP_VERSION_2;
+//            } else if (value.startsWith("iTunes/4.0")) {
+//                return DaapUtil.DAAP_VERSION_1;
+//            } else {
+//                return DaapUtil.NULL;
+//            }
+//        }
+//        StringTokenizer tokenizer = new StringTokenizer(value, ".");
+//        int count = tokenizer.countTokens();
+//
+//        if (count >= 2 && count <= 3) {
+//            try {
+//
+//                int major = DaapUtil.NULL;
+//                int minor = DaapUtil.NULL;
+//                int patch = DaapUtil.NULL;
+//
+//                major = Integer.parseInt(tokenizer.nextToken());
+//                minor = Integer.parseInt(tokenizer.nextToken());
+//
+//                if (count == 3)
+//                    patch = Integer.parseInt(tokenizer.nextToken());
+//
+//                return DaapUtil.toVersion(major, minor, patch);
+//
+//            } catch (NumberFormatException err) {
+//            }
+//        }
+//
+//        return DaapUtil.NULL;
+//    }
+//
+//    /**
+//     *
+//     */
+//    public static long parseUInt(String value) throws NumberFormatException {
+//        try {
+//            return UIntChunk.checkUIntRange(Long.parseLong(value));
+//        } catch (IllegalArgumentException err) {
+//            throw new NumberFormatException("For input: " + value);
+//        }
+//    }
+//
+//    /**
+//     * Generates a random int
+//     */
+//    public static int nextInt() {
+//        synchronized (generator) {
+//            return generator.nextInt();
+//        }
+//    }
+//
+//    /**
+//     * Generates a random int
+//     */
+//    public static int nextInt(int max) {
+//        synchronized (generator) {
+//            return generator.nextInt(max);
+//        }
+//    }
+//
+//    /**
+//     * String to byte Array
+//     */
+//    public static byte[] getBytes(String s, String charsetName) {
+//        try {
+//            return s.getBytes(charsetName);
+//        } catch (UnsupportedEncodingException e) {
+//            // should never happen
+//            throw new RuntimeException(e);
+//        }
+//    }
+//
+//    /**
+//     * Byte Array to String
+//     */
+//    public static String toString(byte[] b, String charsetName) {
+//        try {
+//            return new String(b, charsetName);
+//        } catch (UnsupportedEncodingException e) {
+//            // should never happen
+//            throw new RuntimeException(e);
+//        }
+//    }
+//
+//    /**
+//     * Returns b as hex String
+//     */
+//    public static String toHexString(byte[] b) {
+//        if (b.length % 2 != 0) {
+//            throw new IllegalArgumentException("Argument's length must be power of 2");
+//        }
+//
+//        StringBuffer buffer = new StringBuffer(b.length * 2);
+//        for (int i = 0; i < b.length; i++) {
+//            char hi = HEX[((b[i] >> 4) & 0xF)];
+//            char lo = HEX[b[i] & 0xF];
+//
+//            buffer.append(hi).append(lo);
+//        }
+//        return buffer.toString();
+//    }
+//
+//    public static byte[] parseHexString(String s) {
+//        if (s.length() % 2 != 0) {
+//            throw new IllegalArgumentException("Argument's length() must be power of 2");
+//        }
+//
+//        byte[] buffer = new byte[s.length() / 2];
+//        for (int i = 0, j = 0; i < buffer.length; i++) {
+//            buffer[i] = (byte) ((parseHexToInt(s.charAt(j++) & 0xFF) << 0x4) | parseHexToInt(s.charAt(j++) & 0xFF));
+//        }
+//        return buffer;
+//    }
+//
+//    private static int parseHexToInt(int hex) {
+//        switch (hex) {
+//            case '0':
+//                return 0;
+//            case '1':
+//                return 1;
+//            case '2':
+//                return 2;
+//            case '3':
+//                return 3;
+//            case '4':
+//                return 4;
+//            case '5':
+//                return 5;
+//            case '6':
+//                return 6;
+//            case '7':
+//                return 7;
+//            case '8':
+//                return 8;
+//            case '9':
+//                return 9;
+//            case 'A':
+//                return 10;
+//            case 'a':
+//                return 10;
+//            case 'B':
+//                return 11;
+//            case 'b':
+//                return 11;
+//            case 'C':
+//                return 12;
+//            case 'c':
+//                return 12;
+//            case 'D':
+//                return 13;
+//            case 'd':
+//                return 13;
+//            case 'E':
+//                return 14;
+//            case 'e':
+//                return 14;
+//            case 'F':
+//                return 15;
+//            case 'f':
+//                return 15;
+//            default:
+//                throw new NumberFormatException("'" + Character.toString((char) hex) + "'");
+//        }
+//    }
 
     /**
      * Creates a random nonce
      */
-
     public static String nonce() throws NoSuchAlgorithmException, UnsupportedEncodingException {
 
         return encode(MessageDigest.getInstance("MD5").digest(Long.toString(System.currentTimeMillis()).getBytes(StandardCharsets.US_ASCII)));
@@ -526,130 +484,105 @@ public final class DmapUtil {
         return new String(buffer);
     }
 
-    //
-    // public static byte[] toMD5(String s)
-    // {
-    // try
-    // {
-    // return MessageDigest.getInstance("MD5").digest(getBytes(s, ISO_8859_1));
-    // }
-    // catch(NoSuchAlgorithmException err)
-    // {
-    // // should never happen
-    // throw new RuntimeException(err);
-    // }
-    // }
-    //
-    // public static String calculateHA1(String username, String password)
-    // {
-    // return calculateHA1(username, getBytes(password, ISO_8859_1));
-    // }
-    //
-    // public static String calculateHA1(String username, byte[] password)
-    // {
-    // try
-    // {
-    // MessageDigest md = MessageDigest.getInstance("MD5");
-    // md.update(getBytes(username, ISO_8859_1));
-    // md.update((byte) ':');
-    // md.update(getBytes(DAAP_REALM, ISO_8859_1));
-    // md.update((byte) ':');
-    // // md.update(getBytes(password, ISO_8859_1));
-    // md.update(password);
-    // return toHexString(md.digest());
-    // }
-    // catch(NoSuchAlgorithmException err)
-    // {
-    // // should never happen
-    // throw new RuntimeException(err);
-    // }
-    // }
-    //
-    // public static String calculateHA2(String uri)
-    // {
-    // try
-    // {
-    // MessageDigest md = MessageDigest.getInstance("MD5");
-    //
-    // md.update(getBytes("GET", ISO_8859_1));
-    // md.update((byte) ':');
-    // md.update(getBytes(uri, ISO_8859_1));
-    // return toHexString(md.digest());
-    // }
-    // catch(NoSuchAlgorithmException err)
-    // {
-    // // should never happen
-    // throw new RuntimeException(err);
-    // }
-    // }
-    //
-    // public static String digest(String ha1, String ha2, String nonce)
-    // {
-    // try
-    // {
-    // MessageDigest md = MessageDigest.getInstance("MD5");
-    //
-    // md.update(getBytes(ha1, ISO_8859_1));
-    // md.update((byte) ':');
-    // md.update(getBytes(nonce, ISO_8859_1));
-    // md.update((byte) ':');
-    // md.update(getBytes(ha2, ISO_8859_1));
-    // return toHexString(md.digest());
-    // }
-    // catch(NoSuchAlgorithmException err)
-    // {
-    // // should never happen
-    // throw new RuntimeException(err);
-    // }
-    // }
-    //
-    // // see org.apache.commons.httpclient.auth.DigestScheme
-    // /*
-    // * public static String digest(String username, byte[] password, String nonce, String uri) { try { MessageDigest md = MessageDigest.getInstance("MD5"); md.update(getBytes(username, ISO_8859_1)); md.update((byte)':'); md.update(getBytes(DAAP_REALM, ISO_8859_1)); md.update((byte)':'); //md.update(getBytes(password, ISO_8859_1)); md.update(password); final String HA1 = toHexString(md.digest()); md.reset(); md.update(getBytes("GET", ISO_8859_1)); md.update((byte)':'); md.update(getBytes(uri, ISO_8859_1)); final String HA2 = toHexString(md.digest()); md.reset(); md.update(getBytes(HA1, ISO_8859_1)); md.update((byte)':'); md.update(getBytes(nonce, ISO_8859_1)); md.update((byte)':'); md.update(getBytes(HA2, ISO_8859_1)); return toHexString(md.digest()); } catch (NoSuchAlgorithmException
-    // err)
-    // * { // should never happen throw new RuntimeException(err); } } /** Returns the extension of file or null if file has no extension
-    // */
-    // public static String getExtension(File file)
-    // {
-    // return file.isFile() ? getExtension(file.getName()) : null;
-    // }
-    //
-    // /**
-    // * Returns the extension of fileName or null if file has no extension
-    // */
-    // public static String getExtension(String fileName)
-    // {
-    // int p = fileName.lastIndexOf('.');
-    // if(p != -1 && ++p < fileName.length())
-    // {
-    // return fileName.substring(p).toLowerCase(Locale.US);
-    // }
-    // return null;
-    // }
-    //
-    // /**
-    // * Returns true if file is a supported format
-    // */
-    // public static boolean isSupportedFormat(File file)
-    // {
-    // return file.isFile() && isSupportedFormat(file.getName());
-    // }
-    //
-    // /**
-    // * Returns true if fileName is a supported format
-    // */
-    // public static boolean isSupportedFormat(String fileName)
-    // {
-    // fileName = fileName.toLowerCase(Locale.US);
-    // for(int i = 0; i < SUPPORTED_FORMATS.length; i++)
-    // {
-    // if(fileName.endsWith(SUPPORTED_FORMATS[i]))
-    // {
-    // return true;
-    // }
-    // }
-    // return false;
-    // }
+//    public static byte[] toMD5(String s) {
+//        try {
+//            return MessageDigest.getInstance("MD5").digest(getBytes(s, ISO_8859_1));
+//        } catch (NoSuchAlgorithmException err) {
+//            // should never happen
+//            throw new RuntimeException(err);
+//        }
+//    }
+//
+//    public static String calculateHA1(String username, String password) {
+//        return calculateHA1(username, getBytes(password, ISO_8859_1));
+//    }
+//
+//    public static String calculateHA1(String username, byte[] password) {
+//        try {
+//            MessageDigest md = MessageDigest.getInstance("MD5");
+//            md.update(getBytes(username, ISO_8859_1));
+//            md.update((byte) ':');
+//            md.update(getBytes(DAAP_REALM, ISO_8859_1));
+//            md.update((byte) ':');
+//            // md.update(getBytes(password, ISO_8859_1));
+//            md.update(password);
+//            return toHexString(md.digest());
+//        } catch (NoSuchAlgorithmException err) {
+//            // should never happen
+//            throw new RuntimeException(err);
+//        }
+//    }
+//
+//    public static String calculateHA2(String uri) {
+//        try {
+//            MessageDigest md = MessageDigest.getInstance("MD5");
+//
+//            md.update(getBytes("GET", ISO_8859_1));
+//            md.update((byte) ':');
+//            md.update(getBytes(uri, ISO_8859_1));
+//            return toHexString(md.digest());
+//        } catch (NoSuchAlgorithmException err) {
+//            // should never happen
+//            throw new RuntimeException(err);
+//        }
+//    }
+//
+//    public static String digest(String ha1, String ha2, String nonce) {
+//        try {
+//            MessageDigest md = MessageDigest.getInstance("MD5");
+//
+//            md.update(getBytes(ha1, ISO_8859_1));
+//            md.update((byte) ':');
+//            md.update(getBytes(nonce, ISO_8859_1));
+//            md.update((byte) ':');
+//            md.update(getBytes(ha2, ISO_8859_1));
+//            return toHexString(md.digest());
+//        } catch (NoSuchAlgorithmException err) {
+//            // should never happen
+//            throw new RuntimeException(err);
+//        }
+//    }
+//
+//    // see org.apache.commons.httpclient.auth.DigestScheme
+//     /*
+//     * public static String digest(String username, byte[] password, String nonce, String uri) { try { MessageDigest md = MessageDigest.getInstance("MD5"); md.update(getBytes(username, ISO_8859_1)); md.update((byte)':'); md.update(getBytes(DAAP_REALM, ISO_8859_1)); md.update((byte)':'); //md.update(getBytes(password, ISO_8859_1)); md.update(password); final String HA1 = toHexString(md.digest()); md.reset(); md.update(getBytes("GET", ISO_8859_1)); md.update((byte)':'); md.update(getBytes(uri, ISO_8859_1)); final String HA2 = toHexString(md.digest()); md.reset(); md.update(getBytes(HA1, ISO_8859_1)); md.update((byte)':'); md.update(getBytes(nonce, ISO_8859_1)); md.update((byte)':'); md.update(getBytes(HA2, ISO_8859_1)); return toHexString(md.digest()); } catch (NoSuchAlgorithmException
+//     err)
+//     * { // should never happen throw new RuntimeException(err); } } /** Returns the extension of file or null if file has no extension
+//     */
+//    public static String getExtension(File file) {
+//        return file.isFile() ? getExtension(file.getName()) : null;
+//    }
+//
+//    /**
+//     * Returns the extension of fileName or null if file has no extension
+//     */
+//    public static String getExtension(String fileName) {
+//        int p = fileName.lastIndexOf('.');
+//        if (p != -1 && ++p < fileName.length()) {
+//            return fileName.substring(p).toLowerCase(Locale.US);
+//        }
+//        return null;
+//    }
+//
+//    /**
+//     * Returns true if file is a supported format
+//     */
+//    public static boolean isSupportedFormat(File file) {
+//        return file.isFile() && isSupportedFormat(file.getName());
+//    }
+//
+//    /**
+//     * Returns true if fileName is a supported format
+//     */
+//    public static boolean isSupportedFormat(String fileName) {
+//        fileName = fileName.toLowerCase(Locale.US);
+//        for (int i = 0; i < SUPPORTED_FORMATS.length; i++) {
+//            if (fileName.endsWith(SUPPORTED_FORMATS[i])) {
+//                return true;
+//            }
+//        }
+//        return false;
+//    }
 
     public static byte[] uriTobuffer(URI uri) throws IOException {
         return Resources.toByteArray(uri.toURL());

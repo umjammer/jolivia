@@ -31,11 +31,10 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.UByteChunk;
 
+
 /**
  * @since iTines 5.0
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.aprm)
 public class PlaylistRepeatMode extends UByteChunk {
 

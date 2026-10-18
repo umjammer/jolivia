@@ -26,5 +26,4 @@ public class UnknownQU extends UByteChunk {
     public UnknownQU(int value) {
         super("ceQu", "com.apple.itunes.unknown-Qu", value);
     }
-
 }

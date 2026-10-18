@@ -26,5 +26,4 @@ public class SongAlbumId extends ULongChunk {
     public SongAlbumId(long value) {
         super("asai", "daap.songalbumid", value);
     }
-
 }

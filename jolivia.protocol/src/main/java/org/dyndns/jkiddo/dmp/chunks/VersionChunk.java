@@ -43,8 +43,8 @@ public abstract class VersionChunk extends AbstractChunk {
 
     private static final Logger logger = System.getLogger(VersionChunk.class.getName());
 
-    public static final long MIN_VALUE = 0l;
-    public static final long MAX_VALUE = 0xFFFFFFFFl;
+    public static final long MIN_VALUE = 0L;
+    public static final long MAX_VALUE = 0xFFFF_FFFFL;
 
     protected int version;
 
@@ -66,19 +66,19 @@ public abstract class VersionChunk extends AbstractChunk {
     }
 
     public void setMajorVersion(int majorVersion) {
-        long version = getValue() & 0x0000FFFFl;
+        long version = getValue() & 0x0000_FFFFL;
         version |= (majorVersion & 0xFFFF) << 16;
         setValue(version);
     }
 
     public void setMinorVersion(int minorVersion) {
-        long version = getValue() & 0xFFFF00FFl;
+        long version = getValue() & 0xFFFF_00FFL;
         version |= (minorVersion & 0xFF) << 8;
         setValue(version);
     }
 
     public void setMicroVersion(int microVersion) {
-        long version = getValue() & 0xFFFFFF00l;
+        long version = getValue() & 0xFFFF_FF00L;
         version |= (microVersion & 0xFF);
         setValue(version);
     }

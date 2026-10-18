@@ -26,5 +26,4 @@ public class MachineAddress extends RawChunk {
     public MachineAddress(byte[] value) {
         super("msma", "dmap.machineaddress", value);
     }
-
 }

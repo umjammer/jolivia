@@ -27,5 +27,4 @@ public class ShuffleStatus extends UByteChunk {
         //# shuffle status: 0=off, 1=on
         super("cash", "dacp.shufflestate", value);
     }
-
 }

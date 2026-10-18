@@ -91,7 +91,10 @@ public class TouchAbleServerResource extends MDNSResource implements ITouchAbleS
     private final String serviceGuid;
 
     @Inject
-    public TouchAbleServerResource(IZeroconfManager mDNS, @Named(DACP_SERVER_PORT_NAME) Integer port, @Named(Util.APPLICATION_NAME) String applicationName, IPairingDatabase pairingDatabase) throws IOException {
+    public TouchAbleServerResource(IZeroconfManager mDNS,
+                                   @Named(DACP_SERVER_PORT_NAME) Integer port,
+                                   @Named(Util.APPLICATION_NAME) String applicationName,
+                                   IPairingDatabase pairingDatabase) throws IOException {
         super(mDNS, port);
         this.name = applicationName;
         this.serviceGuid = Util.toServiceGuid(applicationName);
@@ -150,7 +153,12 @@ public class TouchAbleServerResource extends MDNSResource implements ITouchAbleS
     @Override
     @GET
     @Path("ctrl-int/1/setproperty")
-    public Response setproperty(@Context UriInfo uriInfo, @QueryParam("dmcp.volume") String dmcpVolume, @QueryParam("dacp.playingtime") String dacpPlayingtime, @QueryParam("dacp.shufflestate") String dacpShufflestate, @QueryParam("dacp.repeatstate") String dacpRepeatstate, @QueryParam("session-id") long session_id) {
+    public Response setproperty(@Context UriInfo uriInfo,
+                                @QueryParam("dmcp.volume") String dmcpVolume,
+                                @QueryParam("dacp.playingtime") String dacpPlayingtime,
+                                @QueryParam("dacp.shufflestate") String dacpShufflestate,
+                                @QueryParam("dacp.repeatstate") String dacpRepeatstate,
+                                @QueryParam("session-id") long session_id) {
         MultivaluedMap<String, String> map = uriInfo.getQueryParameters();
         map.get("dmcp.volume");
         map.get("dacp.playingtime");
@@ -166,7 +174,10 @@ public class TouchAbleServerResource extends MDNSResource implements ITouchAbleS
     @Override
     @GET
     @Path("ctrl-int/1/getproperty")
-    public Response getproperty(@Context UriInfo uriInfo, @QueryParam("properties") String properties, @QueryParam("session-id") long session_id, @QueryParam("hsgid") String hsgid) throws IOException {
+    public Response getproperty(@Context UriInfo uriInfo,
+                                @QueryParam("properties") String properties,
+                                @QueryParam("session-id") long session_id,
+                                @QueryParam("hsgid") String hsgid) throws IOException {
         MultivaluedMap<String, String> map = uriInfo.getQueryParameters();
         map.get("properties");
 
@@ -179,7 +190,9 @@ public class TouchAbleServerResource extends MDNSResource implements ITouchAbleS
     @Override
     @GET
     @Path("ctrl-int/1/playstatusupdate")
-    public Response playstatusupdate(@QueryParam("revision-number") long revisionNumber, @QueryParam("session-id") long session_id, @QueryParam("hsgid") String hsgid) throws IOException {
+    public Response playstatusupdate(@QueryParam("revision-number") long revisionNumber,
+                                     @QueryParam("session-id") long session_id,
+                                     @QueryParam("hsgid") String hsgid) throws IOException {
         if (revisionNumber == 0x24) {
             try {
                 Thread.sleep(10000000);
@@ -191,15 +204,15 @@ public class TouchAbleServerResource extends MDNSResource implements ITouchAbleS
         }
         PlayingStatus response = new PlayingStatus();
         response.add(new Status(200));
-        response.add(new StatusRevision(0x24));//
-        response.add(new PlayStatus(2));//
+        response.add(new StatusRevision(0x24)); //
+        response.add(new PlayStatus(2)); //
         response.add(new ShuffleStatus(0));
         response.add(new RepeatStatus(0));
         response.add(new FullscreenStatus(0));
         response.add(new VisualizerStatus(0));
         response.add(new VolumeControllable(0));
-        response.add(new AvailableShuffleStates(2));//
-        response.add(new AvailableRepeatStates(6));//
+        response.add(new AvailableShuffleStates(2)); //
+        response.add(new AvailableRepeatStates(6)); //
         response.add(new FullScreenEnabled(0));
         response.add(new VisualizerEnabled(0));
         response.add(new UnknownSU(false));
@@ -210,14 +223,19 @@ public class TouchAbleServerResource extends MDNSResource implements ITouchAbleS
     @Override
     @GET
     @Path("ctrl-int/1/cue")
-    public Response cue(@QueryParam("commmand") String command, @QueryParam("query") String query, @QueryParam("index") String index, @QueryParam("sort") String sort, @QueryParam("session-id") long session_id) {
+    public Response cue(@QueryParam("commmand") String command,
+                        @QueryParam("query") String query,
+                        @QueryParam("index") String index,
+                        @QueryParam("sort") String sort,
+                        @QueryParam("session-id") long session_id) {
         throw new NotImplementedException();
     }
 
     @Override
     @GET
     @Path("ctrl-int/1/getspeakers")
-    public Response getspeakers(@QueryParam("session-id") long session_id, @QueryParam("hsgid") String hsgid) throws IOException {
+    public Response getspeakers(@QueryParam("session-id") long session_id,
+                                @QueryParam("hsgid") String hsgid) throws IOException {
         SpeakerList response = new SpeakerList();
         response.add(new Status(200));
         Dictionary dictionary = new Dictionary();
@@ -234,35 +252,50 @@ public class TouchAbleServerResource extends MDNSResource implements ITouchAbleS
     @Override
     @GET
     @Path("ctrl-int/1/setspeakers")
-    public Response setspeakers(@QueryParam("speaker-id") String speaker_id, @QueryParam("session-id") long session_id) {
+    public Response setspeakers(@QueryParam("speaker-id") String speaker_id,
+                                @QueryParam("session-id") long session_id) {
         throw new NotImplementedException();
     }
 
     @Override
     @GET
     @Path("/ctrl-int/1/playspec")
-    public Response playspec(@QueryParam("container-item-spec") String container_item_spec, @QueryParam("item-spec") String item_spec, @QueryParam("container-spec") String container_spec, @QueryParam("dacp.shufflestate") String dacp_shufflestate, @QueryParam("database-spec") String database_spec, @QueryParam("playlist-spec") String playlist_spec, @QueryParam("session-id") long session_id) {
+    public Response playspec(@QueryParam("container-item-spec") String container_item_spec,
+                             @QueryParam("item-spec") String item_spec,
+                             @QueryParam("container-spec") String container_spec,
+                             @QueryParam("dacp.shufflestate") String dacp_shufflestate,
+                             @QueryParam("database-spec") String database_spec,
+                             @QueryParam("playlist-spec") String playlist_spec,
+                             @QueryParam("session-id") long session_id) {
         throw new NotImplementedException();
     }
 
     @Override
     @GET
     @Path("/ctrl-int/1/nowplayingartwork")
-    public Response nowplayingartwork(@QueryParam("mw") String mw, @QueryParam("mh") String mh, @QueryParam("session-id") long session_id, @QueryParam("hsgid") String hsgid) {
+    public Response nowplayingartwork(@QueryParam("mw") String mw,
+                                      @QueryParam("mh") String mh,
+                                      @QueryParam("session-id") long session_id,
+                                      @QueryParam("hsgid") String hsgid) {
         throw new NotImplementedException();
     }
 
     @Override
     @GET
     @Path("/ctrl-int/1/set-genius-seed")
-    public Response editGenius(@QueryParam("database-spec") String database_spec, @QueryParam("item-spec") String item_spec, @QueryParam("session-id") long session_id) {
+    public Response editGenius(@QueryParam("database-spec") String database_spec,
+                               @QueryParam("item-spec") String item_spec,
+                               @QueryParam("session-id") long session_id) {
         throw new NotImplementedException();
     }
 
     @Override
     @Path("/databases/{databaseId}/edit")
     @GET
-    public Response editPlaylist(@PathParam("databaseId") long databaseId, @QueryParam("session-id") long sessionId, @QueryParam("action") String action, @QueryParam("edit-params") String edit_params) throws IOException {
+    public Response editPlaylist(@PathParam("databaseId") long databaseId,
+                                 @QueryParam("session-id") long sessionId,
+                                 @QueryParam("action") String action,
+                                 @QueryParam("edit-params") String edit_params) throws IOException {
         throw new NotImplementedException();
     }
 
@@ -289,47 +322,57 @@ public class TouchAbleServerResource extends MDNSResource implements ITouchAbleS
     @Override
     @GET
     @Path("ctrl-int/1/playqueue-contents")
-    public Response playQueueContents(@QueryParam("span") int span, @QueryParam("session-id") long session_id) {
+    public Response playQueueContents(@QueryParam("span") int span,
+                                      @QueryParam("session-id") long session_id) {
         throw new NotImplementedException();
     }
 
     @Override
     @GET
     @Path("fp-setup")
-    public Response fpSetup(@QueryParam("session-id") long session_id, @QueryParam("hsgid") String hsgid, InputStream is) {
+    public Response fpSetup(@QueryParam("session-id") long session_id,
+                            @QueryParam("hsgid") String hsgid, InputStream is) {
         throw new NotImplementedException();
     }
 
     @Override
     @GET
     @Path("login")
-    public Response login(@QueryParam("pairing-guid") String guid, @QueryParam("hasFP") int value, @QueryParam("hsgid") String hsgid) throws IOException {
+    public Response login(@QueryParam("pairing-guid") String guid,
+                          @QueryParam("hasFP") int value,
+                          @QueryParam("hsgid") String hsgid) throws IOException {
         throw new NotImplementedException();
     }
 
     @Override
     @Path("update")
     @GET
-    public Response update(@QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("daap-no-disconnect") int daapNoDisconnect, @QueryParam("hsgid") String hsgid) throws IOException {
+    public Response update(@QueryParam("session-id") long sessionId,
+                           @QueryParam("revision-number") long revisionNumber,
+                           @QueryParam("delta") long delta,
+                           @QueryParam("daap-no-disconnect") int daapNoDisconnect,
+                           @QueryParam("hsgid") String hsgid) throws IOException {
         throw new NotImplementedException();
     }
 
     @Override
     @GET
     @Path("ctrl-int")
-    public Response ctrlInt(@Context HttpServletRequest httpServletRequest, @Context HttpServletResponse httpServletResponse, @QueryParam("hsgid") String hsgid) throws IOException {
+    public Response ctrlInt(@Context HttpServletRequest httpServletRequest,
+                            @Context HttpServletResponse httpServletResponse,
+                            @QueryParam("hsgid") String hsgid) throws IOException {
 
         DataControlInt caci = new DataControlInt();
         caci.add(new Status(200));
         caci.add(new UpdateType(0));
-        caci.add(new SpecifiedTotalCount(4));//
-        caci.add(new ReturnedCount(1));//
+        caci.add(new SpecifiedTotalCount(4)); //
+        caci.add(new ReturnedCount(1)); //
         Listing listing = new Listing();
         ListingItem item = new ListingItem();
-        item.add(new ItemId(1));//
+        item.add(new ItemId(1)); //
         item.add(new UnknownIK(true));
-        item.add(new MediaControlProtocolVersion(0x20001));//
-        item.add(new AudioControlProtocolVersion(0x20003));//
+        item.add(new MediaControlProtocolVersion(0x20001)); //
+        item.add(new AudioControlProtocolVersion(0x20003)); //
         item.add(new UnknownSP(true));
         item.add(new UnknownFR(100));
         item.add(new UnknownSV(true));
@@ -348,7 +391,13 @@ public class TouchAbleServerResource extends MDNSResource implements ITouchAbleS
     @Override
     @GET
     @Path("/ctrl-int/1/playqueue-edit")
-    public Response playQueueEdit(@Context HttpServletRequest httpServletRequest, @Context HttpServletResponse httpServletResponse, @QueryParam("commmand") String command, @QueryParam("query") String query, @QueryParam("queuefilter") String index, @QueryParam("sort") String sort, @QueryParam("session-id") long session_id) throws Exception {
+    public Response playQueueEdit(@Context HttpServletRequest httpServletRequest,
+                                  @Context HttpServletResponse httpServletResponse,
+                                  @QueryParam("commmand") String command,
+                                  @QueryParam("query") String query,
+                                  @QueryParam("queuefilter") String index,
+                                  @QueryParam("sort") String sort,
+                                  @QueryParam("session-id") long session_id) throws Exception {
         return Util.buildEmptyResponse("DAAP-Server", name);
     }
 
@@ -356,61 +405,89 @@ public class TouchAbleServerResource extends MDNSResource implements ITouchAbleS
     @GET
     @Path("server-info")
     public Response serverInfo(@QueryParam("hsgid") String hsgid) throws IOException {
-        // TODO Auto-generated method stub
         return null;
     }
 
     @Override
     @GET
     @Path("home-share-verify")
-    public Response homeShareVerify(@QueryParam("session-id") long session_id, @QueryParam("hsgid") String hsgid, @QueryParam("hspid") String hspid) {
-        // TODO Auto-generated method stub
+    public Response homeShareVerify(@QueryParam("session-id") long session_id,
+                                    @QueryParam("hsgid") String hsgid,
+                                    @QueryParam("hspid") String hspid) {
         return null;
     }
 
     @Override
     @Path("databases/{databaseId}/containers/{containerId}/items")
     @GET
-    public Response containerItems(@PathParam("containerId") long containerId, @PathParam("databaseId") long databaseId, @QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("meta") String meta, @QueryParam("type") String type, @QueryParam("group-type") String group_type, @QueryParam("sort") String sort, @QueryParam("include-sort-headers") String include_sort_headers, @QueryParam("query") String query, @QueryParam("index") String index, @QueryParam("hsgid") String hsgid) throws IOException {
-        // TODO Auto-generated method stub
+    public Response containerItems(@PathParam("containerId") long containerId,
+                                   @PathParam("databaseId") long databaseId,
+                                   @QueryParam("session-id") long sessionId,
+                                   @QueryParam("revision-number") long revisionNumber,
+                                   @QueryParam("delta") long delta,
+                                   @QueryParam("meta") String meta,
+                                   @QueryParam("type") String type,
+                                   @QueryParam("group-type") String group_type,
+                                   @QueryParam("sort") String sort,
+                                   @QueryParam("include-sort-headers") String include_sort_headers,
+                                   @QueryParam("query") String query,
+                                   @QueryParam("index") String index,
+                                   @QueryParam("hsgid") String hsgid) throws IOException {
         return null;
     }
 
     @Override
     @Path("databases")
     @GET
-    public Response databases(@QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("hsgid") String hsgid) throws IOException {
-        // TODO Auto-generated method stub
+    public Response databases(@QueryParam("session-id") long sessionId,
+                              @QueryParam("revision-number") long revisionNumber,
+                              @QueryParam("delta") long delta,
+                              @QueryParam("hsgid") String hsgid) throws IOException {
         return null;
     }
 
     @Override
     @Path("databases/{databaseId}/containers")
     @GET
-    public Response containers(@PathParam("databaseId") long databaseId, @QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber, @QueryParam("delta") long delta, @QueryParam("meta") String meta, @QueryParam("hsgid") String hsgid) throws IOException {
-        // TODO Auto-generated method stub
+    public Response containers(@PathParam("databaseId") long databaseId,
+                               @QueryParam("session-id") long sessionId,
+                               @QueryParam("revision-number") long revisionNumber,
+                               @QueryParam("delta") long delta,
+                               @QueryParam("meta") String meta,
+                               @QueryParam("hsgid") String hsgid) throws IOException {
         return null;
     }
 
     @Override
     @Path("databases/{databaseId}/groups")
     @GET
-    public Response groups(@PathParam("databaseId") long databaseId, @QueryParam("meta") String meta, @QueryParam("type") String type, @QueryParam("group-type") String groupType, @QueryParam("sort") String sort, @QueryParam("include-sort-headers") long includeSortHeaders, @QueryParam("query") String query, @QueryParam("session-id") long sessionId, @QueryParam("hsgid") String hsgid) throws IOException {
-        // TODO Auto-generated method stub
+    public Response groups(@PathParam("databaseId") long databaseId,
+                           @QueryParam("meta") String meta,
+                           @QueryParam("type") String type,
+                           @QueryParam("group-type") String groupType,
+                           @QueryParam("sort") String sort,
+                           @QueryParam("include-sort-headers") long includeSortHeaders,
+                           @QueryParam("query") String query,
+                           @QueryParam("session-id") long sessionId,
+                           @QueryParam("hsgid") String hsgid) throws IOException {
         return null;
     }
 
     @Override
-    public Response artwork(long databaseId, String mw, String mh,
-                            long sessionId, String groupType, String hsgid) {
-        // TODO Auto-generated method stub
+    public Response artwork(long databaseId,
+                            String mw,
+                            String mh,
+                            long sessionId,
+                            String groupType,
+                            String hsgid) {
         return null;
     }
 
     @Override
-    public Response artists(long databaseId, long sessionId,
-                            long includeSortHeaders, String filter) {
-        // TODO Auto-generated method stub
+    public Response artists(long databaseId,
+                            long sessionId,
+                            long includeSortHeaders,
+                            String filter) {
         return null;
     }
 }

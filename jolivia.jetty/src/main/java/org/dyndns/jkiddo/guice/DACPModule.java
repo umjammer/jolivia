@@ -43,5 +43,4 @@ public class DACPModule extends AbstractModule {
         bind(ITouchAbleServerResource.class).to(TouchAbleServerResource.class);
         bind(IClientSessionListener.class).toInstance(clientSessionListener);
     }
-
 }

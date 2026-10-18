@@ -6,9 +6,11 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.Serial;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.net.URI;
+import java.nio.file.FileSystems;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -23,16 +25,16 @@ import org.dyndns.jkiddo.logic.interfaces.IImageStoreReader;
 
 public class DeskImageStoreReader implements IImageStoreReader {
 
-    /**
-     *
-     */
-    private static final long serialVersionUID = -3205613907987224359L;
     private static final Logger logger = System.getLogger(DeskImageStoreReader.class.getName());
+
+    @Serial
+    private static final long serialVersionUID = -3205613907987224359L;
+
     private Map<IImageItem, File> mapOfImageToFile;
     private final String path;
 
     public DeskImageStoreReader() {
-        this(System.getProperty("user.dir") + System.getProperty("file.separator") + "etc");
+        this(System.getProperty("user.dir") + FileSystems.getDefault().getSeparator() + "etc");
         this.mapOfImageToFile = new HashMap<>();
     }
 
@@ -52,9 +54,7 @@ public class DeskImageStoreReader implements IImageStoreReader {
     }
 
     private static boolean isImage(File f) {
-        if (f.getPath().endsWith(".jpg") || f.getPath().endsWith(".jpeg"))
-            return true;
-        return false;
+        return f.getPath().endsWith(".jpg") || f.getPath().endsWith(".jpeg");
     }
 
     private void traverseRootPathRecursively(File f) throws IOException {

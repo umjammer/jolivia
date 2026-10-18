@@ -15,5 +15,4 @@ public class UnknownCESX extends ULongChunk {
     public UnknownCESX(long value) {
         super("ceSX", "unknown.sx", value);
     }
-
 }

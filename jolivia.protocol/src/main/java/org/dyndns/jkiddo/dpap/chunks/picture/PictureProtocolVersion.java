@@ -12,15 +12,15 @@
 package org.dyndns.jkiddo.dpap.chunks.picture;
 
 import org.dyndns.jkiddo.dmp.DMAPAnnotation;
+import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
+import org.dyndns.jkiddo.dmp.chunks.VersionChunk;
+
+
 /**
  * DPAP.ProtocolVersion Represents the protocol version of the current implemented DPAP 'standard'.
  *
  * @author Charles Ikeson
  */
-import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
-import org.dyndns.jkiddo.dmp.chunks.VersionChunk;
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.ppro)
 public class PictureProtocolVersion extends VersionChunk {
 

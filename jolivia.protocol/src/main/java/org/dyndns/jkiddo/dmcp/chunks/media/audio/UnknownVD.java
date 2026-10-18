@@ -26,5 +26,4 @@ public class UnknownVD extends BooleanChunk {
     public UnknownVD(boolean value) {
         super("cavd", "com.apple.itunes.unknown-vd", value);
     }
-
 }

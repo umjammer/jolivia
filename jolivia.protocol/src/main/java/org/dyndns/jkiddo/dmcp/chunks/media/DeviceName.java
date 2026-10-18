@@ -13,8 +13,6 @@ public class DeviceName extends StringChunk {
     }
 
     public DeviceName(String value) {
-
         super("cmnm", "unknown-nm", value);
     }
-
 }

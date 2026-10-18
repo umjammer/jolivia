@@ -13,5 +13,4 @@ public @interface DMAPAnnotation {
     int hash() default -1;
 
     IDmapProtocolDefinition.DmapChunkDefinition type();
-
 }

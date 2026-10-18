@@ -26,5 +26,4 @@ public class FullScreenEnabled extends UByteChunk {
     public FullScreenEnabled(int value) {
         super("cafe", "dacp.fullscreenenabled", value);
     }
-
 }

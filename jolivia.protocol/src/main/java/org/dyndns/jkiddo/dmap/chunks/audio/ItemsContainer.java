@@ -34,13 +34,12 @@ import org.dyndns.jkiddo.dmp.chunks.media.Listing;
 import org.dyndns.jkiddo.dmp.chunks.media.ReturnedCount;
 import org.dyndns.jkiddo.dmp.chunks.media.SpecifiedTotalCount;
 
+
 /**
  * Container for the <tt>/databases/id/containers/id/items</tt> request
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.apso)
 public class ItemsContainer extends ContainerChunk {
 

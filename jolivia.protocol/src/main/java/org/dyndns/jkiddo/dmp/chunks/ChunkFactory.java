@@ -80,7 +80,7 @@ public final class ChunkFactory {
     public <T extends Chunk> T newChunk(String contentCode) throws ProtocolViolationException {
         Class<? extends Chunk> clazz = getChunkClass(stringReadAsInt(contentCode));
         try {
-            return (T) clazz.newInstance();
+            return (T) clazz.getDeclaredConstructor().newInstance();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

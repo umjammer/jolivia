@@ -15,5 +15,4 @@ public class UnknownSS extends BooleanChunk {
     public UnknownSS(boolean value) {
         super("cass", "unknown.ss", value);
     }
-
 }

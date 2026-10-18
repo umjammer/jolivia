@@ -104,7 +104,7 @@ public class Session {
         fp_setup_first();
         fp_setup_second();
 
-        //final String hspid = ((NSString) nsDic.get("spid")).getContent();
+        //String hspid = ((NSString) nsDic.get("spid")).getContent();
         final String hspid = "0";
 
         verifyHomeShare(hspid);
@@ -112,8 +112,8 @@ public class Session {
 
         // See if adding hasFP=1 and hsgid could resolve the following calls
 
-        // updateServerRevision();
-        // getUpdateBlocking();
+        //updateServerRevision();
+        //getUpdateBlocking();
 
         library = new Library(this);
         remoteControl = new RemoteControl(this);
@@ -140,7 +140,7 @@ public class Session {
         getControlInt();
         // Update revision at once. As the initial call, this does not block but simply updates the revision.
 
-        // updateServerRevision();
+        //updateServerRevision();
         getUpdateBlocking();
 
         library = new Library(this);
@@ -190,18 +190,16 @@ public class Session {
         long persistentId = database.getSpecificChunk(PersistentId.class).getUnsignedValue().longValue();
         Database rd = new Database(databaseName, itemId, persistentId);
 
-        // The following causes iTunes to hang ... TODO why?
-        // DatabaseContainerns allPlaylists = getMasterDatabaseContainerList(itemId);
-        //
-        // Iterable<ListingItem> items = allPlaylists.getListing().getListingItems();
-        // for(ListingItem item : items)
-        // {
-        // Container playlist = new Container(item.getSpecificChunk(ItemName.class).getValue(), 0, item.getSpecificChunk(ItemId.class).getUnsignedValue(), item.getSpecificChunk(ItemCount.class).getUnsignedValue());
-        // logger.log(Level.DEBUG, String.format("found radio genre=%s", playlist.getName()));
-        // rd.addPlaylist(playlist);
-        // }
+//        The following causes iTunes to hang ...TODO why?
+//        DatabaseContainerns allPlaylists = getMasterDatabaseContainerList(itemId);
+//
+//        Iterable<ListingItem> items = allPlaylists.getListing().getListingItems();
+//        for (ListingItem item : items) {
+//            Container playlist = new Container(item.getSpecificChunk(ItemName.class).getValue(), 0, item.getSpecificChunk(ItemId.class).getUnsignedValue(), item.getSpecificChunk(ItemCount.class).getUnsignedValue());
+//            logger.log(Level.DEBUG, String.format("found radio genre=%s", playlist.getName()));
+//            rd.addPlaylist(playlist);
+//        }
         return rd;
-
     }
 
     protected Database getLocalDatabase(ServerDatabases serverDatabases) throws Exception {
@@ -270,7 +268,7 @@ public class Session {
             return RequestHelper.requestParsed(String.format("%s/ctrl-int?" + homeSharingGid.subSequence(1, homeSharingGid.length()), this.getRequestBase()));
     }
 
-    // Query the media server about the content codes it handles
+    /** Query the media server about the content codes it handles */
     public ContentCodesResponse getContentCodes() throws Exception {
         return RequestHelper.requestParsed(String.format("%s/content-codes?session-id=%s" + homeSharingGid, this.getRequestBase(), this.sessionId));
     }
@@ -304,7 +302,6 @@ public class Session {
     }
 
     private void fp_setup_first() throws Exception {
-
         byte[] value = new byte[] {2, 0, 2, (byte) 187};
         byte[] nr = {1};
         ArrayList<byte[]> bytes = Lists.newArrayList("FPLYd".getBytes(StandardCharsets.UTF_8), new byte[] {1}, nr, new byte[] {0, 0, 0, 0}, new byte[] {(byte) value.length}, value);

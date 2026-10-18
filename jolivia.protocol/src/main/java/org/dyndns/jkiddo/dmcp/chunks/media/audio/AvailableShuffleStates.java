@@ -26,5 +26,4 @@ public class AvailableShuffleStates extends UIntChunk {
     public AvailableShuffleStates(int value) {
         super("caas", "dacp.availableshufflestates", value);
     }
-
 }

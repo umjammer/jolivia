@@ -168,10 +168,11 @@ public class RemoteControl {
      * @throws Exception
      */
     public void setSpeakerVolume(byte[] speakerId, int newVolume, int formerVolume, int speakersMaxVolume, int secondMaxVolume, long masterVolume) throws Exception {
-        /*************************************************************
-         * If this speaker will become or is currently the loudest or is the only activated speaker, it will be controlled via the master volume.
-         *************************************************************/
         if (newVolume > masterVolume || formerVolume == speakersMaxVolume) {
+            //
+            // If this speaker will become or is currently the loudest or is the only activated speaker,
+            // it will be controlled via the master volume.
+            //
             if (newVolume < secondMaxVolume) {
                 // First equalize the volume of this speaker with the second
                 // loudest
@@ -185,10 +186,10 @@ public class RemoteControl {
                 setAbsoluteVolume(speakerId, newVolume);
             }
         }
-        /*************************************************************
-         * Otherwise its relative volume will be controlled
-         *************************************************************/
         else {
+            //
+            // Otherwise its relative volume will be controlled
+            //
             int relativeVolume = newVolume * 100 / (int) masterVolume;
             setRelativeVolume(speakerId, relativeVolume);
         }
@@ -310,7 +311,6 @@ public class RemoteControl {
 
         clearCue();
         RequestHelper.dispatch(String.format("%s/ctrl-int/1/cue?command=play&query='daap.songalbumid:%s'&index=%d&sort=album&session-id=%s", session.getRequestBase(), albumId, tracknum, session.getSessionId()));
-
     }
 
     public void queueAlbum(long albumId) throws Exception {
@@ -396,5 +396,4 @@ public class RemoteControl {
     public PlayQueueContentsResponse playQueue(long span) throws Exception {
         return RequestHelper.requestParsed(String.format("%s/ctrl-int/1/playqueue-contents?span=" + span + "&session-id=%s", session.getRequestBase(), session.getSessionId()));
     }
-
 }

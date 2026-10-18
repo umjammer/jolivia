@@ -111,5 +111,4 @@ public class Speaker {
     public String toString() {
         return "Speaker [id=" + id + ", name=" + name + ", active=" + active + ", absoluteVolume=" + absoluteVolume + "]";
     }
-
 }

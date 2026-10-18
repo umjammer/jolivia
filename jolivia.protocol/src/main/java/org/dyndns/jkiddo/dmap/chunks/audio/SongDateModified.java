@@ -31,13 +31,12 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapChunkDefinition;
 import org.dyndns.jkiddo.dmp.chunks.DateChunk;
 
+
 /**
  * The date when the Song was modified. Date is the difference between the current time and midnight, January 1, 1970 UTC in <u>seconds</u>! <code>int date = (int)(System.currentTimeMillis()/1000);</code>
  *
  * @author Roger Kapsi
  */
-
-
 @DMAPAnnotation(type = DmapChunkDefinition.asdm)
 public class SongDateModified extends DateChunk {
 

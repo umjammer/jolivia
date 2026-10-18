@@ -73,9 +73,9 @@ public class PairedRemoteDiscoverer implements IDiscoverer {
                 logger.log(Level.DEBUG, "About to pair with {0}", event.getInfo().getServer());
                 // If code is != null, we previously have been paired with this library. It does not mean that we still are.
                 String host;
-                // if(!Strings.isNullOrEmpty(event.getInfo().getServer()))
-                // host = event.getInfo().getServer();
-                // else
+                //if (!Strings.isNullOrEmpty(event.getInfo().getServer()))
+                //    host = event.getInfo().getServer();
+                //else
                 host = event.getInfo().getHostAddresses()[0];
 
                 this.clientSessionListener.registerNewSession(new Session(host, event.getInfo().getPort(), code));
