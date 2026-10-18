@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -57,26 +57,26 @@ public class Container
 	public Container()
 	{}
 
-	public Container(final String itemName, final long persistentId, final long itemId)
+	public Container(String itemName, long persistentId, long itemId)
 	{
 		this.itemName = itemName;
 		this.itemId = itemId;
 		this.mediaItems = Sets.newHashSet();
 	}
 
-	public Container(final String itemName, final long persistentId, final long itemId, final int audioBasePlaylist)
+	public Container(String itemName, long persistentId, long itemId, int audioBasePlaylist)
 	{
 		this(itemName, persistentId, itemId);
 		this.audioBasePlayList = audioBasePlaylist;
 	}
 
-	public Container(final String itemName, final long persistentId, final long itemId, final Database database)
+	public Container(String itemName, long persistentId, long itemId, Database database)
 	{
 		this(itemName, persistentId, itemId);
 		this.database = database;
 	}
 
-	public Container(final String itemName, final long persistentId, final long itemId, final Database database, final int audioBasePlaylist)
+	public Container(String itemName, long persistentId, long itemId, Database database, int audioBasePlaylist)
 	{
 		this(itemName, persistentId, itemId, database);
 		this.audioBasePlayList = audioBasePlaylist;
@@ -87,7 +87,7 @@ public class Container
 		return audioBasePlayList;
 	}
 
-	public void addMediaItem(final MediaItem mediaItem)
+	public void addMediaItem(MediaItem mediaItem)
 	{
 		mediaItems.add(mediaItem);
 	}

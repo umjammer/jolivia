@@ -72,7 +72,7 @@ public final class Latch<T>
 					m_monitor.notify();
 			}
 
-			final T value = m_value;
+			T value = m_value;
 			m_value = null;
 			m_ready = false;
 			m_monitor.notify();

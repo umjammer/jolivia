@@ -37,30 +37,30 @@ public class RtspLoggingHandler extends SimpleChannelHandler
 	private static final Logger LOGGER = Logger.getLogger(RtspLoggingHandler.class.getName());
 
 	@Override
-	public void channelConnected(final ChannelHandlerContext ctx, final ChannelStateEvent e) throws Exception
+	public void channelConnected(ChannelHandlerContext ctx, ChannelStateEvent e) throws Exception
 	{
-		LOGGER.info("Client " + e.getChannel().getRemoteAddress() + " connected on " + e.getChannel().getLocalAddress());
+		logger.log(Level.INFO, "Client " + e.getChannel().getRemoteAddress() + " connected on " + e.getChannel().getLocalAddress());
 	}
 
 	@Override
-	public void messageReceived(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 	{
 		try
 		{
-			final HttpRequest req = (HttpRequest) evt.getMessage();
+			HttpRequest req = (HttpRequest) evt.getMessage();
 
-			final Level level = Level.FINE;
+			Level level = Level.FINE;
 			if(LOGGER.isLoggable(level))
 			{
-				final String content = req.getContent().toString(Charset.defaultCharset());
+				String content = req.getContent().toString(Charset.defaultCharset());
 
-				final StringBuilder s = new StringBuilder();
+				StringBuilder s = new StringBuilder();
 				s.append(">");
 				s.append(req.getMethod());
 				s.append(" ");
 				s.append(req.getUri());
 				s.append("\n");
-				for(final Map.Entry<String, String> header : req.headers())
+				for(Map.Entry<String, String> header : req.headers())
 				{
 					s.append("  ");
 					s.append(header.getKey());
@@ -72,29 +72,29 @@ public class RtspLoggingHandler extends SimpleChannelHandler
 				LOGGER.log(Level.FINE, s.toString());
 			}
 		}
-		catch(final Exception e)
+		catch(Exception e)
 		{
-			e.printStackTrace();
+			logger.log(Level.ERROR, e.getMessage(), e);
 		}
 
 		super.messageReceived(ctx, evt);
 	}
 
 	@Override
-	public void writeRequested(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+	public void writeRequested(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 	{
-		final HttpResponse resp = (HttpResponse) evt.getMessage();
+		HttpResponse resp = (HttpResponse) evt.getMessage();
 
-		final Level level = Level.FINE;
+		Level level = Level.FINE;
 		if(LOGGER.isLoggable(level))
 		{
-			final StringBuilder s = new StringBuilder();
+			StringBuilder s = new StringBuilder();
 			s.append("<");
 			s.append(resp.getStatus().getCode());
 			s.append(" ");
 			s.append(resp.getStatus().getReasonPhrase());
 			s.append("\n");
-			for(final Map.Entry<String, String> header : resp.headers())
+			for(Map.Entry<String, String> header : resp.headers())
 			{
 				s.append("  ");
 				s.append(header.getKey());

@@ -21,7 +21,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
@@ -44,12 +44,9 @@ import org.dyndns.jkiddo.service.dmap.Util;
 import org.jboss.netty.bootstrap.ConnectionlessBootstrap;
 import org.jboss.netty.buffer.ChannelBuffers;
 import org.jboss.netty.channel.Channel;
-import org.jboss.netty.channel.ChannelFuture;
-import org.jboss.netty.channel.ChannelFutureListener;
 import org.jboss.netty.channel.ChannelHandler;
 import org.jboss.netty.channel.ChannelHandlerContext;
 import org.jboss.netty.channel.ChannelPipeline;
-import org.jboss.netty.channel.ChannelPipelineFactory;
 import org.jboss.netty.channel.ChannelStateEvent;
 import org.jboss.netty.channel.Channels;
 import org.jboss.netty.channel.FixedReceiveBufferSizePredictorFactory;
@@ -67,8 +64,7 @@ import org.jboss.netty.handler.codec.http.HttpResponse;
 import org.jboss.netty.handler.codec.rtsp.RtspResponseStatuses;
 import org.jboss.netty.handler.codec.rtsp.RtspVersions;
 import org.jboss.netty.handler.execution.ExecutionHandler;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 /**
  * Handles the configuration, creation and destruction of RTP channels.
@@ -85,14 +81,14 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 	 * <p>
 	 * For RAOP/AirTunes, {@code <protocol>} is always {@code RTP/AVP/UDP}.
 	 */
-	private static Pattern s_pattern_transportOption = Pattern.compile("^([A-Za-z0-9_-]+)(=(.*))?$");
+	private static final Pattern s_pattern_transportOption = Pattern.compile("^([A-Za-z0-9_-]+)(=(.*))?$");
 
 	/**
 	 * SET_PARAMETER syntax. Format is <br>
 	 * {@code <parameter>: <value>}
 	 * <p>
 	 */
-	private static Pattern s_pattern_parameter = Pattern.compile("^([A-Za-z0-9_-]+): *(.*)$");
+	private static final Pattern s_pattern_parameter = Pattern.compile("^([A-Za-z0-9_-]+): *(.*)$");
 
 	/**
 	 * SDP line. Format is <br>
@@ -100,7 +96,7 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 	 * <attribute>=<value>
 	 * }
 	 */
-	private static Pattern s_pattern_sdp_line = Pattern.compile("^([a-z])=(.*)$");
+	private static final Pattern s_pattern_sdp_line = Pattern.compile("^([a-z])=(.*)$");
 
 	/**
 	 * SDP attribute {@code m}. Format is <br>
@@ -110,7 +106,7 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 	 * <p>
 	 * RAOP/AirTunes always required {@code <media>=audio, <transport>=RTP/AVP} and only a single format is allowed. The port is ignored.
 	 */
-	private static Pattern s_pattern_sdp_m = Pattern.compile("^audio ([^ ]+) RTP/AVP ([0-9]+)$");
+	private static final Pattern s_pattern_sdp_m = Pattern.compile("^audio ([^ ]+) RTP/AVP ([0-9]+)$");
 
 	/**
 	 * SDP attribute {@code a}. Format is <br>
@@ -128,24 +124,24 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 	 */
 	// private static Pattern s_pattern_sdp_a = Pattern.compile("^([a-z]+):(.*)$");
 	// Added min-latency and max-latency tollerence
-	private static Pattern s_pattern_sdp_a = Pattern.compile("^([a-z]+.?[a-z]+):(.*)$");
+	private static final Pattern s_pattern_sdp_a = Pattern.compile("^([a-z]+.?[a-z]+):(.*)$");
 	/**
 	 * SDP {@code a} attribute {@code rtpmap}. Format is <br>
 	 * {@code <format> <encoding>} for RAOP/AirTunes instead of {@code <format> <encoding>/<clock rate>}.
 	 * <p>
 	 * RAOP/AirTunes always uses encoding {@code AppleLossless}
 	 */
-	private static Pattern s_pattern_sdp_a_rtpmap = Pattern.compile("^([0-9]+) (.*)$");
+	private static final Pattern s_pattern_sdp_a_rtpmap = Pattern.compile("^([0-9]+) (.*)$");
 
 	/**
 	 * The RTP channel type
 	 */
-	static enum RaopRtpChannelType
+    enum RaopRtpChannelType
 	{
 		Audio, Control, Timing
-	};
+	}
 
-	private static final String HeaderTransport = "Transport";
+    private static final String HeaderTransport = "Transport";
 	private static final String HeaderSession = "Session";
 
 	/**
@@ -154,7 +150,7 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 	private class RaopRtpInputToAudioRouterUpstreamHandler extends SimpleChannelUpstreamHandler
 	{
 		@Override
-		public void messageReceived(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+		public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 		{
 			/* Get audio channel from the enclosing RaopAudioHandler */
 			Channel audioChannel;
@@ -176,9 +172,9 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 	private class RaopRtpAudioToOutputRouterDownstreamHandler extends SimpleChannelDownstreamHandler
 	{
 		@Override
-		public void writeRequested(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+		public void writeRequested(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 		{
-			final RaopRtpPacket packet = (RaopRtpPacket) evt.getMessage();
+			RaopRtpPacket packet = (RaopRtpPacket) evt.getMessage();
 
 			/* Get control and timing channel from the enclosing RaopAudioHandler */
 			Channel controlChannel;
@@ -212,17 +208,15 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 	public class RaopRtpAudioEnqueueHandler extends SimpleChannelUpstreamHandler
 	{
 		@Override
-		public void messageReceived(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+		public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 		{
-			if(!(evt.getMessage() instanceof RaopRtpPacket.Audio))
+			if(!(evt.getMessage() instanceof RaopRtpPacket.Audio audioPacket))
 			{
 				super.messageReceived(ctx, evt);
 				return;
 			}
 
-			final RaopRtpPacket.Audio audioPacket = (RaopRtpPacket.Audio) evt.getMessage();
-
-			/* Get audio output queue from the enclosing RaopAudioHandler */
+            /* Get audio output queue from the enclosing RaopAudioHandler */
 			AudioOutputQueue audioOutputQueue;
 			synchronized(RaopAudioHandler.this)
 			{
@@ -231,15 +225,15 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 
 			if(audioOutputQueue != null)
 			{
-				final byte[] samples = new byte[audioPacket.getPayload().capacity()];
+				byte[] samples = new byte[audioPacket.getPayload().capacity()];
 				audioPacket.getPayload().getBytes(0, samples);
 				m_audioOutputQueue.enqueue(audioPacket.getTimeStamp(), samples);
 				if(LOGGER.isTraceEnabled())
-					LOGGER.trace("Packet with sequence " + audioPacket.getSequence() + " for playback at " + audioPacket.getTimeStamp() + " submitted to audio output queue");
+                    LOGGER.trace("Packet with sequence {} for playback at {} submitted to audio output queue", audioPacket.getSequence(), audioPacket.getTimeStamp());
 			}
 			else
 			{
-				LOGGER.warn("No audio queue available, dropping packet");
+				logger.log(Level.WARNING, "No audio queue available, dropping packet");
 			}
 
 			super.messageReceived(ctx, evt);
@@ -288,7 +282,7 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 	 * @param rtpExecutorService
 	 * @param channelExecutionHandler
 	 */
-	public RaopAudioHandler(final ExecutorService rtpExecutorService, final ExecutionHandler channelExecutionHandler, final IPlayingInformation playingInformation)
+	public RaopAudioHandler(ExecutorService rtpExecutorService, ExecutionHandler channelExecutionHandler, IPlayingInformation playingInformation)
 	{
 		m_rtpExecutorService = rtpExecutorService;
 		this.channelExecutionHandler = channelExecutionHandler;
@@ -320,9 +314,9 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 	}
 
 	@Override
-	public void channelClosed(final ChannelHandlerContext ctx, final ChannelStateEvent evt) throws Exception
+	public void channelClosed(ChannelHandlerContext ctx, ChannelStateEvent evt) throws Exception
 	{
-		LOGGER.info("RTSP connection was shut down, closing RTP channels and audio output queue");
+		logger.log(Level.INFO, "RTSP connection was shut down, closing RTP channels and audio output queue");
 
 		synchronized(this)
 		{
@@ -333,10 +327,10 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 	}
 
 	@Override
-	public void messageReceived(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 	{
-		final HttpRequest req = (HttpRequest) evt.getMessage();
-		final HttpMethod method = req.getMethod();
+		HttpRequest req = (HttpRequest) evt.getMessage();
+		HttpMethod method = req.getMethod();
 
 		if(RaopRtspMethods.ANNOUNCE.equals(method))
 		{
@@ -386,7 +380,7 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 	 * <li>{@link RaopRtpAudioAlacDecodeHandler}
 	 * </ul>
 	 */
-	public synchronized void announceReceived(final ChannelHandlerContext ctx, final HttpRequest req) throws Exception
+	public synchronized void announceReceived(ChannelHandlerContext ctx, HttpRequest req) throws Exception
 	{
 		/* ANNOUNCE must contain stream information in SDP format */
 		if(!req.headers().contains(HttpHeaders.CONTENT_TYPE))
@@ -397,7 +391,7 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 		reset();
 
 		/* Get SDP stream information */
-		final String dsp = req.getContent().toString(Charset.forName("ASCII")).replace("\r", "");
+		String dsp = req.getContent().toString(StandardCharsets.US_ASCII).replace("\r", "");
 
 		SecretKey aesKey = null;
 		IvParameterSpec aesIv = null;
@@ -406,76 +400,70 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 		int descriptionFormatIndex = -1;
 		String[] formatOptions = null;
 
-		for(final String line : dsp.split("\n"))
+		for(String line : dsp.split("\n"))
 		{
 			/* Split SDP line into attribute and setting */
-			final Matcher line_matcher = s_pattern_sdp_line.matcher(line);
+			Matcher line_matcher = s_pattern_sdp_line.matcher(line);
 			if(!line_matcher.matches())
 				throw new ProtocolException("Cannot parse SDP line " + line);
-			final char attribute = line_matcher.group(1).charAt(0);
-			final String setting = line_matcher.group(2);
+			char attribute = line_matcher.group(1).charAt(0);
+			String setting = line_matcher.group(2);
 
 			/* Handle attributes */
 			switch(attribute)
 			{
 				case 'm':
 					/* Attribute m. Maps an audio format index to a stream */
-					final Matcher m_matcher = s_pattern_sdp_m.matcher(setting);
+					Matcher m_matcher = s_pattern_sdp_m.matcher(setting);
 					if(!m_matcher.matches())
 						throw new ProtocolException("Cannot parse SDP " + attribute + "'s setting " + setting);
-					audioFormatIndex = Integer.valueOf(m_matcher.group(2));
+					audioFormatIndex = Integer.parseInt(m_matcher.group(2));
 					break;
 
 				case 'a':
 					/* Attribute a. Defines various session properties */
-					final Matcher a_matcher = s_pattern_sdp_a.matcher(setting);
+					Matcher a_matcher = s_pattern_sdp_a.matcher(setting);
 					if(!a_matcher.matches())
 						throw new ProtocolException("Cannot parse SDP " + attribute + "'s setting " + setting);
-					final String key = a_matcher.group(1);
-					final String value = a_matcher.group(2);
+					String key = a_matcher.group(1);
+					String value = a_matcher.group(2);
 
-					if("rtpmap".equals(key))
-					{
-						/* Sets the decoder for an audio format index */
-						final Matcher a_rtpmap_matcher = s_pattern_sdp_a_rtpmap.matcher(value);
-						if(!a_rtpmap_matcher.matches())
-							throw new ProtocolException("Cannot parse SDP " + attribute + "'s rtpmap entry " + value);
+                    switch (key) {
+                        case "rtpmap" -> {
+                            /* Sets the decoder for an audio format index */
+                            Matcher a_rtpmap_matcher = s_pattern_sdp_a_rtpmap.matcher(value);
+                            if (!a_rtpmap_matcher.matches())
+                                throw new ProtocolException("Cannot parse SDP " + attribute + "'s rtpmap entry " + value);
 
-						final int formatIdx = Integer.parseInt(a_rtpmap_matcher.group(1));
-						final String format = a_rtpmap_matcher.group(2);
-						if("AppleLossless".equals(format))
-							alacFormatIndex = formatIdx;
-					}
-					else if("fmtp".equals(key))
-					{
-						/* Sets the decoding parameters for a audio format index */
-						final String[] parts = value.split(" ");
-						if(parts.length > 0)
-							descriptionFormatIndex = Integer.valueOf(parts[0]);
-						if(parts.length > 1)
-							formatOptions = Arrays.copyOfRange(parts, 1, parts.length);
-					}
-					else if("rsaaeskey".equals(key))
-					{
-						/*
-						 * Sets the AES key required to decrypt the audio data. The key is encrypted wih the AirTunes private key
-						 */
-						byte[] aesKeyRaw;
+                            int formatIdx = Integer.parseInt(a_rtpmap_matcher.group(1));
+                            String format = a_rtpmap_matcher.group(2);
+                            if ("AppleLossless".equals(format))
+                                alacFormatIndex = formatIdx;
+                        }
+                        case "fmtp" -> {
+                            /* Sets the decoding parameters for a audio format index */
+                            String[] parts = value.split(" ");
+                            if (parts.length > 0)
+                                descriptionFormatIndex = Integer.parseInt(parts[0]);
+                            if (parts.length > 1)
+                                formatOptions = Arrays.copyOfRange(parts, 1, parts.length);
+                        }
+                        case "rsaaeskey" -> {
+                            /*
+                             * Sets the AES key required to decrypt the audio data. The key is encrypted wih the AirTunes private key
+                             */
+                            byte[] aesKeyRaw;
 
-						m_rsaPkCS1OaepCipher.init(Cipher.DECRYPT_MODE, AirTunesCrytography.PrivateKey);
-						aesKeyRaw = m_rsaPkCS1OaepCipher.doFinal(Base64.decodeUnpadded(value));
+                            m_rsaPkCS1OaepCipher.init(Cipher.DECRYPT_MODE, AirTunesCrytography.PrivateKey);
+                            aesKeyRaw = m_rsaPkCS1OaepCipher.doFinal(Base64.decodeUnpadded(value));
 
-						aesKey = new SecretKeySpec(aesKeyRaw, "AES");
-					}
-					else if("aesiv".equals(key))
-					{
-						/* Sets the AES initialization vector */
-						aesIv = new IvParameterSpec(Base64.decodeUnpadded(value));
-					}
-					else
-					{
-						LOGGER.info("Key " + key + " was unmapped");
-					}
+                            aesKey = new SecretKeySpec(aesKeyRaw, "AES");
+                        }
+                        case "aesiv" ->
+                            /* Sets the AES initialization vector */
+                                aesIv = new IvParameterSpec(Base64.decodeUnpadded(value));
+                        case null, default -> logger.log(Level.INFO, "Key {} was unmapped", key);
+                    }
 					break;
 
 				default:
@@ -503,7 +491,7 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 			m_decryptionHandler = new RaopRtpAudioDecryptionHandler(aesKey, aesIv);
 
 		/* Create an ALAC decoder. The ALAC decoder is our stream information provider */
-		final RaopRtpAudioAlacDecodeHandler handler = new RaopRtpAudioAlacDecodeHandler(formatOptions);
+		RaopRtpAudioAlacDecodeHandler handler = new RaopRtpAudioAlacDecodeHandler(formatOptions);
 		m_audioStreamInformationProvider = handler;
 		m_audioDecodeHandler = handler;
 
@@ -516,92 +504,88 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 		/* Create retransmit request handler using the audio output queue as time source */
 		m_resendRequestHandler = new RaopRtpRetransmitRequestHandler(m_audioStreamInformationProvider, m_audioOutputQueue);
 
-		final HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.OK);
+		HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.OK);
 		ctx.getChannel().write(response);
 	}
 
 	/**
 	 * Handles SETUP requests and creates the audio, control and timing RTP channels
 	 */
-	public synchronized void setupReceived(final ChannelHandlerContext ctx, final HttpRequest req) throws ProtocolException
+	public synchronized void setupReceived(ChannelHandlerContext ctx, HttpRequest req) throws ProtocolException
 	{
 		/* Request must contain a Transport header */
 		if(!req.headers().contains(HeaderTransport))
 			throw new ProtocolException("No Transport header");
 
 		/* Split Transport header into individual options and prepare reponse options list */
-		final Deque<String> requestOptions = new java.util.LinkedList<>(Arrays.asList(req.headers().get(HeaderTransport).split(";")));
-		final List<String> responseOptions = new java.util.LinkedList<>();
+		Deque<String> requestOptions = new java.util.LinkedList<>(Arrays.asList(req.headers().get(HeaderTransport).split(";")));
+		List<String> responseOptions = new java.util.LinkedList<>();
 
 		/* Transport header. Protocol must be RTP/AVP/UDP */
-		final String requestProtocol = requestOptions.removeFirst();
+		String requestProtocol = requestOptions.removeFirst();
 		if(!"RTP/AVP/UDP".equals(requestProtocol))
 			throw new ProtocolException("Transport protocol must be RTP/AVP/UDP, but was " + requestProtocol);
 		responseOptions.add(requestProtocol);
 
 		/* Parse incoming transport options and build response options */
-		for(final String requestOption : requestOptions)
+		for(String requestOption : requestOptions)
 		{
 			/* Split option into key and value */
-			final Matcher m_transportOption = s_pattern_transportOption.matcher(requestOption);
+			Matcher m_transportOption = s_pattern_transportOption.matcher(requestOption);
 			if(!m_transportOption.matches())
 				throw new ProtocolException("Cannot parse Transport option " + requestOption);
-			final String key = m_transportOption.group(1);
-			final String value = m_transportOption.group(3);
+			String key = m_transportOption.group(1);
+			String value = m_transportOption.group(3);
 
-			if("interleaved".equals(key))
-			{
-				/* Probably means that two channels are interleaved in the stream. Included in the response options */
-				if(!"0-1".equals(value))
-					throw new ProtocolException("Unsupported Transport option, interleaved must be 0-1 but was " + value);
-				responseOptions.add("interleaved=0-1");
-			}
-			else if("mode".equals(key))
-			{
-				/* Means the we're supposed to receive audio data, not send it. Included in the response options */
-				if(!"record".equals(value))
-					throw new ProtocolException("Unsupported Transport option, mode must be record but was " + value);
-				responseOptions.add("mode=record");
-			}
-			else if("control_port".equals(key))
-			{
-				/* Port number of the client's control socket. Response includes port number of *our* control port */
-				final int clientControlPort = Integer.parseInt(value);
-				m_controlChannel = createRtpChannel(substitutePort((InetSocketAddress) ctx.getChannel().getLocalAddress(), 0), substitutePort((InetSocketAddress) ctx.getChannel().getRemoteAddress(), clientControlPort), RaopRtpChannelType.Control);
-				LOGGER.info("Launched RTP control service on " + m_controlChannel.getLocalAddress());
-				responseOptions.add("control_port=" + ((InetSocketAddress) m_controlChannel.getLocalAddress()).getPort());
-			}
-			else if("timing_port".equals(key))
-			{
-				/* Port number of the client's timing socket. Response includes port number of *our* timing port */
-				final int clientTimingPort = Integer.parseInt(value);
-				m_timingChannel = createRtpChannel(substitutePort((InetSocketAddress) ctx.getChannel().getLocalAddress(), 0), substitutePort((InetSocketAddress) ctx.getChannel().getRemoteAddress(), clientTimingPort), RaopRtpChannelType.Timing);
-				LOGGER.info("Launched RTP timing service on " + m_timingChannel.getLocalAddress());
-				responseOptions.add("timing_port=" + ((InetSocketAddress) m_timingChannel.getLocalAddress()).getPort());
-			}
-			else
-			{
-				/* Ignore unknown options */
-				responseOptions.add(requestOption);
-			}
+            switch (key) {
+                case "interleaved" -> {
+                    /* Probably means that two channels are interleaved in the stream. Included in the response options */
+                    if (!"0-1".equals(value))
+                        throw new ProtocolException("Unsupported Transport option, interleaved must be 0-1 but was " + value);
+                    responseOptions.add("interleaved=0-1");
+                }
+                case "mode" -> {
+                    /* Means the we're supposed to receive audio data, not send it. Included in the response options */
+                    if (!"record".equals(value))
+                        throw new ProtocolException("Unsupported Transport option, mode must be record but was " + value);
+                    responseOptions.add("mode=record");
+                }
+                case "control_port" -> {
+                    /* Port number of the client's control socket. Response includes port number of *our* control port */
+                    int clientControlPort = Integer.parseInt(value);
+                    m_controlChannel = createRtpChannel(substitutePort((InetSocketAddress) ctx.getChannel().getLocalAddress(), 0), substitutePort((InetSocketAddress) ctx.getChannel().getRemoteAddress(), clientControlPort), RaopRtpChannelType.Control);
+                    logger.log(Level.INFO, "Launched RTP control service on {}", m_controlChannel.getLocalAddress());
+                    responseOptions.add("control_port=" + ((InetSocketAddress) m_controlChannel.getLocalAddress()).getPort());
+                }
+                case "timing_port" -> {
+                    /* Port number of the client's timing socket. Response includes port number of *our* timing port */
+                    int clientTimingPort = Integer.parseInt(value);
+                    m_timingChannel = createRtpChannel(substitutePort((InetSocketAddress) ctx.getChannel().getLocalAddress(), 0), substitutePort((InetSocketAddress) ctx.getChannel().getRemoteAddress(), clientTimingPort), RaopRtpChannelType.Timing);
+                    logger.log(Level.INFO, "Launched RTP timing service on {}", m_timingChannel.getLocalAddress());
+                    responseOptions.add("timing_port=" + ((InetSocketAddress) m_timingChannel.getLocalAddress()).getPort());
+                }
+                case null, default ->
+                    /* Ignore unknown options */
+                        responseOptions.add(requestOption);
+            }
 		}
 
 		/* Create audio socket and include it's port in our response */
 		m_audioChannel = createRtpChannel(substitutePort((InetSocketAddress) ctx.getChannel().getLocalAddress(), 0), null, RaopRtpChannelType.Audio);
-		LOGGER.info("Launched RTP audio service on " + m_audioChannel.getLocalAddress());
+        logger.log(Level.INFO, "Launched RTP audio service on {}", m_audioChannel.getLocalAddress());
 		responseOptions.add("server_port=" + ((InetSocketAddress) m_audioChannel.getLocalAddress()).getPort());
 
 		/* Build response options string */
-		final StringBuilder transportResponseBuilder = new StringBuilder();
-		for(final String responseOption : responseOptions)
+		StringBuilder transportResponseBuilder = new StringBuilder();
+		for(String responseOption : responseOptions)
 		{
-			if(transportResponseBuilder.length() > 0)
+			if(!transportResponseBuilder.isEmpty())
 				transportResponseBuilder.append(";");
 			transportResponseBuilder.append(responseOption);
 		}
 
 		/* Send response */
-		final HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.OK);
+		HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.OK);
 		response.headers().add(HeaderTransport, transportResponseBuilder.toString());
 		response.headers().add(HeaderSession, "DEADBEEEF");
 		ctx.getChannel().write(response);
@@ -610,52 +594,48 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 	/**
 	 * Handles RECORD request. We did all the work during ANNOUNCE and SETUP, so there's nothing more to do. iTunes reports the initial RTP sequence and playback time here, which would actually be helpful. But iOS doesn't, so we ignore it all together.
 	 */
-	public synchronized void recordReceived(final ChannelHandlerContext ctx) throws Exception
+	public synchronized void recordReceived(ChannelHandlerContext ctx) throws Exception
 	{
 		if(m_audioStreamInformationProvider == null)
 			throw new ProtocolException("Audio stream not configured, cannot start recording");
 
-		LOGGER.info("Client started streaming");
+		logger.log(Level.INFO, "Client started streaming");
 
-		final HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.OK);
+		HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.OK);
 		ctx.getChannel().write(response);
 	}
 
 	/**
 	 * Handle FLUSH requests. iTunes reports the last RTP sequence and playback time here, which would actually be helpful. But iOS doesn't, so we ignore it all together.
 	 */
-	private synchronized void flushReceived(final ChannelHandlerContext ctx)
+	private synchronized void flushReceived(ChannelHandlerContext ctx)
 	{
 		if(m_audioOutputQueue != null)
 			m_audioOutputQueue.flush();
 
-		LOGGER.info("Client paused streaming, flushed audio output queue");
+		logger.log(Level.INFO, "Client paused streaming, flushed audio output queue");
 
-		final HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.OK);
+		HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.OK);
 		ctx.getChannel().write(response);
 	}
 
 	/**
 	 * Handle TEARDOWN requests.
 	 */
-	private synchronized void teardownReceived(final ChannelHandlerContext ctx)
+	private synchronized void teardownReceived(ChannelHandlerContext ctx)
 	{
-		final HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.OK);
+		HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.OK);
 		ctx.getChannel().setReadable(false);
-		ctx.getChannel().write(response).addListener(new ChannelFutureListener() {
-			@Override
-			public void operationComplete(final ChannelFuture future) throws Exception
-			{
-				future.getChannel().close();
-				LOGGER.info("RTSP connection closed after client initiated teardown");
-			}
-		});
+		ctx.getChannel().write(response).addListener(future -> {
+            future.getChannel().close();
+            logger.log(Level.INFO, "RTSP connection closed after client initiated teardown");
+        });
 	}
 
 	/**
 	 * Handle SET_PARAMETER request. Currently only {@code volume} is supported
 	 */
-	public synchronized void setParameterReceived(final ChannelHandlerContext ctx, final HttpRequest req) throws ProtocolException
+	public synchronized void setParameterReceived(ChannelHandlerContext ctx, HttpRequest req) throws ProtocolException
 	{
 		/* Body in ASCII encoding with unix newlines */
 
@@ -665,44 +645,44 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 			{
 				playingInformation.notify(ImageIO.read(new ByteArrayInputStream(req.getContent().array())));
 			}
-			catch(final IOException e)
+			catch(IOException e)
 			{
-				LOGGER.debug(e.getMessage(), e);
+				logger.log(Level.DEBUG, e.getMessage(), e);
 			}
 		}
 		else if(req.headers().get(HttpHeaders.CONTENT_TYPE) != null && req.headers().get(HttpHeaders.CONTENT_TYPE).equalsIgnoreCase(Util.APPLICATION_X_DMAP_TAGGED))
 		{
 			try
 			{
-				final DmapInputStream stream = new DmapInputStream(new ByteArrayInputStream(req.getContent().array()));
+				DmapInputStream stream = new DmapInputStream(new ByteArrayInputStream(req.getContent().array()));
 				playingInformation.notify((ListingItem)stream.getChunk());
 				stream.close();
 			}
-			catch(final IOException e)
+			catch(IOException e)
 			{
-				e.printStackTrace();
+				logger.log(Level.ERROR, e.getMessage(), e);
 			}
-			catch(final ProtocolViolationException e)
+			catch(ProtocolViolationException e)
 			{
-				e.printStackTrace();
+				logger.log(Level.ERROR, e.getMessage(), e);
 			}
 		}
 		else if(req.headers().get(HttpHeaders.CONTENT_TYPE) != null && req.headers().get(HttpHeaders.CONTENT_TYPE).equalsIgnoreCase("text/parameters"))
 		{
-			final String body = req.getContent().toString(Charset.forName("ASCII")).replace("\r", "");
+			String body = req.getContent().toString(StandardCharsets.US_ASCII).replace("\r", "");
 
 			/* Handle parameters */
-			for(final String line : body.split("\n"))
+			for(String line : body.split("\n"))
 			{
 				try
 				{
 					/* Split parameter into name and value */
-					final Matcher m_parameter = s_pattern_parameter.matcher(line);
+					Matcher m_parameter = s_pattern_parameter.matcher(line);
 					if(!m_parameter.matches())
 						throw new ProtocolException("Cannot parse line " + line);
 
-					final String name = m_parameter.group(1);
-					final String value = m_parameter.group(2);
+					String name = m_parameter.group(1);
+					String value = m_parameter.group(2);
 
 					/* Set output gain */
 					if (m_audioOutputQueue != null && "volume".equals(name)) {
@@ -710,7 +690,7 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 					}
 
 				}
-				catch(final Throwable e)
+				catch(Throwable e)
 				{
 					throw new ProtocolException("Unable to parse line " + line);
 				}
@@ -722,9 +702,9 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 		}
 		else
 		{
-			LOGGER.warn("Unknown content type: " + req.headers().get(HttpHeaders.CONTENT_TYPE));
+            logger.log(Level.WARNING, "Unknown content type: {}", req.headers().get(HttpHeaders.CONTENT_TYPE));
 		}
-		final HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.OK);
+		HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.OK);
 		ctx.getChannel().write(response);
 
 	}
@@ -732,9 +712,9 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 	/**
 	 * Handle GET_PARAMETER request. Currently only {@code volume} is supported
 	 */
-	public synchronized void getParameterReceived(final ChannelHandlerContext ctx)
+	public synchronized void getParameterReceived(ChannelHandlerContext ctx)
 	{
-		final StringBuilder body = new StringBuilder();
+		StringBuilder body = new StringBuilder();
 
 		if(m_audioOutputQueue != null)
 		{
@@ -744,8 +724,8 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 			body.append("\r\n");
 		}
 
-		final HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.OK);
-		response.setContent(ChannelBuffers.wrappedBuffer(body.toString().getBytes(Charset.forName("ASCII"))));
+		HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.OK);
+		response.setContent(ChannelBuffers.wrappedBuffer(body.toString().getBytes(StandardCharsets.US_ASCII)));
 		ctx.getChannel().write(response);
 	}
 
@@ -760,10 +740,10 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 	 *            channel type. Determines which handlers are put into the pipeline
 	 * @return open data-gram channel
 	 */
-	private Channel createRtpChannel(final SocketAddress local, final SocketAddress remote, final RaopRtpChannelType channelType)
+	private Channel createRtpChannel(SocketAddress local, SocketAddress remote, RaopRtpChannelType channelType)
 	{
 		/* Create bootstrap helper for a data-gram socket using NIO */
-		final ConnectionlessBootstrap bootstrap = new ConnectionlessBootstrap(new NioDatagramChannelFactory(m_rtpExecutorService));
+		ConnectionlessBootstrap bootstrap = new ConnectionlessBootstrap(new NioDatagramChannelFactory(m_rtpExecutorService));
 
 		/*
 		 * Set the buffer size predictor to 1500 bytes to ensure that received packets will fit into the buffer. Packets are truncated if they are larger than that!
@@ -774,42 +754,38 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 		bootstrap.setOption("receiveBufferSize", 1024 * 1024);
 
 		/* Set pipeline factory for the RTP channel */
-		bootstrap.setPipelineFactory(new ChannelPipelineFactory() {
-			@Override
-			public ChannelPipeline getPipeline() throws Exception
-			{
-				final ChannelPipeline pipeline = Channels.pipeline();
+		bootstrap.setPipelineFactory(() -> {
+            ChannelPipeline pipeline = Channels.pipeline();
 
-				pipeline.addLast("executionHandler", channelExecutionHandler);
-				pipeline.addLast("exceptionLogger", m_exceptionLoggingHandler);
-				pipeline.addLast("decoder", m_decodeHandler);
-				pipeline.addLast("encoder", m_encodeHandler);
-				/*
-				 * We pretend that all communication takes place on the audio channel, and simply re-route packets from and to the control and timing channels
-				 */
-				if(!channelType.equals(RaopRtpChannelType.Audio))
-				{
-					pipeline.addLast("inputToAudioRouter", m_inputToAudioRouterDownstreamHandler);
-					/* Must come *after* the router, otherwise incoming packets are logged twice */
-					pipeline.addLast("packetLogger", m_packetLoggingHandler);
-				}
-				else
-				{
-					/* Must come *before* the router, otherwise outgoing packets are logged twice */
-					pipeline.addLast("packetLogger", m_packetLoggingHandler);
-					pipeline.addLast("audioToOutputRouter", m_audioToOutputRouterUpstreamHandler);
-					pipeline.addLast("timing", m_timingHandler);
-					pipeline.addLast("resendRequester", m_resendRequestHandler);
-					if(m_decryptionHandler != null)
-						pipeline.addLast("decrypt", m_decryptionHandler);
-					if(m_audioDecodeHandler != null)
-						pipeline.addLast("audioDecode", m_audioDecodeHandler);
-					pipeline.addLast("enqueue", m_audioEnqueueHandler);
-				}
+            pipeline.addLast("executionHandler", channelExecutionHandler);
+            pipeline.addLast("exceptionLogger", m_exceptionLoggingHandler);
+            pipeline.addLast("decoder", m_decodeHandler);
+            pipeline.addLast("encoder", m_encodeHandler);
+            /*
+             * We pretend that all communication takes place on the audio channel, and simply re-route packets from and to the control and timing channels
+             */
+            if(!channelType.equals(RaopRtpChannelType.Audio))
+            {
+                pipeline.addLast("inputToAudioRouter", m_inputToAudioRouterDownstreamHandler);
+                /* Must come *after* the router, otherwise incoming packets are logged twice */
+                pipeline.addLast("packetLogger", m_packetLoggingHandler);
+            }
+            else
+            {
+                /* Must come *before* the router, otherwise outgoing packets are logged twice */
+                pipeline.addLast("packetLogger", m_packetLoggingHandler);
+                pipeline.addLast("audioToOutputRouter", m_audioToOutputRouterUpstreamHandler);
+                pipeline.addLast("timing", m_timingHandler);
+                pipeline.addLast("resendRequester", m_resendRequestHandler);
+                if(m_decryptionHandler != null)
+                    pipeline.addLast("decrypt", m_decryptionHandler);
+                if(m_audioDecodeHandler != null)
+                    pipeline.addLast("audioDecode", m_audioDecodeHandler);
+                pipeline.addLast("enqueue", m_audioEnqueueHandler);
+            }
 
-				return pipeline;
-			}
-		});
+            return pipeline;
+        });
 
 		Channel channel = null;
 		boolean didThrow = true;
@@ -844,7 +820,7 @@ public class RaopAudioHandler extends SimpleChannelUpstreamHandler
 	 *            new port
 	 * @return socket address with port substitued
 	 */
-	private InetSocketAddress substitutePort(final InetSocketAddress address, final int port)
+	private InetSocketAddress substitutePort(InetSocketAddress address, int port)
 	{
 		/*
 		 * The more natural way of doing this would be new InetSocketAddress(address.getAddress(), port), but this leads to a JVM crash on Windows when the new socket address is used to connect() an NIO socket. According to http://stackoverflow.com/questions/1512578/jvm-crash-on-opening-a-return-socketchannel converting to address to a string first fixes the problem.

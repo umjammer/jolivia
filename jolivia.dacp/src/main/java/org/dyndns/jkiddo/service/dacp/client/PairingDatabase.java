@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,10 +7,11 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 package org.dyndns.jkiddo.service.dacp.client;
 
 import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -29,8 +30,8 @@ public class PairingDatabase implements IPairingDatabase
 {
 	public static final String NAME_OF_DB = "NAME_OF_DB";
 
-	private final String serviceguid = Util.toHex(new StringBuilder("Jolivia!").reverse().toString().getBytes("UTF-8"));
-	private final String randomPairCode = Util.toHex("Jolivia!".getBytes("UTF-8"));
+	private final String serviceguid = Util.toHex(new StringBuilder("Jolivia!").reverse().toString().getBytes(StandardCharsets.UTF_8));
+	private final String randomPairCode = Util.toHex("Jolivia!".getBytes(StandardCharsets.UTF_8));
 
 	private final DBI dbi;
 	private final PairingDatabaseCommands dbHandler;
@@ -61,13 +62,13 @@ public class PairingDatabase implements IPairingDatabase
 	private interface PairingDatabaseCommands
 	{
 		@SqlUpdate("CREATE TABLE IF NOT EXISTS " + TABLE_PAIR + " (" + FIELD_PAIR_SERVICENAME + " text primary key, " + FIELD_PAIR_GUID + " text)")
-		public void createTable();
+        void createTable();
 
 		@SqlUpdate("insert or replace into " + TABLE_PAIR + " (" + FIELD_PAIR_SERVICENAME + "," + FIELD_PAIR_GUID + ") VALUES (:" + FIELD_PAIR_SERVICENAME + ", :" + FIELD_PAIR_GUID + ")")
-		public void updateEntry(@Bind(FIELD_PAIR_SERVICENAME) String serviceName, @Bind(FIELD_PAIR_GUID) String guid);
+        void updateEntry(@Bind(FIELD_PAIR_SERVICENAME) String serviceName, @Bind(FIELD_PAIR_GUID) String guid);
 
-		@SqlQuery("select " + FIELD_PAIR_GUID + " from " + TABLE_PAIR + " where " + FIELD_PAIR_SERVICENAME + " = :" + FIELD_PAIR_SERVICENAME + "")
-		public String getCode(@Bind(FIELD_PAIR_SERVICENAME) String servicename);
+		@SqlQuery("select " + FIELD_PAIR_GUID + " from " + TABLE_PAIR + " where " + FIELD_PAIR_SERVICENAME + " = :" + FIELD_PAIR_SERVICENAME)
+        String getCode(@Bind(FIELD_PAIR_SERVICENAME) String servicename);
 	}
 
 	@Override

@@ -1,5 +1,6 @@
 package org.dyndns.jkiddo.service.daap.client;
 
+import java.lang.System.Logger.Level;
 import java.net.ConnectException;
 import java.net.Inet6Address;
 import java.net.InetAddress;
@@ -20,12 +21,10 @@ import org.dyndns.jkiddo.service.dacp.client.ITouchRemoteResource;
 import org.dyndns.jkiddo.service.dacp.client.TouchRemoteResource;
 import org.dyndns.jkiddo.service.dmap.Util;
 import org.dyndns.jkiddo.zeroconf.IZeroconfManager;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 public class UnpairedRemoteCrawler implements IDiscoverer {
-	private static final Logger LOGGER = LoggerFactory
-			.getLogger(UnpairedRemoteCrawler.class);
+	private static final Logger logger = System.getLogger(UnpairedRemoteCrawler.class.getName());
 
 	public static final String SERVICE_PORT_NAME = "SERVICE_PORT_NAME";
 
@@ -37,9 +36,9 @@ public class UnpairedRemoteCrawler implements IDiscoverer {
 	private final String serviceGuid;
 
 	@Inject
-	public UnpairedRemoteCrawler(final IZeroconfManager mDNS,
-			final IClientSessionListener clientSessionListener,
-			@Named(SERVICE_PORT_NAME) final Integer port, @Named(Util.APPLICATION_NAME) final String name) {
+	public UnpairedRemoteCrawler(IZeroconfManager mDNS,
+                                 IClientSessionListener clientSessionListener,
+                                 @Named(SERVICE_PORT_NAME) Integer port, @Named(Util.APPLICATION_NAME) String name) {
 		this.mDNS = mDNS;
 		this.port = port;
 		this.serviceGuid = Util.toServiceGuid(name);
@@ -50,22 +49,20 @@ public class UnpairedRemoteCrawler implements IDiscoverer {
 	}
 
 	@Override
-	public void serviceAdded(final ServiceEvent event) {
-		LOGGER.info("ADD: "
-				+ event.getDNS().getServiceInfo(event.getType(),
-						event.getName()));
+	public void serviceAdded(ServiceEvent event) {
+        logger.log(Level.INFO, "ADD: {}", event.getDNS().getServiceInfo(event.getType(),
+                event.getName()));
 	}
 
 	@Override
-	public void serviceRemoved(final ServiceEvent event) {
-		LOGGER.debug("REMOVE: " + event.getName());
+	public void serviceRemoved(ServiceEvent event) {
+        logger.log(Level.DEBUG, "REMOVE: {}", event.getName());
 	}
 
 	@Override
-	public void serviceResolved(final ServiceEvent event) {
-		LOGGER.info("ADD: "
-				+ event.getDNS().getServiceInfo(event.getType(),
-						event.getName()));
+	public void serviceResolved(ServiceEvent event) {
+        logger.log(Level.INFO, "ADD: {}", event.getDNS().getServiceInfo(event.getType(),
+                event.getName()));
 
 		try {
 			if (event.getInfo().getPort() != port
@@ -73,42 +70,39 @@ public class UnpairedRemoteCrawler implements IDiscoverer {
 
 				for (int i = 0; i < 10000; i++) {
 					try {
-						final String path = event.getInfo().getURLs("http")[0]
+						String path = event.getInfo().getURLs("http")[0]
 								+ "/pair?pairingcode="
 								+ TouchRemoteResource.expectedPairingCode(
 										i,
 										event.getInfo().getPropertyString(
 												"Pair")) + "&servicename="
 								+ serviceGuid;
-						final PairingContainer o = RequestHelper.requestParsed(path, false);
+						PairingContainer o = RequestHelper.requestParsed(path, false);
 						break;
-					} catch (final ConnectException e) {
+					} catch (ConnectException | SocketTimeoutException e) {
 						break;
-					} catch (final SocketTimeoutException e) {
-						break;
-					} catch (final Exception e) {
-						e.printStackTrace();
+					} catch (Exception e) {
+						logger.log(Level.ERROR, e.getMessage(), e);
 					}
 				}
 
-		} catch (final Exception e) {
-			e.printStackTrace();
+		} catch (Exception e) {
+			logger.log(Level.ERROR, e.getMessage(), e);
 		}
 	}
 
 	@Override
-	public void inetAddressAdded(final NetworkTopologyEvent event) {
-		final JmDNS mdns = event.getDNS();
-		final InetAddress address = event.getInetAddress();
-		LOGGER.info("Registered PairedRemoteDiscoverer @ "
-				+ address.getHostAddress());
+	public void inetAddressAdded(NetworkTopologyEvent event) {
+		JmDNS mdns = event.getDNS();
+		InetAddress address = event.getInetAddress();
+        logger.log(Level.INFO, "Registered PairedRemoteDiscoverer @ {}", address.getHostAddress());
 		mdns.addServiceListener(ITouchRemoteResource.TOUCH_REMOTE_CLIENT, this);
 		interfaces.put(mdns, address);
 	}
 
 	@Override
-	public void inetAddressRemoved(final NetworkTopologyEvent event) {
-		final JmDNS mdns = event.getDNS();
+	public void inetAddressRemoved(NetworkTopologyEvent event) {
+		JmDNS mdns = event.getDNS();
 		mdns.removeServiceListener(ITouchRemoteResource.TOUCH_REMOTE_CLIENT,
 				this);
 		mdns.unregisterAllServices();

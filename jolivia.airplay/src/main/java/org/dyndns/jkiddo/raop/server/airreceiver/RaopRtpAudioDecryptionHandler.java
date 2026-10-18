@@ -45,19 +45,18 @@ public class RaopRtpAudioDecryptionHandler extends OneToOneDecoder
 	 */
 	private final IvParameterSpec m_aesIv;
 
-	public RaopRtpAudioDecryptionHandler(final SecretKey aesKey, final IvParameterSpec aesIv)
+	public RaopRtpAudioDecryptionHandler(SecretKey aesKey, IvParameterSpec aesIv)
 	{
 		m_aesKey = aesKey;
 		m_aesIv = aesIv;
 	}
 
 	@Override
-	protected synchronized Object decode(final ChannelHandlerContext ctx, final Channel channel, final Object msg) throws Exception
+	protected synchronized Object decode(ChannelHandlerContext ctx, Channel channel, Object msg) throws Exception
 	{
-		if(msg instanceof RaopRtpPacket.Audio)
+		if(msg instanceof RaopRtpPacket.Audio audioPacket)
 		{
-			final RaopRtpPacket.Audio audioPacket = (RaopRtpPacket.Audio) msg;
-			final ChannelBuffer audioPayload = audioPacket.getPayload();
+            ChannelBuffer audioPayload = audioPacket.getPayload();
 
 			/*
 			 * Cipher is restarted for every packet. We simply overwrite the encrypted data with the corresponding plain text

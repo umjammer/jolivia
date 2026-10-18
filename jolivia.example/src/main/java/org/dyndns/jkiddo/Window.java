@@ -35,8 +35,7 @@ import com.google.gdata.util.ServiceException;
 import org.dyndns.jkiddo.logic.desk.DeskMusicStoreReader;
 import org.dyndns.jkiddo.logic.desk.GoogleStoreReader;
 import org.dyndns.jkiddo.logic.interfaces.IMusicStoreReader;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 
 public class Window {
@@ -52,7 +51,7 @@ public class Window {
             "a copy of the GNU General Public License\n"
             + "along with didms.  If not, see <http://www.gnu.org/licenses/>." + "\n\n";
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(Window.class);
+    private static final Logger logger = System.getLogger(Window.class.getName());
 
     private final JFrame mainFormJolivia;
     private final JTextField txtUsername = new JTextField();
@@ -190,7 +189,7 @@ public class Window {
 					JOptionPane.showMessageDialog(mainFormJolivia, "Don't! - Do it more right ..." + ice.getMessage());
 					resetGuiState();
 				}*/ catch (Exception e) {
-					LOGGER.error(e.getMessage(), e);
+					logger.log(Level.ERROR, e.getMessage(), e);
 					onShutdown();
 				}
 			});
@@ -204,7 +203,7 @@ public class Window {
      * Launch the application.
      *
 	 */
-    public static void main(final String[] args) {
+    public static void main(String[] args) {
         EventQueue.invokeLater(() -> {
 			try {
 				for (LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
@@ -215,7 +214,7 @@ public class Window {
 				}
 				new Window(args);
 			} catch (Exception e) {
-				LOGGER.error(e.getMessage(), e);
+				logger.log(Level.ERROR, e.getMessage(), e);
 			}
 		});
     }
@@ -235,18 +234,18 @@ public class Window {
 
         try {
             /* Create about dialog */
-            final Dialog aboutDialog = new Dialog((Dialog) null);
-            final GridBagLayout aboutLayout = new GridBagLayout();
+            Dialog aboutDialog = new Dialog((Dialog) null);
+            GridBagLayout aboutLayout = new GridBagLayout();
             aboutDialog.setLayout(aboutLayout);
             aboutDialog.setVisible(false);
             aboutDialog.setTitle("About Jolivia");
             aboutDialog.setResizable(false);
             {
                 /* Message */
-                final TextArea title = new TextArea(AboutMessage.split("\n").length + 1, 64);
+                TextArea title = new TextArea(AboutMessage.split("\n").length + 1, 64);
                 title.setText(AboutMessage);
                 title.setEditable(false);
-                final GridBagConstraints titleConstraints = new GridBagConstraints();
+                GridBagConstraints titleConstraints = new GridBagConstraints();
                 titleConstraints.gridx = 1;
                 titleConstraints.gridy = 1;
                 titleConstraints.fill = GridBagConstraints.HORIZONTAL;
@@ -256,9 +255,9 @@ public class Window {
             }
             {
                 /* Done button */
-                final Button aboutDoneButton = new Button("Done");
+                Button aboutDoneButton = new Button("Done");
                 aboutDoneButton.addActionListener(evt -> aboutDialog.setVisible(false));
-                final GridBagConstraints aboutDoneConstraints = new GridBagConstraints();
+                GridBagConstraints aboutDoneConstraints = new GridBagConstraints();
                 aboutDoneConstraints.gridx = 1;
                 aboutDoneConstraints.gridy = 2;
                 aboutDoneConstraints.anchor = GridBagConstraints.PAGE_END;
@@ -272,29 +271,29 @@ public class Window {
             aboutDialog.pack();
 
             /* Create tray icon */
-            final URL trayIconUrl = Thread.currentThread().getContextClassLoader().getResource("icon_32.png");
+            URL trayIconUrl = Thread.currentThread().getContextClassLoader().getResource("icon_32.png");
             if (trayIconUrl == null) {
                 throw new Exception("No image found");
             }
             TrayIcon trayIcon = new TrayIcon(new ImageIcon(trayIconUrl, "Jolivia").getImage());
             trayIcon.setToolTip("Jolivia");
             trayIcon.setImageAutoSize(true);
-            final PopupMenu popupMenu = new PopupMenu();
-            final MenuItem aboutMenuItem = new MenuItem("About");
+            PopupMenu popupMenu = new PopupMenu();
+            MenuItem aboutMenuItem = new MenuItem("About");
             aboutMenuItem.addActionListener(evt -> {
 				aboutDialog.setLocationByPlatform(true);
 				aboutDialog.setVisible(true);
 			});
             popupMenu.add(aboutMenuItem);
-            final MenuItem exitMenuItem = new MenuItem("Quit");
+            MenuItem exitMenuItem = new MenuItem("Quit");
             exitMenuItem.addActionListener(evt -> onShutdown());
             popupMenu.add(exitMenuItem);
             trayIcon.setPopupMenu(popupMenu);
             SystemTray.getSystemTray().add(trayIcon);
 
-            // logger.info("Running with GUI, created system tray icon and menu");
+            // logger.log(Level.INFO, "Running with GUI, created system tray icon and menu");
         } catch (Exception e) {
-            LOGGER.error(e.getMessage(), e);
+            logger.log(Level.ERROR, e.getMessage(), e);
         }
     }
 

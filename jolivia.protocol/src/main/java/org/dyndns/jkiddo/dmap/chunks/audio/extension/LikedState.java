@@ -12,7 +12,7 @@ public class LikedState extends BooleanChunk
 		this(false);
 	}
 
-	public LikedState(final boolean value)
+	public LikedState(boolean value)
 	{
 		super("aels", "com.apple.itunes.liked-state", value);
 	}

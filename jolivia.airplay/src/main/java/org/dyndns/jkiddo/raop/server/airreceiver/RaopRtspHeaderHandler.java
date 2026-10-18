@@ -40,9 +40,9 @@ public class RaopRtspHeaderHandler extends SimpleChannelHandler
 	private String m_cseq;
 
 	@Override
-	public void messageReceived(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 	{
-		final HttpRequest req = (HttpRequest) evt.getMessage();
+		HttpRequest req = (HttpRequest) evt.getMessage();
 
 		synchronized(this)
 		{
@@ -60,9 +60,9 @@ public class RaopRtspHeaderHandler extends SimpleChannelHandler
 	}
 
 	@Override
-	public void writeRequested(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+	public void writeRequested(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 	{
-		final HttpResponse resp = (HttpResponse) evt.getMessage();
+		HttpResponse resp = (HttpResponse) evt.getMessage();
 
 		synchronized(this)
 		{

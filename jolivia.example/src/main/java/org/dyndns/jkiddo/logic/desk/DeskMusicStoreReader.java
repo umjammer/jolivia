@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 package org.dyndns.jkiddo.logic.desk;
 
 import java.io.File;
@@ -62,8 +62,7 @@ import org.dyndns.jkiddo.dmp.chunks.media.ListingItem;
 import org.dyndns.jkiddo.dmp.chunks.media.PersistentId;
 import org.dyndns.jkiddo.dmp.model.MediaItem;
 import org.dyndns.jkiddo.logic.interfaces.IMusicStoreReader;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 import org.xml.sax.SAXException;
 
 import com.google.common.base.Strings;
@@ -74,19 +73,19 @@ public class DeskMusicStoreReader implements IMusicStoreReader
 	/**
 	 * 
 	 */
-	private static final Logger LOGGER = LoggerFactory.getLogger(DeskMusicStoreReader.class);
+	private static final Logger logger = System.getLogger(DeskMusicStoreReader.class.getName());
 	private Collection<MediaItem> mapOfSongToFile;
 	private final File path;
 	private final Parser parser;
 
-	public DeskMusicStoreReader(final String path)
+	public DeskMusicStoreReader(String path)
 	{
 		parser = new AutoDetectParser();
 		this.mapOfSongToFile = Lists.newArrayList();
 		this.path = new File(path);
 	} 
 
-	public DeskMusicStoreReader(final File path)
+	public DeskMusicStoreReader(File path)
 	{
 		parser = new AutoDetectParser();
 		this.mapOfSongToFile = Lists.newArrayList();
@@ -106,26 +105,26 @@ public class DeskMusicStoreReader implements IMusicStoreReader
 		{
 			traverseRootPathRecursively(path);
 		}
-		catch(final Exception e)
+		catch(Exception e)
 		{
-			LOGGER.info(e.getMessage(), e);
+			logger.log(Level.INFO, e.getMessage(), e);
 		}
 		return mapOfSongToFile;
 	}
 
-	protected void traverseRootPathRecursively(final File f) throws FileNotFoundException, IOException, InterruptedException, SAXException, TikaException
+	protected void traverseRootPathRecursively(File f) throws FileNotFoundException, IOException, InterruptedException, SAXException, TikaException
 	{
 		if(f.isDirectory())
 		{
-			final File[] contents = f.listFiles();
+			File[] contents = f.listFiles();
 			if(contents != null)
 			{
-				for (final File content : contents) {
+				for (File content : contents) {
 					traverseRootPathRecursively(content);
 				}
 			}
 			else
-				LOGGER.debug("Symlink'ish ... " + f.getAbsolutePath());
+                logger.log(Level.DEBUG, "Symlink'ish ... {}", f.getAbsolutePath());
 		}
 		else if(isMusic(f))
 		{
@@ -133,14 +132,14 @@ public class DeskMusicStoreReader implements IMusicStoreReader
 		}
 	}
 
-	private MediaItem populateSong(final File file) throws IOException, SAXException, TikaException
+	private MediaItem populateSong(File file) throws IOException, SAXException, TikaException
 	{
-		final BodyContentHandler handler = new BodyContentHandler();
-		final Metadata metadata = new Metadata();
-		final InputStream content = new FileInputStream(file);
+		BodyContentHandler handler = new BodyContentHandler();
+		Metadata metadata = new Metadata();
+		InputStream content = new FileInputStream(file);
 		parser.parse(content, handler, metadata, new ParseContext());
 
-		final MediaItem song = new MediaItem();
+		MediaItem song = new MediaItem();
 		song.setItemName(metadata.get(TikaCoreProperties.TITLE));
 		if(Strings.isNullOrEmpty(metadata.get(TikaCoreProperties.TITLE)))
 		{
@@ -151,9 +150,9 @@ public class DeskMusicStoreReader implements IMusicStoreReader
 		{
 			// song.setTrackNumber(metadata.getInt(XMPDM.TRACK_NUMBER));
 		}
-		catch(final Exception e)
+		catch(Exception e)
 		{
-			LOGGER.debug(e.getMessage(), e);
+			logger.log(Level.DEBUG, e.getMessage(), e);
 		}
 		song.setSongAlbum(metadata.get(XMPDM.ALBUM));
 		song.setSongArtist(metadata.get(XMPDM.ARTIST));
@@ -163,24 +162,24 @@ public class DeskMusicStoreReader implements IMusicStoreReader
 		{
 			song.setSongTime((int) Double.parseDouble(metadata.get(XMPDM.DURATION)));
 		}
-		catch(final Exception e)
+		catch(Exception e)
 		{
-			LOGGER.debug(e.getMessage(), e);
+			logger.log(Level.DEBUG, e.getMessage(), e);
 		}
 		try
 		{
-			final Calendar c = Calendar.getInstance();
+			Calendar c = Calendar.getInstance();
 			c.setTime(metadata.getDate(XMPDM.SHOT_DATE));
 			// song.setYear(c.get(Calendar.YEAR));
 		}
-		catch(final Exception e)
+		catch(Exception e)
 		{
-			LOGGER.debug(e.getMessage(), e);
+			logger.log(Level.DEBUG, e.getMessage(), e);
 		}
 		song.setExternalIdentifer(file.getAbsolutePath());
 		return song;
 	}
-	private static boolean isMusic(final File f)
+	private static boolean isMusic(File f)
 	{
 		if(f.getPath().endsWith(".mp3") || f.getPath().endsWith(".wav"))
 			return true;
@@ -188,7 +187,7 @@ public class DeskMusicStoreReader implements IMusicStoreReader
 	}
 
 	@Override
-	public URI getTune(final String tune) throws Exception
+	public URI getTune(String tune) throws Exception
 	{
 		return new File(tune).toURI();
 	}
@@ -210,16 +209,16 @@ public class DeskMusicStoreReader implements IMusicStoreReader
 	 */
 
 	@Override
-	public void readTunesMemoryOptimized(final Listing listing, final Map<Long, String> map) throws Exception
+	public void readTunesMemoryOptimized(Listing listing, Map<Long, String> map) throws Exception
 	{
 		
-		final Collection<MediaItem> songs = readTunes();
+		Collection<MediaItem> songs = readTunes();
 		System.gc();
-		final AtomicLong id = new AtomicLong(1);
+		AtomicLong id = new AtomicLong(1);
 
-		for(final MediaItem song : songs)
+		for(MediaItem song : songs)
 		{
-			final ListingItem item = new ListingItem();
+			ListingItem item = new ListingItem();
 			item.add(new ItemKind(ItemKind.AUDIO));
 			item.add(new SongDataKind(SongDataKind.UNKNOWN));
 			item.add(new SongArtist(song.getSongArtist()));
@@ -252,7 +251,7 @@ public class DeskMusicStoreReader implements IMusicStoreReader
 			item.add(new SongArtworkCount(1));
 			
 			listing.add(item);
-			map.put(Long.valueOf(id.getAndIncrement()), song.getExternalIdentifer());
+			map.put(id.getAndIncrement(), song.getExternalIdentifer());
 		}
 		songs.clear();
 		

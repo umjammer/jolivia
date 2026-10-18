@@ -38,13 +38,13 @@ public class RaopRtspOptionsHandler extends SimpleChannelUpstreamHandler
 	private static final String Options = RaopRtspMethods.ANNOUNCE.getName() + ", " + RaopRtspMethods.SETUP.getName() + ", " + RaopRtspMethods.RECORD.getName() + ", " + RaopRtspMethods.PAUSE.getName() + ", " + RaopRtspMethods.FLUSH.getName() + ", " + RtspMethods.TEARDOWN.getName() + ", " + RaopRtspMethods.OPTIONS.getName() + ", " + RaopRtspMethods.GET_PARAMETER.getName() + ", " + RaopRtspMethods.SET_PARAMETER.getName();
 
 	@Override
-	public void messageReceived(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 	{
-		final HttpRequest req = (HttpRequest) evt.getMessage();
+		HttpRequest req = (HttpRequest) evt.getMessage();
 
 		if(RtspMethods.OPTIONS.equals(req.getMethod()))
 		{
-			final HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.OK);
+			HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.OK);
 			response.headers().set(RtspHeaders.Names.PUBLIC, Options);
 			ctx.getChannel().write(response);
 		}

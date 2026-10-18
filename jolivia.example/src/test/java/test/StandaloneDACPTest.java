@@ -2,7 +2,7 @@ package test;
 
 import java.util.EnumSet;
 
-import javax.servlet.DispatcherType;
+import jakarta.servlet.DispatcherType;
 
 import org.dyndns.jkiddo.jetty.DmapConnector;
 import org.dyndns.jkiddo.jetty.ProxyFilter;
@@ -35,7 +35,7 @@ import com.sun.jersey.guice.spi.container.servlet.GuiceContainer;
 
 public class StandaloneDACPTest {
 
-	public static void main(final String[] args) throws Exception {
+	public static void main(String[] args) throws Exception {
 		
 		System.setProperty("java.net.preferIPv4Stack", "true");
 		System.setProperty("java.net.preferIPv6Addresses", "false");
@@ -44,22 +44,22 @@ public class StandaloneDACPTest {
 		final Integer hostingPort = 4321;
 		final String DB_NAME = "someDBName";
 		final String name = "myName";
-		final IClientSessionListener clientSessionListener = new IClientSessionListener() {
+		IClientSessionListener clientSessionListener = new IClientSessionListener() {
 			
 			@Override
-			public void tearDownSession(final String server, final int port) {
+			public void tearDownSession(String server, int port) {
 				// TODO Auto-generated method stub
 				
 			}
 			
 			@Override
-			public void registerNewSession(final Session session) throws Exception {
+			public void registerNewSession(Session session) throws Exception {
 				// TODO Auto-generated method stub
 				System.out.println("New session started: " + session);
 			}
 		};
 		
-		final Injector injector = Guice.createInjector(new JerseyServletModule(){
+		Injector injector = Guice.createInjector(new JerseyServletModule(){
 			@Override
 			protected void configureServlets()
 			{
@@ -86,10 +86,10 @@ public class StandaloneDACPTest {
 			}
 		});
 		
-		final Server server = new Server(hostingPort);
-		final Connector dmapConnector = new DmapConnector(server);
+		Server server = new Server(hostingPort);
+		Connector dmapConnector = new DmapConnector(server);
 		server.setConnectors(new Connector[] { dmapConnector });
-		final ServletContextHandler sch = new ServletContextHandler(server, "/");
+		ServletContextHandler sch = new ServletContextHandler(server, "/");
 		sch.addEventListener(new GuiceServletContextListener() {
 			
 			@Override
@@ -100,6 +100,6 @@ public class StandaloneDACPTest {
 		sch.addFilter(GuiceFilter.class, "/*", EnumSet.of(DispatcherType.REQUEST));
 		sch.addServlet(DefaultServlet.class, "/");
 		server.start();
-		System.out.println("");
+		System.out.println();
 	}
 }

@@ -19,8 +19,7 @@ import net.coobird.thumbnailator.Thumbnails;
 
 import org.dyndns.jkiddo.dmp.util.DmapUtil;
 import org.dyndns.jkiddo.logic.interfaces.IImageStoreReader;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 public class DeskImageStoreReader implements IImageStoreReader
 {
@@ -28,9 +27,9 @@ public class DeskImageStoreReader implements IImageStoreReader
 	 * 
 	 */
 	private static final long serialVersionUID = -3205613907987224359L;
-	private static final Logger LOGGER = LoggerFactory.getLogger(DeskImageStoreReader.class);
+	private static final Logger logger = System.getLogger(DeskImageStoreReader.class.getName());
 	private Map<IImageItem, File> mapOfImageToFile;
-	private String path;
+	private final String path;
 
 	public DeskImageStoreReader()
 	{
@@ -53,7 +52,7 @@ public class DeskImageStoreReader implements IImageStoreReader
 		}
 		catch(Exception e)
 		{
-			e.printStackTrace();
+			logger.log(Level.ERROR, e.getMessage(), e);
 		}
 		return Collections.unmodifiableSet(mapOfImageToFile.keySet());
 	}
@@ -72,13 +71,12 @@ public class DeskImageStoreReader implements IImageStoreReader
 			File[] contents = f.listFiles();
 			if(contents != null)
 			{
-				for(int i = 0; i < contents.length; i++)
-				{
-					traverseRootPathRecursively(contents[i]);
-				}
+                for (File content : contents) {
+                    traverseRootPathRecursively(content);
+                }
 			}
 			else
-				LOGGER.debug("Symlink'ish ... " + f.getAbsolutePath());
+                logger.log(Level.DEBUG, "Symlink'ish ... {}", f.getAbsolutePath());
 		}
 		else if(isImage(f))
 		{
@@ -86,9 +84,9 @@ public class DeskImageStoreReader implements IImageStoreReader
 		}
 	}
 
-	private IImageItem populateImage(final File f) throws IOException
+	private IImageItem populateImage(File f) throws IOException
 	{
-		final BufferedImage image = ImageIO.read(f);
+		BufferedImage image = ImageIO.read(f);
 		return new IImageItem() {
 			@Override
 			public String getImageFilename()
@@ -138,7 +136,7 @@ public class DeskImageStoreReader implements IImageStoreReader
 	{
 		if(image != null)
 		{
-			LOGGER.debug("Serving " + image.getImageFilename());
+            logger.log(Level.DEBUG, "Serving {}", image.getImageFilename());
 		}
 		return mapOfImageToFile.get(image).toURI();
 	}

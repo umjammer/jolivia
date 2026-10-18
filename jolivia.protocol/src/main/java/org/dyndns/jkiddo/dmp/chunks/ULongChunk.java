@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -42,14 +42,14 @@ public abstract class ULongChunk extends AbstractChunk implements LongChunk
 
 	protected long value;
 
-	public ULongChunk(final String type, final String name, final long value)
+	public ULongChunk(String type, String name, long value)
 	{
 		super(type, name);
 		setValue(value);
 	}
 
 	@Override
-	public void setValue(final long value)
+	public void setValue(long value)
 	{
 		this.value = value;
 	}
@@ -62,8 +62,8 @@ public abstract class ULongChunk extends AbstractChunk implements LongChunk
 
 	public BigInteger getUnsignedValue()
 	{
-		final long l = getValue();
-		final byte[] b = new byte[8 + 1];
+		long l = getValue();
+		byte[] b = new byte[8 + 1];
 
 		b[0] = 0;
 		b[1] = (byte) ((l >> 56l) & 0xFF);
@@ -88,13 +88,13 @@ public abstract class ULongChunk extends AbstractChunk implements LongChunk
 	}
 
 	@Override
-	public String toString(final int indent)
+	public String toString(int indent)
 	{
 		return indent(indent) + name + "(" + getContentCodeString() + "; ulong)=" + getUnsignedValue();
 	}
 	
 	@Override
-	public void setObjectValue(final Object object)
+	public void setObjectValue(Object object)
 	{
 		setValue((Long) object);
 	}

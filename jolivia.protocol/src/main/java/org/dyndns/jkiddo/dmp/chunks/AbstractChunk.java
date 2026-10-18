@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -45,7 +45,7 @@ public abstract class AbstractChunk implements Chunk
 	/**
 *
 */
-	protected AbstractChunk(final String contentCode, final String name)
+	protected AbstractChunk(String contentCode, String name)
 	{
 		if(contentCode.length() != 4)
 		{
@@ -59,7 +59,7 @@ public abstract class AbstractChunk implements Chunk
 	/**
 *
 */
-	protected AbstractChunk(final int contentCode, final String name)
+	protected AbstractChunk(int contentCode, String name)
 	{
 		this.contentCode = contentCode;
 		this.name = name;
@@ -110,18 +110,15 @@ public abstract class AbstractChunk implements Chunk
 		return toString(0);
 	}
 
-	public String toString(final int indent)
+	public String toString(int indent)
 	{
 		return indent(indent) + name + "('" + getContentCodeString() + "')";
 	}
 
-	protected static String indent(final int indent)
+	protected static String indent(int indent)
 	{
-		final StringBuffer buffer = new StringBuffer(indent);
-		for(int i = 0; i < indent; i++)
-		{
-			buffer.append(' ');
-		}
+		StringBuilder buffer = new StringBuilder(indent);
+        buffer.repeat(" ", Math.max(0, indent));
 		return buffer.toString();
 	}
 

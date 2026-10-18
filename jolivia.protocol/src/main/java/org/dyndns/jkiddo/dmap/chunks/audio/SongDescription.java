@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -81,7 +81,7 @@ public class SongDescription extends StringChunk
 	/**
 	 * Creates a new SongDescription with the assigned description. You can change this value with {@see #setValue(String)}.
 	 * 
-	 * @param <tt>description</tt> the description of the format of this song.
+	 * @param  description the description of the format of this song.
 	 */
 	public SongDescription(String description)
 	{

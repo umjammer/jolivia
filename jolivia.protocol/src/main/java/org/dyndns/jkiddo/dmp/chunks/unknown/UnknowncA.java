@@ -11,7 +11,7 @@ public class UnknowncA extends UByteChunk {
 		this(0);
 	}
 
-	public UnknowncA(final int value) {
+	public UnknowncA(int value) {
 		super("ajal", "com.apple.itunes.unknown-al", value);
 	}
 }

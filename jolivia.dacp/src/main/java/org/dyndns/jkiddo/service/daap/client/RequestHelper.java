@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  TunesRemote+ - http://code.google.com/p/tunesremote-plus/
 
@@ -38,18 +38,18 @@ package org.dyndns.jkiddo.service.daap.client;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.io.UnsupportedEncodingException;
+import java.lang.System.Logger.Level;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.Inflater;
 import java.util.zip.InflaterInputStream;
 
 import org.dyndns.jkiddo.dmp.DmapInputStream;
 import org.dyndns.jkiddo.dmp.chunks.Chunk;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 import com.google.common.io.Closeables;
 
@@ -58,47 +58,47 @@ public final class RequestHelper
 	private static final int CONNECT_TIMEOUT = 10000;
 	private static final int READ_TIMEOUT = 0; // Infinite
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(RequestHelper.class);
+	private static final Logger logger = System.getLogger(RequestHelper.class.getName());
 
 	private RequestHelper() throws InstantiationException {
 		throw new InstantiationException("This class is not created for instantiation");
 	}
 
-	public static byte[] requestBitmap(final String remote) throws Exception
+	public static byte[] requestBitmap(String remote) throws Exception
 	{
 		return request(remote, false);
 	}
 
-	public static void dispatch(final String remoteUrl) throws Exception
+	public static void dispatch(String remoteUrl) throws Exception
 	{
 		request(remoteUrl, false);
 	}
 
-	public static <T extends Chunk> T requestParsed(final String url, final boolean keepalive) throws Exception
+	public static <T extends Chunk> T requestParsed(String url, boolean keepalive) throws Exception
 	{
 		return requestParsed(url, keepalive, false);
 	}
 
-	public static <T extends Chunk> T requestParsed(final String url) throws Exception
+	public static <T extends Chunk> T requestParsed(String url) throws Exception
 	{
 		return requestParsed(url, false);
 	}
 
 	@SuppressWarnings("unchecked")
-	public static <T extends Chunk> T requestParsed(final String url, final boolean keepalive, final boolean specialCaseProtocolViolation) throws Exception
+	public static <T extends Chunk> T requestParsed(String url, boolean keepalive, boolean specialCaseProtocolViolation) throws Exception
 	{
-		LOGGER.debug(url);
-		final DmapInputStream inputStream = new DmapInputStream(new ByteArrayInputStream(request(url, keepalive)), specialCaseProtocolViolation);
-		final Chunk chunk = inputStream.getChunk();
+		logger.log(Level.DEBUG, url);
+		DmapInputStream inputStream = new DmapInputStream(new ByteArrayInputStream(request(url, keepalive)), specialCaseProtocolViolation);
+		Chunk chunk = inputStream.getChunk();
 		Closeables.close(inputStream, true);
 		return (T) chunk;
 	}
 	
 	
-	public static byte[] requestPost(final String remoteUrl, final byte[] content) throws Exception
+	public static byte[] requestPost(String remoteUrl, byte[] content) throws Exception
 	{
-		final byte[] buffer = new byte[1024];
-		final HttpURLConnection connection = (HttpURLConnection) new URL(remoteUrl).openConnection();
+		byte[] buffer = new byte[1024];
+		HttpURLConnection connection = (HttpURLConnection) new URL(remoteUrl).openConnection();
 		connection.setRequestMethod("POST");
 		connection.setDoOutput(true);
 		connection.getOutputStream().write(content);
@@ -108,7 +108,7 @@ public final class RequestHelper
 			throw new Exception("HTTP Error Response Code: " + connection.getResponseCode());
 
 		// obtain the encoding returned by the server
-		final String encoding = connection.getContentEncoding();
+		String encoding = connection.getContentEncoding();
 		
 		InputStream inputStream = null;
 
@@ -126,7 +126,7 @@ public final class RequestHelper
 			inputStream = connection.getInputStream();
 		}
 
-		final ByteArrayOutputStream os = new ByteArrayOutputStream();
+		ByteArrayOutputStream os = new ByteArrayOutputStream();
 		try
 		{
 			int bytesRead;
@@ -160,13 +160,13 @@ public final class RequestHelper
 	 * @throws Exception
 	 *             if any error occurs
 	 */
-	private static byte[] request(final String remoteUrl, final boolean keepalive) throws Exception
+	private static byte[] request(String remoteUrl, boolean keepalive) throws Exception
 	{
-		LOGGER.debug(String.format("started request(remote=%s)", remoteUrl));
+		logger.log(Level.DEBUG, "started request(remote={})", remoteUrl);
 
-		final byte[] buffer = new byte[1024];
+		byte[] buffer = new byte[1024];
 
-		final HttpURLConnection connection = (HttpURLConnection) new URL(remoteUrl).openConnection();
+		HttpURLConnection connection = (HttpURLConnection) new URL(remoteUrl).openConnection();
 		connection.setAllowUserInteraction(false);
 
 		// Carefull either Client-DAAP or Client-DPAP
@@ -198,7 +198,7 @@ public final class RequestHelper
 			throw new Exception("HTTP Error Response Code: " + connection.getResponseCode());
 
 		// obtain the encoding returned by the server
-		final String encoding = connection.getContentEncoding();
+		String encoding = connection.getContentEncoding();
 
 		InputStream inputStream = null;
 
@@ -216,7 +216,7 @@ public final class RequestHelper
 			inputStream = connection.getInputStream();
 		}
 
-		final ByteArrayOutputStream os = new ByteArrayOutputStream();
+		ByteArrayOutputStream os = new ByteArrayOutputStream();
 		try
 		{
 			int bytesRead;
@@ -246,19 +246,12 @@ public final class RequestHelper
 	 *            the string to encode
 	 * @return the URL encoded string value
 	 */
-	public static String escapeUrlString(final String input)
+	public static String escapeUrlString(String input)
 	{
 		String encoded = "";
-		try
-		{
-			encoded = URLEncoder.encode(input, "UTF-8");
-			encoded = encoded.replaceAll("\\+", "%20");
-			encoded = encoded.replaceAll("%27", "%5C'");
-		}
-		catch(final UnsupportedEncodingException e)
-		{
-			LOGGER.warn("escapeUrlString Exception:" + e.getMessage());
-		}
-		return encoded;
+        encoded = URLEncoder.encode(input, StandardCharsets.UTF_8);
+        encoded = encoded.replaceAll("\\+", "%20");
+        encoded = encoded.replaceAll("%27", "%5C'");
+        return encoded;
 	}
 }

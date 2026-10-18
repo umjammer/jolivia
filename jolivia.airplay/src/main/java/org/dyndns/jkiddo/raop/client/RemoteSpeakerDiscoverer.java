@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 package org.dyndns.jkiddo.raop.client;
 
 import java.net.InetAddress;
@@ -24,16 +24,15 @@ import javax.jmdns.ServiceEvent;
 import org.dyndns.jkiddo.IDiscoverer;
 import org.dyndns.jkiddo.raop.ISpeakerListener;
 import org.dyndns.jkiddo.raop.client.model.Device;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 @Singleton
 public class RemoteSpeakerDiscoverer implements IDiscoverer
 {
-	private static final Logger LOGGER = LoggerFactory.getLogger(RemoteSpeakerDiscoverer.class);
+	private static final Logger logger = System.getLogger(RemoteSpeakerDiscoverer.class.getName());
 
 	private final JmmDNS mDNS;
-	private final Map<JmDNS, InetAddress> interfaces = new HashMap<JmDNS, InetAddress>();
+	private final Map<JmDNS, InetAddress> interfaces = new HashMap<>();
 	private final ISpeakerListener speakerListener;
 
 	@Inject
@@ -48,13 +47,13 @@ public class RemoteSpeakerDiscoverer implements IDiscoverer
 	@Override
 	public void serviceAdded(ServiceEvent event)
 	{
-		LOGGER.info("ADD: " + event.getDNS().getServiceInfo(event.getType(), event.getName()));
+        logger.log(Level.INFO, "ADD: {}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
 	}
 
 	@Override
 	public void serviceRemoved(ServiceEvent event)
 	{
-		LOGGER.debug("REMOVE: " + event.getName());
+        logger.log(Level.DEBUG, "REMOVE: {}", event.getName());
 		this.speakerListener.removeAvailableSpeaker(event.getInfo().getServer(), event.getInfo().getPort());
 	}
 
@@ -62,7 +61,7 @@ public class RemoteSpeakerDiscoverer implements IDiscoverer
 	@Override
 	public void serviceResolved(ServiceEvent event)
 	{
-		LOGGER.info("ADD: " + event.getDNS().getServiceInfo(event.getType(), event.getName()));
+        logger.log(Level.INFO, "ADD: {}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
 		speakerListener.registerAvailableSpeaker(DeviceConnectionService.getConnection(new Device(event.getName(), event.getInfo().getInetAddress(), event.getInfo().getPort())));
 	}
 
@@ -71,7 +70,7 @@ public class RemoteSpeakerDiscoverer implements IDiscoverer
 	{
 		JmDNS mdns = event.getDNS();
 		InetAddress address = event.getInetAddress();
-		LOGGER.info("Registered RemoteSpeakerDiscoverer @ " + address.getHostAddress());
+        logger.log(Level.INFO, "Registered RemoteSpeakerDiscoverer @ {}", address.getHostAddress());
 		mdns.addServiceListener(ISpeakerListener.RAOP_TYPE, this);
 		interfaces.put(mdns, address);
 	}

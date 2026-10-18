@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -31,7 +31,6 @@ import java.util.Collection;
 
 import org.dyndns.jkiddo.dmp.ILibrary;
 
-import com.google.common.base.Predicate;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Sets;
 import com.j256.ormlite.field.DatabaseField;
@@ -73,16 +72,9 @@ public class Library implements ILibrary
 		return databases;
 	}
 
-	public Database getDatabase(final long id)
+	public Database getDatabase(long id)
 	{
-		return Iterables.find(databases, new Predicate<Database>() {
-
-			@Override
-			public boolean apply(Database input)
-			{
-				return input.getItemId() == id;
-			}
-		});
+		return Iterables.find(databases, input -> input.getItemId() == id);
 	}
 
 	@Override

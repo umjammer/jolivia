@@ -22,13 +22,13 @@ public class SampleRange
 	public final SampleOffset offset;
 	public final SampleDimensions size;
 
-	public SampleRange(final SampleOffset _offset, final SampleDimensions _size)
+	public SampleRange(SampleOffset _offset, SampleDimensions _size)
 	{
 		offset = _offset;
 		size = _size;
 	}
 
-	public SampleRange(final SampleDimensions _size)
+	public SampleRange(SampleDimensions _size)
 	{
 		offset = SampleOffset.Zero;
 		size = _size;

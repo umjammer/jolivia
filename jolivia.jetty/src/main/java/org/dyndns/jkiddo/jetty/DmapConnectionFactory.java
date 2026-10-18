@@ -12,8 +12,8 @@ import org.eclipse.jetty.server.HttpConnectionFactory;
 
 public class DmapConnectionFactory extends HttpConnectionFactory {
 	@Override
-	public Connection newConnection(final Connector connector, final EndPoint endPoint) {
-		final HttpConnection conn = new DmapConnection(getHttpConfiguration(), connector, endPoint, getHttpCompliance(),
+	public Connection newConnection(Connector connector, EndPoint endPoint) {
+		HttpConnection conn = new DmapConnection(getHttpConfiguration(), connector, endPoint, getHttpCompliance(),
 				isRecordHttpComplianceViolations());
 		return configure(conn, connector, endPoint);
 	}
@@ -21,13 +21,13 @@ public class DmapConnectionFactory extends HttpConnectionFactory {
 
 class DmapConnection extends HttpConnection {
 
-	public DmapConnection(final HttpConfiguration config, final Connector connector, final EndPoint endPoint,
-			final HttpCompliance compliance, final boolean recordComplianceViolations) {
+	public DmapConnection(HttpConfiguration config, Connector connector, EndPoint endPoint,
+                          HttpCompliance compliance, boolean recordComplianceViolations) {
 		super(config, connector, endPoint, compliance, recordComplianceViolations);
 	}
 
 	@Override
-	protected HttpParser newHttpParser(final HttpCompliance compliance) {
+	protected HttpParser newHttpParser(HttpCompliance compliance) {
 		return new DmapParser(newRequestHandler(), getHttpConfiguration().getRequestHeaderSize(), compliance);
 	}
 }

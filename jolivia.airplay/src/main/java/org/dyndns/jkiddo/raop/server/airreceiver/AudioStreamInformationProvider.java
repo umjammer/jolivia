@@ -29,19 +29,19 @@ public interface AudioStreamInformationProvider
 	 * 
 	 * @return the AudioFormat
 	 */
-	public AudioFormat getAudioFormat();
+    AudioFormat getAudioFormat();
 
 	/**
 	 * Average frames per second
 	 * 
 	 * @return frames per second
 	 */
-	public int getFramesPerPacket();
+    int getFramesPerPacket();
 
 	/**
 	 * Average packets per second
 	 * 
 	 * @return packets per second
 	 */
-	public double getPacketsPerSecond();
+    double getPacketsPerSecond();
 }

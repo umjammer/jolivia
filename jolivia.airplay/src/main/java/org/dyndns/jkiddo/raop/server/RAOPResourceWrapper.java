@@ -45,16 +45,16 @@ public class RAOPResourceWrapper extends MDNSResource
 	private final ServerBootstrap airTunesRtspBootstrap;
 
 	@Inject
-	public RAOPResourceWrapper(final IZeroconfManager mDNS, @Named(RAOP_PORT_NAME) final Integer port, @Named(Util.APPLICATION_NAME) final String applicationName, final IPlayingInformation iPlayingInformation) throws IOException
+	public RAOPResourceWrapper(IZeroconfManager mDNS, @Named(RAOP_PORT_NAME) Integer port, @Named(Util.APPLICATION_NAME) String applicationName, IPlayingInformation iPlayingInformation) throws IOException
 	{
 		super(mDNS, port);
 		this.playingInformation = iPlayingInformation;
 		this.name = applicationName;
 		this.register();
 		
-		final SimpleChannelUpstreamHandler channel = new SimpleChannelUpstreamHandler() {
+		SimpleChannelUpstreamHandler channel = new SimpleChannelUpstreamHandler() {
 			@Override
-			public void channelOpen(final ChannelHandlerContext ctx, final ChannelStateEvent e) throws Exception
+			public void channelOpen(ChannelHandlerContext ctx, ChannelStateEvent e) throws Exception
 			{
 				allChannels.add(e.getChannel());
 				super.channelOpen(ctx, e);
@@ -74,7 +74,7 @@ public class RAOPResourceWrapper extends MDNSResource
 	@Override
 	protected IZeroconfManager.ServiceInfo getServiceInfoToRegister()
 	{
-		final Map<String, String> map = Maps.newHashMap();
+		Map<String, String> map = Maps.newHashMap();
 
 		map.put("am", "Jolivia,1");
 		// map.put("am", "AirPort4,107");

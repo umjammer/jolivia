@@ -1,11 +1,15 @@
 package org.dyndns.jkiddo;
 
+import java.io.Serial;
+
+
 public class UnknownClientTypeException extends RuntimeException
 {
 
 	/**
 	 * 
 	 */
-	private static final long serialVersionUID = -4230603087973049839L;
+	@Serial
+    private static final long serialVersionUID = -4230603087973049839L;
 
 }

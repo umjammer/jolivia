@@ -56,13 +56,13 @@ public class TestDB
 	//@Test
 	public void libraryTest() throws SQLException
 	{
-		final Server h2server = Server.createWebServer("-webPort", "9123", "-webAllowOthers");
+		Server h2server = Server.createWebServer("-webPort", "9123", "-webAllowOthers");
 		h2server.start();
 
 		final String applicationName = "Tommy";
-		final Library library = new Library(applicationName);
-		final Database database = new Database("Yadee", "music", library);
-		final Container container = new Container("MasterPlaylist", -1, -1, database, 1);
+		Library library = new Library(applicationName);
+		Database database = new Database("Yadee", "music", library);
+		Container container = new Container("MasterPlaylist", -1, -1, database, 1);
 		
 		libraryDao.createIfNotExists(library);
 		databaseDao.createIfNotExists(database);
@@ -71,7 +71,7 @@ public class TestDB
 		libraryDao.refresh(library);
 		databaseDao.refresh(database);
 		
-		final MediaItem mi = new MediaItem(database);
+		MediaItem mi = new MediaItem(database);
 		container.addMediaItem(mi);
 		mediaItemDao.createOrUpdate(mi);
 		//Container csc = libraryDao.queryForAll().iterator().next().getDatabases().iterator().next().getMasterContainer();

@@ -133,7 +133,7 @@ public class JavaSoundSink implements SampleClock
 				 * Write some silence to the line. This is supposed to start the line. Note that we *must* *not* call advanceEndTime here, since the end time hasn't yet been initialized. Instead, we remember the number of sample we wrote and call advanceEndTime() after the outer class signals us that lineStartTime has been set
 				 */
 				{
-					final int silenceWritten = write(m_silence);
+					int silenceWritten = write(m_silence);
 
 					/*
 					 * Wait for the outer class'es constructor to initialize m_lineStartTime and use that to initialize the line end time
@@ -156,7 +156,7 @@ public class JavaSoundSink implements SampleClock
 					/*
 					 * Check whether the line's supposed to be paused If it is, we mute the line, otherwise we un-mute
 					 */
-					final boolean lineShouldPause = m_startTime > m_lineEndTime;
+					boolean lineShouldPause = m_startTime > m_lineEndTime;
 					if(lineIsPaused != lineShouldPause)
 					{
 						if(lineShouldPause)
@@ -176,7 +176,7 @@ public class JavaSoundSink implements SampleClock
 					/*
 					 * Get a buffer to write from the sample source. If it doesn't provide one, we mute the line, otherwise we un-mute, similar to the paused handling above. In fact, these states are only kept separately for the sake of the log messages
 					 */
-					final SampleBuffer sampleSourceBuffer;
+					SampleBuffer sampleSourceBuffer;
 					if(lineIsPaused)
 					{
 						sampleSourceBuffer = null;
@@ -208,12 +208,12 @@ public class JavaSoundSink implements SampleClock
 					/*
 					 * Compute the number of silence samples to insert before the sample source buffer (in case of a gap, pause or under-run) and the number of samples to skip from that buffer (in case of an overlap)
 					 */
-					final int silenceSamples;
-					final int skipSamples;
+					int silenceSamples;
+					int skipSamples;
 					if(sampleSourceBuffer != null)
 					{
-						silenceSamples = (int) Math.round(Math.min(Math.max(0.0, (sampleSourceBuffer.getTimeStamp() - m_lineEndTime) * m_sampleRate), m_silence.getDimensions().samples));
-						skipSamples = (int) Math.round(Math.min(Math.max(0.0, (m_lineEndTime - sampleSourceBuffer.getTimeStamp()) * m_sampleRate), sampleSourceBuffer.getDimensions().samples));
+						silenceSamples = (int) Math.round(Math.clamp((sampleSourceBuffer.getTimeStamp() - m_lineEndTime) * m_sampleRate, 0.0, m_silence.getDimensions().samples));
+						skipSamples = (int) Math.round(Math.clamp((m_lineEndTime - sampleSourceBuffer.getTimeStamp()) * m_sampleRate, 0.0, sampleSourceBuffer.getDimensions().samples));
 					}
 					else
 					{
@@ -280,12 +280,12 @@ public class JavaSoundSink implements SampleClock
 			int totalWrittenSamples = 0;
 			while(sampleBuffer.getDimensions().samples > 0)
 			{
-				final SampleDimensions writeDimensions = sampleBuffer.getDimensions().intersect(m_bufferDimensions);
+				SampleDimensions writeDimensions = sampleBuffer.getDimensions().intersect(m_bufferDimensions);
 
 				sampleBuffer.slice(SampleOffset.Zero, writeDimensions).copyTo(m_buffer, m_bufferDimensions, m_bufferFormat);
 
-				final int writtenBytes = m_javaSoundLine.write(m_buffer.array(), m_buffer.arrayOffset(), m_bufferFormat.sampleFormat.getSizeBytes(writeDimensions));
-				final SampleDimensions writtenDimensions = m_bufferFormat.sampleFormat.getDimensionsFromChannelsAndByteSize(m_bufferDimensions.channels, writtenBytes);
+				int writtenBytes = m_javaSoundLine.write(m_buffer.array(), m_buffer.arrayOffset(), m_bufferFormat.sampleFormat.getSizeBytes(writeDimensions));
+				SampleDimensions writtenDimensions = m_bufferFormat.sampleFormat.getDimensionsFromChannelsAndByteSize(m_bufferDimensions.channels, writtenBytes);
 
 				if(writtenDimensions.samples > 0)
 				{
@@ -328,7 +328,7 @@ public class JavaSoundSink implements SampleClock
 
 	}
 
-	public JavaSoundSink(final double sampleRate, int channels, SampleSource sampleSource) throws InterruptedException
+	public JavaSoundSink(double sampleRate, int channels, SampleSource sampleSource) throws InterruptedException
 	{
 		/* Initialize instance variables */
 
@@ -339,9 +339,9 @@ public class JavaSoundSink implements SampleClock
 
 		/* Create and open JavaSound SourceDataLine */
 
-		final int bufferSizeBytes = (int) Math.round(BufferSizeSeconds * m_sampleRate * channels * BytesPerSample);
+		int bufferSizeBytes = (int) Math.round(BufferSizeSeconds * m_sampleRate * channels * BytesPerSample);
 		m_javaSoundAudioFormat = new AudioFormat((float) m_sampleRate, BytesPerSample * 8, channels, true, true);
-		final DataLine.Info lineInfo = new DataLine.Info(SourceDataLine.class, m_javaSoundAudioFormat, bufferSizeBytes);
+		DataLine.Info lineInfo = new DataLine.Info(SourceDataLine.class, m_javaSoundAudioFormat, bufferSizeBytes);
 		try
 		{
 			m_javaSoundLine = (SourceDataLine) AudioSystem.getLine(lineInfo);
@@ -436,7 +436,7 @@ public class JavaSoundSink implements SampleClock
 
 	private synchronized void setJavaSoundLineGain(float gain)
 	{
-		m_javaSoundLineControlMasterGain.setValue(Math.max(Math.min(m_javaSoundLineControlMasterGainMin, gain), m_javaSoundLineControlMasterGainMax));
+		m_javaSoundLineControlMasterGain.setValue(Math.clamp(m_javaSoundLineControlMasterGainMin, m_javaSoundLineControlMasterGainMax, gain));
 		m_currentGain = gain;
 	}
 

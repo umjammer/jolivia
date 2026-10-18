@@ -15,7 +15,7 @@ import com.dd.plist.NSString;
 
 public class HomeSharingResource extends MDNSResource
 {
-	public static String HOME_SHARING_SERVICE_TYPE = "_home-sharing._tcp.local.";
+	public static final String HOME_SHARING_SERVICE_TYPE = "_home-sharing._tcp.local.";
 	
 	private final static AudioProtocolVersion audioProtocolVersion = new AudioProtocolVersion(DmapUtil.APRO_VERSION_3012);
 	private final static MediaProtocolVersion mediaProtocolVersion = new MediaProtocolVersion(DmapUtil.MPRO_VERSION_2010);
@@ -25,10 +25,10 @@ public class HomeSharingResource extends MDNSResource
 	private final String hsGid;
 	private final String hsPid;
 
-	public HomeSharingResource(final IZeroconfManager mDNS, final Integer port, final String applicationName, final String appleUsername, final String applePassword) throws Exception
+	public HomeSharingResource(IZeroconfManager mDNS, Integer port, String applicationName, String appleUsername, String applePassword) throws Exception
 	{
 		super(mDNS, port);
-		final NSDictionary propertyList = Util.requestPList(appleUsername, applePassword);
+		NSDictionary propertyList = Util.requestPList(appleUsername, applePassword);
 		hsGid = ((NSString) propertyList.get("sgid")).getContent();
 		hsPid = ((NSString) propertyList.get("spid")).getContent();
 		this.applicationName = applicationName;
@@ -38,7 +38,7 @@ public class HomeSharingResource extends MDNSResource
 	@Override
 	protected IZeroconfManager.ServiceInfo getServiceInfoToRegister()
 	{
-		final HashMap<String, String> records = new HashMap<>();
+		HashMap<String, String> records = new HashMap<>();
 		records.put("MID", MID_0X);
 		records.put("OSsi", "0x15F"); //OS specific
 		records.put(DATABASE_ID_KEY, DATABASE_ID);

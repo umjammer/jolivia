@@ -1,5 +1,6 @@
 package org.dyndns.jkiddo.service.daap.server;
 
+import java.lang.System.Logger.Level;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.sql.SQLException;
@@ -31,12 +32,10 @@ import org.dyndns.jkiddo.dmp.util.DmapUtil;
 import org.dyndns.jkiddo.logic.interfaces.IMusicStoreReader;
 import org.dyndns.jkiddo.service.dmap.IItemManager;
 import org.dyndns.jkiddo.service.dmap.Util;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 import com.google.common.base.Function;
 import com.google.common.base.Optional;
-import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import com.google.common.collect.FluentIterable;
 import com.google.common.collect.ImmutableCollection;
@@ -54,7 +53,7 @@ import com.j256.ormlite.table.TableUtils;
 
 public class MusicItemManager implements IItemManager
 {
-	private static final Logger LOGGER = LoggerFactory.getLogger(MusicItemManager.class);
+	private static final Logger logger = System.getLogger(MusicItemManager.class.getName());
 
 	private final IMusicStoreReader reader;
 	// private final Map<MediaItem, IMusicItem> itemToIMusicItem;
@@ -79,7 +78,7 @@ public class MusicItemManager implements IItemManager
 	private final Table<Integer, String, Class<? extends AbstractChunk>> annotatedtable;
 
 	@Inject
-	public MusicItemManager(@Named(Util.APPLICATION_NAME) final String applicationName, final IMusicStoreReader reader, final PasswordMethod pm, final ConnectionSource connectionSource, final Table<Integer, String, Class<? extends AbstractChunk>> annotatedtable) throws Exception
+	public MusicItemManager(@Named(Util.APPLICATION_NAME) String applicationName, IMusicStoreReader reader, PasswordMethod pm, ConnectionSource connectionSource, Table<Integer, String, Class<? extends AbstractChunk>> annotatedtable) throws Exception
 	{
 		this.connectionSource = connectionSource;
 
@@ -95,9 +94,9 @@ public class MusicItemManager implements IItemManager
 		TableUtils.createTableIfNotExists(this.connectionSource, Container.class);
 		TableUtils.createTableIfNotExists(this.connectionSource, MediaItem.class);
 
-		final Library library = new Library(applicationName);
-		final Database database = new Database(applicationName, "music", library);
-		final Container container = new Container("MasterPlaylist", -1, -1, database, 1);
+		Library library = new Library(applicationName);
+		Database database = new Database(applicationName, "music", library);
+		Container container = new Container("MasterPlaylist", -1, -1, database, 1);
 
 		libraryDao.createIfNotExists(library);
 		databaseDao.createIfNotExists(database);
@@ -109,11 +108,11 @@ public class MusicItemManager implements IItemManager
 		this.reader = reader;
 		/*
 		 * this.itemToIMusicItem = Maps.uniqueIndex(reader.readTunes(), new Function<IMusicItem, MediaItem>() {
-		 * @Override public MediaItem apply(IMusicItem iMusicItem) { MediaItem item = new MediaItem(database); item.setExternalIdentifer(externalIdentifer); item.setItemKind(new ItemKind(ItemKind.AUDIO).getValue()); item.setSongAlbum(new SongAlbum(iMusicItem.getAlbum()).getValue()); item.setSongArtist(new SongArtist(iMusicItem.getArtist()).getValue()); if(Strings.isNullOrEmpty(iMusicItem.getTitle())) { logger.warn("Name of " + iMusicItem + " was null. Song/Item may not be displayed"); } item.setItemName(new ItemName(iMusicItem.getTitle()).getValue()); item.setMediaFormat(new SongFormat(SongFormat.MP3).getValue()); item.setSongSampleRate(new SongSampleRate(SongSampleRate.KHZ_44100).getValue()); item.setSongTime(new SongTime(iMusicItem.getDuration()).getValue()); // if musicItem has album
+		 * @Override public MediaItem apply(IMusicItem iMusicItem) { MediaItem item = new MediaItem(database); item.setExternalIdentifer(externalIdentifer); item.setItemKind(new ItemKind(ItemKind.AUDIO).getValue()); item.setSongAlbum(new SongAlbum(iMusicItem.getAlbum()).getValue()); item.setSongArtist(new SongArtist(iMusicItem.getArtist()).getValue()); if(Strings.isNullOrEmpty(iMusicItem.getTitle())) { logger.log(Level.WARNING, "Name of " + iMusicItem + " was null. Song/Item may not be displayed"); } item.setItemName(new ItemName(iMusicItem.getTitle()).getValue()); item.setMediaFormat(new SongFormat(SongFormat.MP3).getValue()); item.setSongSampleRate(new SongSampleRate(SongSampleRate.KHZ_44100).getValue()); item.setSongTime(new SongTime(iMusicItem.getDuration()).getValue()); // if musicItem has album
 		 * art remember the following: // // new SongExtraData(1); // new ArtworkChecksum(); 4 bytes // new SongArtworkCount(1); return item; } });
 		 */
 
-		final Map<Class<?>, Map<DmapChunkDefinition, Field>> _definitionToFieldsMap = Maps.newHashMap();
+		Map<Class<?>, Map<DmapChunkDefinition, Field>> _definitionToFieldsMap = Maps.newHashMap();
 
 		_definitionToFieldsMap.put(MediaItem.class, definitionToField(MediaItem.class, mediaItemAnnotations));
 		_definitionToFieldsMap.put(Container.class, definitionToField(Container.class, containerAnnotations));
@@ -121,7 +120,7 @@ public class MusicItemManager implements IItemManager
 		definitionToFieldsMap = new ImmutableMap.Builder<Class<?>, Map<DmapChunkDefinition, Field>>().putAll(_definitionToFieldsMap).build();
 
 		// for(MediaItem item : itemToIMusicItem.keySet())
-		for(final MediaItem item : reader.readTunes())
+		for(MediaItem item : reader.readTunes())
 		{
 			item.setDatabase(database);
 			item.setItemKind(ItemKind.AUDIO);
@@ -144,7 +143,7 @@ public class MusicItemManager implements IItemManager
 	}
 
 	@Override
-	public long getSessionId(final String remoteHost)
+	public long getSessionId(String remoteHost)
 	{
 		return 496020286;
 	}
@@ -156,15 +155,15 @@ public class MusicItemManager implements IItemManager
 		{
 			Thread.sleep(100000000);
 		}
-		catch(final InterruptedException ie)
+		catch(InterruptedException ie)
 		{
-			ie.printStackTrace();
+			logger.log(Level.ERROR, ie.getMessage(), ie);
             Thread.currentThread().interrupt();
 		}
 	}
 
 	@Override
-	public long getRevision(final String remoteHost, final long sessionId)
+	public long getRevision(String remoteHost, long sessionId)
 	{
 		return 42;
 	}
@@ -172,11 +171,11 @@ public class MusicItemManager implements IItemManager
 	@Override
 	public Listing getDatabases() throws SQLException
 	{
-		final Listing listing = new Listing();
+		Listing listing = new Listing();
 
-		for(final Database database : databaseDao.queryForAll())
+		for(Database database : databaseDao.queryForAll())
 		{
-			final ListingItem listingItem = new ListingItem();
+			ListingItem listingItem = new ListingItem();
 			listingItem.add(new ItemId(database.getItemId()));
 			listingItem.add(new PersistentId(database.getPersistentId()));
 			listingItem.add(new ItemName(database.getName()));
@@ -189,10 +188,10 @@ public class MusicItemManager implements IItemManager
 
 	private Library getLibrary() throws SQLException
 	{
-		final List<Library> libraries = libraryDao.queryForAll();
+		List<Library> libraries = libraryDao.queryForAll();
 		if(libraries.size() == 1)
 		{
-			return libraryDao.queryForAll().iterator().next();
+			return libraryDao.queryForAll().getFirst();
 		}
 		else
 			throw new RuntimeException("Multiple libraries is currently not supported");
@@ -202,51 +201,51 @@ public class MusicItemManager implements IItemManager
 	 */
 
 	@Override
-	public byte[] getItemAsByteArray(final long databaseId, final long itemId)
+	public byte[] getItemAsByteArray(long databaseId, long itemId)
 	{
 		try
 		{
-			final MediaItem song = mediaItemDao.queryBuilder().where().eq("database_id", databaseId).and().idEq((int) itemId).queryForFirst();
+			MediaItem song = mediaItemDao.queryBuilder().where().eq("database_id", databaseId).and().idEq((int) itemId).queryForFirst();
 			return DmapUtil.uriTobuffer(reader.getTune(song.getExternalIdentifer()));
 			// return DmapUtil.uriTobuffer(reader.getTune(itemToIMusicItem.get(song)));
 		}
-		catch(final Exception e)
+		catch(Exception e)
 		{
 			throw new RuntimeException(e);
 		}
 	}
 
 	@Override
-	public Listing getContainers(final long databaseId, final Iterable<String> parameters) throws SQLException
+	public Listing getContainers(long databaseId, Iterable<String> parameters) throws SQLException
 	{
-		final ImmutableCollection<DmapChunkDefinition> queryParameters = parameters2Definition(parameters, Container.class);
-		final List<Container> containers = containerDao.queryBuilder().where().eq("database_id", databaseId).query();
+		ImmutableCollection<DmapChunkDefinition> queryParameters = parameters2Definition(parameters, Container.class);
+		List<Container> containers = containerDao.queryBuilder().where().eq("database_id", databaseId).query();
 		return generateListing(queryParameters, containers);
 	}
 
-	private <T> ListingItem transformEntity(final ImmutableCollection<DmapChunkDefinition> queryParameters, final T input)
+	private <T> ListingItem transformEntity(ImmutableCollection<DmapChunkDefinition> queryParameters, T input)
 	{
-		final ListingItem item = new ListingItem();
-		for(final DmapChunkDefinition param : queryParameters)
+		ListingItem item = new ListingItem();
+		for(DmapChunkDefinition param : queryParameters)
 		{
 			// build query ...
 			// and parse it
-			final Class<? extends AbstractChunk> chunkClass = annotatedtable.get(DmapUtil.toContentCodeNumber(param.getShortname()), param.getLongname());
+			Class<? extends AbstractChunk> chunkClass = annotatedtable.get(DmapUtil.toContentCodeNumber(param.getShortname()), param.getLongname());
 			try
 			{
-				final AbstractChunk chunk = chunkClass.newInstance();
-				final Field field = definitionToFieldsMap.get(input.getClass()).get(param);
+				AbstractChunk chunk = chunkClass.newInstance();
+				Field field = definitionToFieldsMap.get(input.getClass()).get(param);
 				if(field != null)
 				{
 					field.setAccessible(true);
-					final Object value = field.get(input);
+					Object value = field.get(input);
 
 					// The following 'if-else' statements handles references
-					if(Database.class.isInstance(value))
+					if(value instanceof Database)
 					{
 						// chunk.setObjectValue(((Database) value).getItemId());
 					}
-					if(Container.class.isInstance(value))
+					if(value instanceof Container)
 					{
 						// chunk.setObjectValue(((Container) value).getItemId());
 					}
@@ -257,34 +256,27 @@ public class MusicItemManager implements IItemManager
 					item.add(chunk);
 				}
 			}
-			catch(final Exception e)
+			catch(Exception e)
 			{
-				e.printStackTrace();
+				logger.log(Level.ERROR, e.getMessage(), e);
 			}
 		}
 		return item;
 	}
 
 	@Override
-	public Listing getMediaItems(final long databaseId, final long containerId, final Iterable<String> parameters) throws SQLException
+	public Listing getMediaItems(long databaseId, long containerId, Iterable<String> parameters) throws SQLException
 	{
-		final ImmutableCollection<DmapChunkDefinition> queryParameters = parameters2Definition(parameters, MediaItem.class);
-		final List<MediaItem> mediaItems = mediaItemDao.queryBuilder().where().eq("database_id", databaseId).and().eq("container_id", containerId).query();
+		ImmutableCollection<DmapChunkDefinition> queryParameters = parameters2Definition(parameters, MediaItem.class);
+		List<MediaItem> mediaItems = mediaItemDao.queryBuilder().where().eq("database_id", databaseId).and().eq("container_id", containerId).query();
 		return generateListing(queryParameters, mediaItems);
 	}
 
-	private <T> Listing generateListing(final ImmutableCollection<DmapChunkDefinition> queryParameters, final List<T> entities)
+	private <T> Listing generateListing(ImmutableCollection<DmapChunkDefinition> queryParameters, List<T> entities)
 	{
-		final FluentIterable<ListingItem> listings = FluentIterable.from(entities).transform(new Function<T, ListingItem>() {
-
-			@Override
-			public ListingItem apply(final T input)
-			{
-				return transformEntity(queryParameters, input);
-			}
-		});
-		final Listing listing = new Listing();
-		for(final ListingItem listingItem : listings)
+		FluentIterable<ListingItem> listings = FluentIterable.from(entities).transform(input -> transformEntity(queryParameters, input));
+		Listing listing = new Listing();
+		for(ListingItem listingItem : listings)
 		{
 			listing.add(listingItem);
 		}
@@ -292,12 +284,12 @@ public class MusicItemManager implements IItemManager
 		return listing;
 	}
 	@Override
-	public Listing getMediaItems(final long databaseId, final Iterable<String> parameters) throws SQLException
+	public Listing getMediaItems(long databaseId, Iterable<String> parameters) throws SQLException
 	{
 		return getMediaItems(databaseId, getLibrary().getDatabase(databaseId).getMasterContainer().getItemId(), parameters);
 	}
 
-	private ImmutableCollection<IDmapProtocolDefinition.DmapChunkDefinition> parameters2Definition(final Iterable<String> parameters, final Class<?> clazz)
+	private ImmutableCollection<IDmapProtocolDefinition.DmapChunkDefinition> parameters2Definition(Iterable<String> parameters, Class<?> clazz)
 	{
 
 		if(Iterables.size(parameters) == 1 && "all".equalsIgnoreCase(parameters.iterator().next()))
@@ -306,63 +298,30 @@ public class MusicItemManager implements IItemManager
 		}
 		else
 		{
-			final ImmutableCollection<DmapChunkDefinition> collection = definitionsTable.get(clazz);
-			return new ImmutableList.Builder<IDmapProtocolDefinition.DmapChunkDefinition>().addAll(FluentIterable.from(parameters).transform(new Function<String, IDmapProtocolDefinition.DmapChunkDefinition>() {
-
-				@Override
-				public DmapChunkDefinition apply(final String inputName)
-				{
-					return Iterables.tryFind(collection, new Predicate<DmapChunkDefinition>() {
-
-						@Override
-						public boolean apply(final DmapChunkDefinition input)
-						{
-							return input.getLongname().equals(inputName);
-						}
-					}).orNull();
-				}
-			}).filter(Predicates.notNull())).build();
+			ImmutableCollection<DmapChunkDefinition> collection = definitionsTable.get(clazz);
+			return new ImmutableList.Builder<IDmapProtocolDefinition.DmapChunkDefinition>().addAll(FluentIterable.from(parameters).transform(inputName -> Iterables.tryFind(collection, input -> input.getLongname().equals(inputName)).orNull()).filter(Predicates.notNull())).build();
 		}
 	}
 
-	private ImmutableCollection<IDmapProtocolDefinition.DmapChunkDefinition> findDbStructureFields(final Class<?> clazz)
+	private ImmutableCollection<IDmapProtocolDefinition.DmapChunkDefinition> findDbStructureFields(Class<?> clazz)
 	{
-		final ArrayList<DmapChunkDefinition> collection = Lists.newArrayList(DmapChunkDefinition.values());
+		ArrayList<DmapChunkDefinition> collection = Lists.newArrayList(DmapChunkDefinition.values());
 
-		return new ImmutableList.Builder<IDmapProtocolDefinition.DmapChunkDefinition>().addAll(FluentIterable.from(Lists.newArrayList(clazz.getDeclaredFields())).transform(new Function<Field, Annotation>() {
-
-			@Override
-			public Annotation apply(final Field input)
-			{
-				return input.getAnnotation(DatabaseField.class);
-			}
-		}).filter(Predicates.notNull()).transform(new Function<Annotation, IDmapProtocolDefinition.DmapChunkDefinition>() {
-
-			@Override
-			public DmapChunkDefinition apply(final Annotation input)
-			{
-				final DatabaseField correctAnnotation = (DatabaseField) input;
-				final Optional<DmapChunkDefinition> result = Iterables.tryFind(collection, new Predicate<DmapChunkDefinition>() {
-
-					@Override
-					public boolean apply(final DmapChunkDefinition input)
-					{
-						return input.getLongname().equals(correctAnnotation.columnName());
-					}
-				});
-				return result.orNull();
-			}
-		}).filter(Predicates.notNull())).build();
+		return new ImmutableList.Builder<IDmapProtocolDefinition.DmapChunkDefinition>().addAll(FluentIterable.from(Lists.newArrayList(clazz.getDeclaredFields())).transform((Function<Field, Annotation>) input -> input.getAnnotation(DatabaseField.class)).filter(Predicates.notNull()).transform(input -> {
+            DatabaseField correctAnnotation = (DatabaseField) input;
+            Optional<DmapChunkDefinition> result = Iterables.tryFind(collection, input1 -> input1.getLongname().equals(correctAnnotation.columnName()));
+            return result.orNull();
+        }).filter(Predicates.notNull())).build();
 	}
 
-	private Map<DmapChunkDefinition, Field> definitionToField(final Class<?> clazz, final ImmutableCollection<IDmapProtocolDefinition.DmapChunkDefinition> definitions)
+	private Map<DmapChunkDefinition, Field> definitionToField(Class<?> clazz, ImmutableCollection<IDmapProtocolDefinition.DmapChunkDefinition> definitions)
 	{
-		final HashMap<DmapChunkDefinition, Field> map = Maps.newHashMap();
-		for(final DmapChunkDefinition def : definitions)
+		HashMap<DmapChunkDefinition, Field> map = Maps.newHashMap();
+		for(DmapChunkDefinition def : definitions)
 		{
-			for(final Field f : clazz.getDeclaredFields())
+			for(Field f : clazz.getDeclaredFields())
 			{
-				final DatabaseField dbAnnotation = f.getAnnotation(DatabaseField.class);
+				DatabaseField dbAnnotation = f.getAnnotation(DatabaseField.class);
 				if (dbAnnotation != null && def.getLongname().equals(dbAnnotation.columnName())) {
 					map.put(def, f);
 				}

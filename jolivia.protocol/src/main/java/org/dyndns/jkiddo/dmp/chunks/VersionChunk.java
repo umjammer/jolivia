@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -29,8 +29,9 @@ package org.dyndns.jkiddo.dmp.chunks;
 
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapTypeDefinition;
 import org.dyndns.jkiddo.dmp.util.DmapUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
+
 
 /**
  * This class implements a Version chunk. A Version chunk is a 32bit int where the two upper 2 bytes are the major version, the 3rd byte minor and the last byte is the micro version. <code>0x00020000 = 2.0.0</code>
@@ -40,25 +41,25 @@ import org.slf4j.LoggerFactory;
 public abstract class VersionChunk extends AbstractChunk
 {
 
-	private static final Logger LOG = LoggerFactory.getLogger(VersionChunk.class);
+	private static final Logger logger = System.getLogger(VersionChunk.class.getName());
 
 	public static final long MIN_VALUE = 0l;
 	public static final long MAX_VALUE = 0xFFFFFFFFl;
 
 	protected int version;
 
-	public VersionChunk(final String type, final String name, final long value)
+	public VersionChunk(String type, String name, long value)
 	{
 		super(type, name);
 		setValue(value);
 	}
 
-	protected VersionChunk(final String type, final String name, final int majorVersion, final int minorVersion, final int microVersion)
+	protected VersionChunk(String type, String name, int majorVersion, int minorVersion, int microVersion)
 	{
 		this(type, name, DmapUtil.toVersion(majorVersion, minorVersion, microVersion));
 	}
 
-	public void setValue(final long version)
+	public void setValue(long version)
 	{
 		this.version = (int) checkVersionRange(version);
 	}
@@ -68,21 +69,21 @@ public abstract class VersionChunk extends AbstractChunk
 		return version & MAX_VALUE;
 	}
 
-	public void setMajorVersion(final int majorVersion)
+	public void setMajorVersion(int majorVersion)
 	{
 		long version = getValue() & 0x0000FFFFl;
 		version |= (majorVersion & 0xFFFF) << 16;
 		setValue(version);
 	}
 
-	public void setMinorVersion(final int minorVersion)
+	public void setMinorVersion(int minorVersion)
 	{
 		long version = getValue() & 0xFFFF00FFl;
 		version |= (minorVersion & 0xFF) << 8;
 		setValue(version);
 	}
 
-	public void setMicroVersion(final int microVersion)
+	public void setMicroVersion(int microVersion)
 	{
 		long version = getValue() & 0xFFFFFF00l;
 		version |= (microVersion & 0xFF);
@@ -107,11 +108,12 @@ public abstract class VersionChunk extends AbstractChunk
 	/**
 	 * Checks if #MIN_VALUE <= value <= #MAX_VALUE and if not an IllegalArgumentException is thrown.
 	 */
-	public static long checkVersionRange(final long value) throws IllegalArgumentException
+	public static long checkVersionRange(long value) throws IllegalArgumentException
 	{
-		if ((value < MIN_VALUE || value > MAX_VALUE) && LOG.isErrorEnabled())
+		if (value < MIN_VALUE || value > MAX_VALUE)
 		{
-			LOG.error("Value is outside of Version range: " + value);
+            if (logger.isLoggable(Level.ERROR))
+                logger.log(Level.ERROR, "Value is outside of Version range: {}", value);
 		}
 		return value;
 	}
@@ -126,28 +128,28 @@ public abstract class VersionChunk extends AbstractChunk
 	}
 
 	@Override
-	public String toString(final int indent)
+	public String toString(int indent)
 	{
 		return indent(indent) + name + "(" + getContentCodeString() + "; version)=" + getMajorVersion() + "." + getMinorVersion() + "." + getMicroVersion();
 	}
 
-	public static final int getMajorVersion(final int version)
+	public static int getMajorVersion(int version)
 	{
 		return (version & 0xFFFF0000) >> 16;
 	}
 
-	public static final int getMinorVersion(final int version)
+	public static int getMinorVersion(int version)
 	{
 		return (version & 0xFF00) >> 8;
 	}
 
-	public static final int getMicroVersion(final int version)
+	public static int getMicroVersion(int version)
 	{
 		return version & 0xFF;
 	}
 	
 	@Override
-	public void setObjectValue(final Object object)
+	public void setObjectValue(Object object)
 	{
 		setValue((Long) object);
 	}

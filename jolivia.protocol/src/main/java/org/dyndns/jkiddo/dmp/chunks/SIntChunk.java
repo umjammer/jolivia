@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -42,7 +42,7 @@ public abstract class SIntChunk extends AbstractChunk implements IntChunk
 
 	
 
-	public SIntChunk(final String type, final String name, final int value)
+	public SIntChunk(String type, String name, int value)
 	{
 		super(type, name);
 		setValue(value);
@@ -55,7 +55,7 @@ public abstract class SIntChunk extends AbstractChunk implements IntChunk
 	}
 
 	@Override
-	public void setValue(final int value)
+	public void setValue(int value)
 	{
 		this.value = value;
 	}
@@ -70,13 +70,13 @@ public abstract class SIntChunk extends AbstractChunk implements IntChunk
 	}
 
 	@Override
-	public String toString(final int indent)
+	public String toString(int indent)
 	{
 		return indent(indent) + name + "(" + getContentCodeString() + "; int)=" + getValue();
 	}
 	
 	@Override
-	public void setObjectValue(final Object object)
+	public void setObjectValue(Object object)
 	{
 		setValue((Integer) object);
 	}

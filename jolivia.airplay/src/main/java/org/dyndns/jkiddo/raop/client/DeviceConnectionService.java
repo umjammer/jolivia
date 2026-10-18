@@ -14,7 +14,7 @@ import org.dyndns.jkiddo.raop.client.model.DeviceConnection;
 
 public final class DeviceConnectionService
 {
-	private static Map<String, DeviceConnection> deviceConnectionMap = new HashMap<>();
+	private static final Map<String, DeviceConnection> deviceConnectionMap = new HashMap<>();
 
 	private DeviceConnectionService() throws InstantiationException {
 		throw new InstantiationException("This class is not created for instantiation");

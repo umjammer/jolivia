@@ -7,12 +7,13 @@ import javax.jmdns.NetworkTopologyEvent;
 import javax.jmdns.NetworkTopologyListener;
 import javax.jmdns.ServiceListener;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
+
 
 public class ZeroconfManagerImpl implements IZeroconfManager, NetworkTopologyListener
 {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ZeroconfManagerImpl.class);
+	private static final Logger logger = System.getLogger(ZeroconfManagerImpl.class.getName());
 
 	private final JmmDNS mdns;
 	private javax.jmdns.ServiceInfo info;
@@ -23,7 +24,7 @@ public class ZeroconfManagerImpl implements IZeroconfManager, NetworkTopologyLis
 	}
 
 	@Override
-	public void registerService(final ServiceInfo serviceInfo) throws IOException
+	public void registerService(ServiceInfo serviceInfo) throws IOException
 	{
 		info = IZeroconfManager.ServiceInfo.toServiceInfo(serviceInfo);
 		mdns.registerService(info);
@@ -31,7 +32,7 @@ public class ZeroconfManagerImpl implements IZeroconfManager, NetworkTopologyLis
 	}
 
 	@Override
-	public void unregisterService(final ServiceInfo serviceInfo)
+	public void unregisterService(ServiceInfo serviceInfo)
 	{
 		mdns.unregisterService(IZeroconfManager.ServiceInfo.toServiceInfo(serviceInfo));
 	}
@@ -43,32 +44,32 @@ public class ZeroconfManagerImpl implements IZeroconfManager, NetworkTopologyLis
 	}
 
 	@Override
-	public synchronized void inetAddressAdded(final NetworkTopologyEvent event)
+	public synchronized void inetAddressAdded(NetworkTopologyEvent event)
 	{
 		try
 		{
 			event.getDNS().registerService(info);
 		}
-		catch(final IOException e)
+		catch(IOException e)
 		{
-			LOGGER.error(e.getMessage(), e);
+			logger.log(Level.ERROR, e.getMessage(), e);
 		}
 	}
 
 	@Override
-	public synchronized void inetAddressRemoved(final NetworkTopologyEvent event)
+	public synchronized void inetAddressRemoved(NetworkTopologyEvent event)
 	{
 		event.getDNS().unregisterService(info);
 	}
 
 	@Override
-	public void addServiceListener(final String type, final ServiceListener listener)
+	public void addServiceListener(String type, ServiceListener listener)
 	{
 		this.mdns.addServiceListener(type, listener);
 	}
 
 	@Override
-	public void addNetworkTopologyListener(final NetworkTopologyListener listener)
+	public void addNetworkTopologyListener(NetworkTopologyListener listener)
 	{
 		this.mdns.addNetworkTopologyListener(listener);
 	}

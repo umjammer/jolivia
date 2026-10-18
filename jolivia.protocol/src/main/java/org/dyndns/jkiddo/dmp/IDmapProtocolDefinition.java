@@ -6,7 +6,7 @@ import org.dyndns.jkiddo.dmp.chunks.unknown.UnknowncA;
 
 public interface IDmapProtocolDefinition
 {
-	public enum DmapTypeDefinition
+	enum DmapTypeDefinition
 	{
 		U_BYTE_TYPE(1,1 ),
 		BYTE_TYPE(2,1 ),
@@ -25,7 +25,7 @@ public interface IDmapProtocolDefinition
 		private final int type;
 		private final int length;
 
-		DmapTypeDefinition(final int type, final int length)
+		DmapTypeDefinition(int type, int length)
 		{
 			this.type = type;
 			this.length = length;
@@ -41,9 +41,9 @@ public interface IDmapProtocolDefinition
 			return length;
 		}
 		
-		public static DmapTypeDefinition fromInteger(final int i)
+		public static DmapTypeDefinition fromInteger(int i)
 		{
-			for(final DmapTypeDefinition v : DmapTypeDefinition.values())
+			for(DmapTypeDefinition v : DmapTypeDefinition.values())
 			{
 				if(v.getType() == i)
 					return v;
@@ -51,7 +51,7 @@ public interface IDmapProtocolDefinition
 			throw new RuntimeException(i + " could not be mapped to a type");
 		}
 	} 
-	public static enum DmapChunkDefinition implements IDmapProtocolDefinition
+	enum DmapChunkDefinition implements IDmapProtocolDefinition
 	{
 		asaa("asaa","daap.songalbumartist",DmapTypeDefinition.STRING_TYPE,org.dyndns.jkiddo.dmap.chunks.audio.AlbumArtist.class),
 		agal("agal","com.apple.itunes.unknown-al",DmapTypeDefinition.CONTAINER_TYPE,org.dyndns.jkiddo.dmap.chunks.audio.AlbumSearchContainer.class),
@@ -313,7 +313,7 @@ public interface IDmapProtocolDefinition
 		muty("muty","dmap.updatetype",DmapTypeDefinition.U_BYTE_TYPE,org.dyndns.jkiddo.dmp.chunks.media.UpdateType.class),
 		mstc("mstc","dmap.utctime",DmapTypeDefinition.DATE_TYPE,org.dyndns.jkiddo.dmp.chunks.media.UTCTime.class),
 		msto("msto","dmap.utcoffset",DmapTypeDefinition.INT_TYPE,org.dyndns.jkiddo.dmp.chunks.media.UTCTimeOffset.class),
-		fch("f�ch","dmap.contentcodesresponse",DmapTypeDefinition.CONTAINER_TYPE,org.dyndns.jkiddo.dmp.chunks.unknown.HasChildContainers.class),
+		fch("f?ch","dmap.contentcodesresponse",DmapTypeDefinition.CONTAINER_TYPE,org.dyndns.jkiddo.dmp.chunks.unknown.HasChildContainers.class),
 		____("____","com.apple.itunes.req-fplay",DmapTypeDefinition.U_BYTE_TYPE,org.dyndns.jkiddo.dmp.chunks.unknown.ReqFplay.class),
 		ceVO("ceVO","com.apple.itunes.unknown-voting",DmapTypeDefinition.U_BYTE_TYPE,org.dyndns.jkiddo.dmp.chunks.unknown.Voting.class),
 		pasp("pasp","dpap.aspectratio",DmapTypeDefinition.STRING_TYPE,org.dyndns.jkiddo.dpap.chunks.picture.AspectRatio.class),
@@ -347,7 +347,7 @@ public interface IDmapProtocolDefinition
 		private final DmapTypeDefinition type;
 		private final Class<? extends AbstractChunk> clazz;
 
-		DmapChunkDefinition(final String shortname, final String longname, final DmapTypeDefinition type, final Class<? extends AbstractChunk> c)
+		DmapChunkDefinition(String shortname, String longname, DmapTypeDefinition type, Class<? extends AbstractChunk> c)
 		{
 			this.shortname = shortname;
 			this.longname = longname;

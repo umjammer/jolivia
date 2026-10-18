@@ -2,6 +2,7 @@ package org.dyndns.jkiddo.raop.client.model;
 
 import java.math.BigInteger;
 import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
 /**
@@ -11,7 +12,7 @@ import java.security.MessageDigest;
 
 public class Device
 {
-	private String id;
+	private final String id;
 	private final String name;
 	private final InetAddress inetAddress;
 	private final int port;
@@ -26,7 +27,7 @@ public class Device
 		{
 			MessageDigest messageDigest = MessageDigest.getInstance("MD5");
 			messageDigest.update(inetAddress.getAddress());
-			messageDigest.update(String.valueOf(port).getBytes("UTF-8"));
+			messageDigest.update(String.valueOf(port).getBytes(StandardCharsets.UTF_8));
 			id = String.format("%032X", new BigInteger(1, messageDigest.digest()));
 		}
 		catch(Exception e)

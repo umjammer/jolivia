@@ -16,7 +16,7 @@ public class SupportsGroups extends UShortChunk
 		this(0);
 	}
 
-	public SupportsGroups(final int i)
+	public SupportsGroups(int i)
 	{
 		super("asgr", "daap.supportsgroups", i);
 	}

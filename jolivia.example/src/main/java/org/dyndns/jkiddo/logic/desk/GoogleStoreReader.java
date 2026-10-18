@@ -60,7 +60,7 @@ public class GoogleStoreReader implements IMusicStoreReader
 	private final GPlayMusic gm;
 	private final Collection<Track> songs;
 
-	public GoogleStoreReader(final String username, final String password, String androidId) throws IOException, URISyntaxException, TokenRequestFailed
+	public GoogleStoreReader(String username, String password, String androidId) throws IOException, URISyntaxException, TokenRequestFailed
 	{
 	    AuthToken authToken = TokenProvider.provideToken(username, password, androidId);
 		gm = new GPlayMusic.Builder().setDebug(false).setAuthToken(authToken).setAndroidID(androidId).build();
@@ -76,7 +76,7 @@ System.err.println("GPM: done: " + songs.size());
 	{
 System.err.println("readTunes: " + songs.size());
 		return songs.stream().map(song -> {
-				final MediaItem mi = new MediaItem();
+				MediaItem mi = new MediaItem();
 				mi.setSongArtist(song.getArtist());
 				mi.setSongAlbum(song.getAlbum());
 				mi.setItemName(song.getTitle());
@@ -86,21 +86,21 @@ System.err.println("readTunes: " + songs.size());
 		}).collect(Collectors.toList());
 	}
 	@Override
-	public URI getTune(final String tune) throws Exception
+	public URI getTune(String tune) throws Exception
 	{
-		final Track song = gm.getTrackApi().getTrack(tune);
+		Track song = gm.getTrackApi().getTrack(tune);
 		return song.getStreamURL(StreamQuality.HIGH).toURI();
 	}
 
 	@Override
-	public void readTunesMemoryOptimized(final Listing listing, final Map<Long, String> map) throws Exception
+	public void readTunesMemoryOptimized(Listing listing, Map<Long, String> map) throws Exception
 	{
 System.err.println("readTunesMemoryOptimized: " + songs.size());
-		final AtomicLong id = new AtomicLong();
+		AtomicLong id = new AtomicLong();
 
-        for(final Track song : songs)
+        for(Track song : songs)
         {
-            final ListingItem item = new ListingItem();
+            ListingItem item = new ListingItem();
             item.add(new ItemKind(ItemKind.AUDIO));
             item.add(new SongDataKind(SongDataKind.UNKNOWN));
             item.add(new SongArtist(song.getArtist()));
@@ -136,7 +136,7 @@ System.err.println("readTunesMemoryOptimized: " + songs.size());
             item.add(new SongArtworkCount(0));
 
             listing.add(item);
-            map.put(Long.valueOf(id.getAndIncrement()), song.getID());
+            map.put(id.getAndIncrement(), song.getID());
 //System.err.println(song.getID() + ": " + id);
         }
 	}

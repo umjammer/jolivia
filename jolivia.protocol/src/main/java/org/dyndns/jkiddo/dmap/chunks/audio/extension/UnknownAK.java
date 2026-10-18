@@ -12,7 +12,7 @@ public class UnknownAK extends UIntChunk
 		this(0);
 	}
 	
-	public UnknownAK(final int value)
+	public UnknownAK(int value)
 	{
 		super("aeAK", "com.apple.itunes.unknown-AK", value);
 	}

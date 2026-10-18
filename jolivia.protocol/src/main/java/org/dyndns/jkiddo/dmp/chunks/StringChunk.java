@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -27,10 +27,10 @@
 
 package org.dyndns.jkiddo.dmp.chunks;
 
-import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapTypeDefinition;
-import org.dyndns.jkiddo.dmp.util.DmapUtil;
+
 
 /**
  * This class implements a String chunk. DAAP Strings are encoded in UTF-8.
@@ -42,7 +42,7 @@ public abstract class StringChunk extends AbstractChunk
 
 	protected String value;
 
-	public StringChunk(final String type, final String name, final String value)
+	public StringChunk(String type, String name, String value)
 	{
 		super(type, name);
 		setValue(value);
@@ -53,29 +53,21 @@ public abstract class StringChunk extends AbstractChunk
 		return value;
 	}
 
-	public void setValue(final String value)
+	public void setValue(String value)
 	{
 		this.value = value;
 	}
 
 	public byte[] getBytes()
 	{
-		final String value = this.value;
+		String value = this.value;
 
-		if(value == null || value.length() == 0)
+		if(value == null || value.isEmpty())
 		{
 			return new byte[0];
 		}
-		try
-		{
-			return value.getBytes(DmapUtil.UTF_8);
-		}
-		catch(final UnsupportedEncodingException err)
-		{
-			// Should never happen
-			throw new RuntimeException(err);
-		}
-	}
+        return value.getBytes(StandardCharsets.UTF_8);
+    }
 
 	/**
 	 * Returns {@see #STRING_TYPE}
@@ -87,13 +79,13 @@ public abstract class StringChunk extends AbstractChunk
 	}
 
 	@Override
-	public String toString(final int indent)
+	public String toString(int indent)
 	{
 		return indent(indent) + name + "(" + getContentCodeString() + "; string)=" + getValue();
 	}
 	
 	@Override
-	public void setObjectValue(final Object object)
+	public void setObjectValue(Object object)
 	{
 		setValue((String) object);
 	}

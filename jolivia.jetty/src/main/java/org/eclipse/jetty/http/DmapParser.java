@@ -109,12 +109,12 @@ public class DmapParser extends HttpParser{
 	        CACHE.put(new HttpField(HttpHeader.EXPIRES,"Fri, 01 Jan 1990 00:00:00 GMT"));
 
 	        // Add common Content types as fields
-	        for (final String type : new String[]{"text/plain","text/html","text/xml","text/json","application/json","application/x-www-form-urlencoded"})
+	        for (String type : new String[]{"text/plain","text/html","text/xml","text/json","application/json","application/x-www-form-urlencoded"})
 	        {
-	            final HttpField field=new PreEncodedHttpField(HttpHeader.CONTENT_TYPE,type);
+	            HttpField field=new PreEncodedHttpField(HttpHeader.CONTENT_TYPE,type);
 	            CACHE.put(field);
 
-	            for (final String charset : new String[]{"utf-8","iso-8859-1"})
+	            for (String charset : new String[]{"utf-8","iso-8859-1"})
 	            {
 	                CACHE.put(new PreEncodedHttpField(HttpHeader.CONTENT_TYPE,type+";charset="+charset));
 	                CACHE.put(new PreEncodedHttpField(HttpHeader.CONTENT_TYPE,type+"; charset="+charset));
@@ -124,7 +124,7 @@ public class DmapParser extends HttpParser{
 	        }
 
 	        // Add headers with null values so HttpParser can avoid looking up name again for unknown values
-	        for (final HttpHeader h:HttpHeader.values())
+	        for (HttpHeader h:HttpHeader.values())
 	            if (!CACHE.put(new HttpField(h,(String)null)))
 	                throw new IllegalStateException("CACHE FULL");
 	        // Add some more common headers
@@ -136,51 +136,51 @@ public class DmapParser extends HttpParser{
 	    }
 
 	    /* ------------------------------------------------------------------------------- */
-	    public DmapParser(final RequestHandler handler)
+	    public DmapParser(RequestHandler handler)
 	    {
 	        this(handler,-1,compliance());
 	    }
 
 	    /* ------------------------------------------------------------------------------- */
-	    public DmapParser(final ResponseHandler handler)
+	    public DmapParser(ResponseHandler handler)
 	    {
 	        this(handler,-1,compliance());
 	    }
 
 	    /* ------------------------------------------------------------------------------- */
-	    public DmapParser(final RequestHandler handler,final int maxHeaderBytes)
+	    public DmapParser(RequestHandler handler, int maxHeaderBytes)
 	    {
 	        this(handler,maxHeaderBytes,compliance());
 	    }
 
 	    /* ------------------------------------------------------------------------------- */
-	    public DmapParser(final ResponseHandler handler,final int maxHeaderBytes)
+	    public DmapParser(ResponseHandler handler, int maxHeaderBytes)
 	    {
 	        this(handler,maxHeaderBytes,compliance());
 	    }
 
 	    /* ------------------------------------------------------------------------------- */
 	    @Deprecated
-	    public DmapParser(final RequestHandler handler,final int maxHeaderBytes,final boolean strict)
+	    public DmapParser(RequestHandler handler, int maxHeaderBytes, boolean strict)
 	    {
 	        this(handler,maxHeaderBytes,strict?HttpCompliance.LEGACY:compliance());
 	    }
 
 	    /* ------------------------------------------------------------------------------- */
 	    @Deprecated
-	    public DmapParser(final ResponseHandler handler,final int maxHeaderBytes,final boolean strict)
+	    public DmapParser(ResponseHandler handler, int maxHeaderBytes, boolean strict)
 	    {
 	        this(handler,maxHeaderBytes,strict?HttpCompliance.LEGACY:compliance());
 	    }
 
 	    /* ------------------------------------------------------------------------------- */
-	    public DmapParser(final RequestHandler handler,final HttpCompliance compliance)
+	    public DmapParser(RequestHandler handler, HttpCompliance compliance)
 	    {
 	        this(handler,-1,compliance);
 	    }
 
 	    /* ------------------------------------------------------------------------------- */
-	    public DmapParser(final RequestHandler handler,final int maxHeaderBytes,final HttpCompliance compliance)
+	    public DmapParser(RequestHandler handler, int maxHeaderBytes, HttpCompliance compliance)
 	    {
 	    	super(handler,maxHeaderBytes, compliance);
 	        _handler=handler;
@@ -192,7 +192,7 @@ public class DmapParser extends HttpParser{
 	    }
 
 	    /* ------------------------------------------------------------------------------- */
-	    public DmapParser(final ResponseHandler handler,final int maxHeaderBytes,final HttpCompliance compliance)
+	    public DmapParser(ResponseHandler handler, int maxHeaderBytes, HttpCompliance compliance)
 	    {
 	    	super(handler,maxHeaderBytes, compliance);
 	        _handler=handler;
@@ -204,7 +204,7 @@ public class DmapParser extends HttpParser{
 	    }
 
 		private static HttpCompliance compliance() {
-			final Boolean strict = Boolean.getBoolean(__STRICT);
+			Boolean strict = Boolean.getBoolean(__STRICT);
 			return strict ? HttpCompliance.LEGACY : HttpCompliance.RFC7230;
 		}
 
@@ -215,7 +215,7 @@ public class DmapParser extends HttpParser{
 	     * @return True if the current compliance level is set so as to Not allow this violation
 	     */
 	    @Override
-		protected boolean complianceViolation(final HttpCompliance compliance,final String reason)
+		protected boolean complianceViolation(HttpCompliance compliance, String reason)
 	    {
 	        if (_complianceHandler==null)
 	            return _compliance.ordinal()>=compliance.ordinal();
@@ -229,7 +229,7 @@ public class DmapParser extends HttpParser{
 
 	    /* ------------------------------------------------------------------------------- */
 	    @Override
-		protected String legacyString(final String orig, final String cached)
+		protected String legacyString(String orig, String cached)
 	    {                   
 	        return (_compliance!=LEGACY || orig.equals(cached) || complianceViolation(RFC2616,"case sensitive"))?cached:orig;
 	    }
@@ -253,14 +253,14 @@ public class DmapParser extends HttpParser{
 	     * @param head true if head response is expected
 	     */
 	    @Override
-		public void setHeadResponse(final boolean head)
+		public void setHeadResponse(boolean head)
 	    {
 	        _headResponse=head;
 	    }
 
 	    /* ------------------------------------------------------------------------------- */
 	    @Override
-		protected void setResponseStatus(final int status)
+		protected void setResponseStatus(int status)
 	    {
 	        _responseStatus=status;
 	    }
@@ -330,7 +330,7 @@ public class DmapParser extends HttpParser{
 
 	    /* ------------------------------------------------------------------------------- */
 	    @Override
-		public boolean isState(final State state)
+		public boolean isState(State state)
 	    {
 	        return _state == state;
 	    }
@@ -387,11 +387,11 @@ public class DmapParser extends HttpParser{
 	    }
 
 	    /* ------------------------------------------------------------------------------- */
-	    private byte next(final ByteBuffer buffer)
+	    private byte next(ByteBuffer buffer)
 	    {
-	        final byte ch = buffer.get();
+	        byte ch = buffer.get();
 
-	        final CharState s = __charState[0xff & ch];
+	        CharState s = __charState[0xff & ch];
 	        switch(s)
 	        {
 	            case ILLEGAL:
@@ -430,7 +430,7 @@ public class DmapParser extends HttpParser{
 	    /* Quick lookahead for the start state looking for a request method or a HTTP version,
 	     * otherwise skip white space until something else to parse.
 	     */
-	    private boolean quickStart(final ByteBuffer buffer)
+	    private boolean quickStart(ByteBuffer buffer)
 	    {
 	        if (_requestHandler!=null)
 	        {
@@ -458,7 +458,7 @@ public class DmapParser extends HttpParser{
 	        // Quick start look
 	        while (_state==State.START && buffer.hasRemaining())
 	        {
-	            final int ch=next(buffer);
+	            int ch=next(buffer);
 
 	            if (ch > SPACE)
 	            {
@@ -475,7 +475,7 @@ public class DmapParser extends HttpParser{
 	            // count this white space as a header byte to avoid DOS
 	            if (_maxHeaderBytes>0 && ++_headerBytes>_maxHeaderBytes)
 	            {
-	                LOG.warn("padding is too large >"+_maxHeaderBytes);
+	                logger.log(Level.WARNING, "padding is too large >"+_maxHeaderBytes);
 	                throw new BadMessageException(HttpStatus.BAD_REQUEST_400);
 	            }
 	        }
@@ -483,7 +483,7 @@ public class DmapParser extends HttpParser{
 	    }
 
 	    /* ------------------------------------------------------------------------------- */
-	    private void setString(final String s)
+	    private void setString(String s)
 	    {
 	        _string.setLength(0);
 	        _string.append(s);
@@ -494,7 +494,7 @@ public class DmapParser extends HttpParser{
 	    private String takeString()
 	    {
 	        _string.setLength(_length);
-	        final String s =_string.toString();
+	        String s =_string.toString();
 	        _string.setLength(0);
 	        _length=-1;
 	        return s;
@@ -503,7 +503,7 @@ public class DmapParser extends HttpParser{
 	    /* ------------------------------------------------------------------------------- */
 	    /* Parse a request or response line
 	     */
-	    private boolean parseLine(final ByteBuffer buffer)
+	    private boolean parseLine(ByteBuffer buffer)
 	    {
 	        boolean handle=false;
 
@@ -511,7 +511,7 @@ public class DmapParser extends HttpParser{
 	        while (_state.ordinal()<State.HEADER.ordinal() && buffer.hasRemaining() && !handle)
 	        {
 	            // process each character
-	            final byte ch=next(buffer);
+	            byte ch=next(buffer);
 	            if (ch==0)
 	                break;
 
@@ -519,15 +519,15 @@ public class DmapParser extends HttpParser{
 	            {
 	                if (_state==State.URI)
 	                {
-	                    LOG.warn("URI is too large >"+_maxHeaderBytes);
+	                    logger.log(Level.WARNING, "URI is too large >"+_maxHeaderBytes);
 	                    throw new BadMessageException(HttpStatus.REQUEST_URI_TOO_LONG_414);
 	                }
 	                else
 	                {
 	                    if (_requestHandler!=null)
-	                        LOG.warn("request is too large >"+_maxHeaderBytes);
+	                        logger.log(Level.WARNING, "request is too large >"+_maxHeaderBytes);
 	                    else
-	                        LOG.warn("response is too large >"+_maxHeaderBytes);
+	                        logger.log(Level.WARNING, "response is too large >"+_maxHeaderBytes);
 	                    throw new BadMessageException(HttpStatus.REQUEST_ENTITY_TOO_LARGE_413);
 	                }
 	            }
@@ -539,7 +539,7 @@ public class DmapParser extends HttpParser{
 	                    {
 	                        _length=_string.length();
 	                        _methodString=takeString();
-	                        final HttpMethod method=HttpMethod.CACHE.get(_methodString);
+	                        HttpMethod method=HttpMethod.CACHE.get(_methodString);
 	                        if (method!=null)
 	                            _methodString=legacyString(_methodString,method.asString());
 	                        setState(State.SPACE1);
@@ -559,7 +559,7 @@ public class DmapParser extends HttpParser{
 	                    if (ch == HttpTokens.SPACE)
 	                    {
 	                        _length=_string.length();
-	                        final String version=takeString();
+	                        String version=takeString();
 	                        _version=HttpVersion.CACHE.get(version);
 	                        if (_version==null)
 	                            throw new BadMessageException(HttpStatus.BAD_REQUEST_400,"Unknown Version");
@@ -586,19 +586,19 @@ public class DmapParser extends HttpParser{
 	                            // quick scan for space or EoBuffer
 	                            if (buffer.hasArray())
 	                            {
-	                                final byte[] array=buffer.array();
-	                                final int p=buffer.arrayOffset()+buffer.position();
-	                                final int l=buffer.arrayOffset()+buffer.limit();
+	                                byte[] array=buffer.array();
+	                                int p=buffer.arrayOffset()+buffer.position();
+	                                int l=buffer.arrayOffset()+buffer.limit();
 	                                int i=p;
 	                                while (i<l && array[i]>HttpTokens.SPACE)
 	                                    i++;
 
-	                                final int len=i-p;
+	                                int len=i-p;
 	                                _headerBytes+=len;
 
 	                                if (_maxHeaderBytes>0 && ++_headerBytes>_maxHeaderBytes)
 	                                {
-	                                    LOG.warn("URI is too large >"+_maxHeaderBytes);
+	                                    logger.log(Level.WARNING, "URI is too large >"+_maxHeaderBytes);
 	                                    throw new BadMessageException(HttpStatus.REQUEST_URI_TOO_LONG_414);
 	                                }
 	                                _uri.append(array,p-1,len+1);
@@ -680,10 +680,10 @@ public class DmapParser extends HttpParser{
 
 	                            if (version!=null)
 	                            {
-	                                final int pos = buffer.position()+version.asString().length()-1;
+	                                int pos = buffer.position()+version.asString().length()-1;
 	                                if (pos<buffer.limit())
 	                                {
-	                                    final byte n=buffer.get(pos);
+	                                    byte n=buffer.get(pos);
 	                                    if (n==HttpTokens.CARRIAGE_RETURN)
 	                                    {
 	                                        _cr=true;
@@ -740,7 +740,7 @@ public class DmapParser extends HttpParser{
 	                        // Should we try to cache header fields?
 	                        if (_connectionFields==null && _version.getVersion()>=HttpVersion.HTTP_1_1.getVersion() && _handler.getHeaderCacheSize()>0)
 	                        {
-	                            final int header_cache = _handler.getHeaderCacheSize();
+	                            int header_cache = _handler.getHeaderCacheSize();
 	                            _connectionFields=new ArrayTernaryTrie<>(header_cache);
 	                        }
 
@@ -759,7 +759,7 @@ public class DmapParser extends HttpParser{
 	                case REASON:
 	                    if (ch == HttpTokens.LINE_FEED)
 	                    {
-	                        final String reason=takeString();
+	                        String reason=takeString();
 	                        setState(State.HEADER);
 	                        handle=_responseHandler.startResponse(_version, _responseStatus, reason)||handle;
 	                        continue;
@@ -870,13 +870,13 @@ public class DmapParser extends HttpParser{
 	        _field=null;
 	    }
 
-	    private long convertContentLength(final String valueString)
+	    private long convertContentLength(String valueString)
 	    {
 	        try
 	        {
 	            return Long.parseLong(valueString);
 	        }
-	        catch(final NumberFormatException e)
+	        catch(NumberFormatException e)
 	        {
 	            LOG.ignore(e);
 	            throw new BadMessageException(HttpStatus.BAD_REQUEST_400,"Invalid Content-Length Value");
@@ -888,7 +888,7 @@ public class DmapParser extends HttpParser{
 	     * Parse the message headers and return true if the handler has signaled for a return
 	     */
 	    @Override
-		protected boolean parseHeaders(final ByteBuffer buffer)
+		protected boolean parseHeaders(ByteBuffer buffer)
 	    {
 	        boolean handle=false;
 
@@ -896,13 +896,13 @@ public class DmapParser extends HttpParser{
 	        while (_state.ordinal()<State.CONTENT.ordinal() && buffer.hasRemaining() && !handle)
 	        {
 	            // process each character
-	            final byte ch=next(buffer);
+	            byte ch=next(buffer);
 	            if (ch==0)
 	                break;
 
 	            if (_maxHeaderBytes>0 && ++_headerBytes>_maxHeaderBytes)
 	            {
-	                LOG.warn("Header is too large >"+_maxHeaderBytes);
+	                logger.log(Level.WARNING, "Header is too large >"+_maxHeaderBytes);
 	                throw new BadMessageException(HttpStatus.REQUEST_ENTITY_TOO_LARGE_413);
 	            }
 
@@ -1016,15 +1016,15 @@ public class DmapParser extends HttpParser{
 
 	                                if (field!=null)
 	                                {
-	                                    final String n;
-	                                    final String v;
+	                                    String n;
+	                                    String v;
 
 	                                    if (_compliance==LEGACY)
 	                                    {
 	                                        // Have to get the fields exactly from the buffer to match case
-	                                        final String fn=field.getName();
+	                                        String fn=field.getName();
 	                                        n=legacyString(BufferUtil.toString(buffer,buffer.position()-1,fn.length(),StandardCharsets.US_ASCII),fn);
-	                                        final String fv=field.getValue();
+	                                        String fv=field.getValue();
 	                                        if (fv==null)
 	                                            v=null;
 	                                        else
@@ -1054,8 +1054,8 @@ public class DmapParser extends HttpParser{
 	                                    else
 	                                    {
 	                                        // Header and value
-	                                        final int pos=buffer.position()+n.length()+v.length()+1;
-	                                        final byte b=buffer.get(pos);
+	                                        int pos=buffer.position()+n.length()+v.length()+1;
+	                                        byte b=buffer.get(pos);
 
 	                                        if (b==HttpTokens.CARRIAGE_RETURN || b==HttpTokens.LINE_FEED)
 	                                        {
@@ -1209,7 +1209,7 @@ public class DmapParser extends HttpParser{
 	     * @return True if an {@link RequestHandler} method was called and it returned true;
 	     */
 	    @Override
-		public boolean parseNext(final ByteBuffer buffer)
+		public boolean parseNext(ByteBuffer buffer)
 	    {
 	        if (DEBUG)
 	            LOG.debug("parseNext s={} {}",_state,BufferUtil.toDetailString(buffer));
@@ -1322,25 +1322,25 @@ public class DmapParser extends HttpParser{
 	                }
 	            }
 	        }
-	        catch(final BadMessageException e)
+	        catch(BadMessageException e)
 	        {
 	            BufferUtil.clear(buffer);
 
-	            final Throwable cause = e.getCause();
-	            final boolean stack = LOG.isDebugEnabled() ||
+	            Throwable cause = e.getCause();
+	            boolean stack = LOG.isDebugEnabled() ||
 	                    (!(cause instanceof NumberFormatException )  && (cause instanceof RuntimeException || cause instanceof Error));
 
 	            if (stack)
-	                LOG.warn("bad HTTP parsed: "+e._code+(e.getReason()!=null?" "+e.getReason():"")+" for "+_handler,e);
+	                logger.log(Level.WARNING, "bad HTTP parsed: "+e._code+(e.getReason()!=null?" "+e.getReason():"")+" for "+_handler,e);
 	            else
-	                LOG.warn("bad HTTP parsed: "+e._code+(e.getReason()!=null?" "+e.getReason():"")+" for "+_handler);
+	                logger.log(Level.WARNING, "bad HTTP parsed: "+e._code+(e.getReason()!=null?" "+e.getReason():"")+" for "+_handler);
 	            setState(State.CLOSE);
 	            _handler.badMessage(e.getCode(), e.getReason());
 	        }
 	        catch(NumberFormatException|IllegalStateException e)
 	        {
 	            BufferUtil.clear(buffer);
-	            LOG.warn("parse exception: {} in {} for {}",e.toString(),_state,_handler);
+	            logger.log(Level.WARNING, "parse exception: {} in {} for {}",e.toString(),_state,_handler);
 	            if (DEBUG)
 	                LOG.debug(e);
 
@@ -1360,7 +1360,7 @@ public class DmapParser extends HttpParser{
 	        {
 	            BufferUtil.clear(buffer);
 
-	            LOG.warn("parse exception: "+e.toString()+" for "+_handler,e);
+	            logger.log(Level.WARNING, "parse exception: "+ e +" for "+_handler,e);
 
 	            switch(_state)
 	            {
@@ -1378,12 +1378,12 @@ public class DmapParser extends HttpParser{
 	    }
 
 	    @Override
-		protected boolean parseContent(final ByteBuffer buffer)
+		protected boolean parseContent(ByteBuffer buffer)
 	    {
 	        int remaining=buffer.remaining();
 	        if (remaining==0 && _state==State.CONTENT)
 	        {
-	            final long content=_contentLength - _contentPosition;
+	            long content=_contentLength - _contentPosition;
 	            if (content == 0)
 	            {
 	                setState(State.END);
@@ -1407,7 +1407,7 @@ public class DmapParser extends HttpParser{
 
 	                case CONTENT:
 	                {
-	                    final long content=_contentLength - _contentPosition;
+	                    long content=_contentLength - _contentPosition;
 	                    if (content == 0)
 	                    {
 	                        setState(State.END);
@@ -1592,7 +1592,7 @@ public class DmapParser extends HttpParser{
 
 	    /* ------------------------------------------------------------------------------- */
 	    @Override
-		protected void setState(final State state)
+		protected void setState(State state)
 	    {
 	        if (DEBUG)
 	            LOG.debug("{} --> {}",_state,state);
@@ -1607,7 +1607,7 @@ public class DmapParser extends HttpParser{
 	    }
 
 	    /* ------------------------------------------------------------------------------- */
-	    private String getProxyField(final ByteBuffer buffer)
+	    private String getProxyField(ByteBuffer buffer)
 	    {
 	        _string.setLength(0);
 	        _length=0;
@@ -1615,7 +1615,7 @@ public class DmapParser extends HttpParser{
 	        while (buffer.hasRemaining())
 	        {
 	            // process each character
-	            final byte ch=next(buffer);
+	            byte ch=next(buffer);
 	            if (ch<=' ')
 	                return _string.toString();
 	            _string.append((char)ch);
@@ -1638,11 +1638,11 @@ public class DmapParser extends HttpParser{
 	    @SuppressWarnings("serial")
 	    private static class IllegalCharacterException extends BadMessageException
 	    {
-	        private IllegalCharacterException(final State state,final byte ch,final ByteBuffer buffer)
+	        private IllegalCharacterException(State state, byte ch, ByteBuffer buffer)
 	        {
 	            super(400,String.format("Illegal character 0x%X",ch));
 	            // Bug #460642 - don't reveal buffers to end user
-	            LOG.warn(String.format("Illegal character 0x%X in state=%s for buffer %s",ch,state,BufferUtil.toDetailString(buffer)));
+	            logger.log(Level.WARNING, String.format("Illegal character 0x%X in state=%s for buffer %s",ch,state,BufferUtil.toDetailString(buffer)));
 	        }
 	    }
 }

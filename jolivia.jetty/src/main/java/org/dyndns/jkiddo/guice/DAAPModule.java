@@ -20,7 +20,7 @@ public class DAAPModule extends AbstractModule
 	private final IMusicStoreReader musicStoreReader;
 	private final int hostingPort;
 
-	public DAAPModule(final PasswordMethod passwordMethod, final IMusicStoreReader musicStoreReader, final int hostingPort)
+	public DAAPModule(PasswordMethod passwordMethod, IMusicStoreReader musicStoreReader, int hostingPort)
 	{
 		this.passwordMethod = passwordMethod;
 		this.musicStoreReader = musicStoreReader;
@@ -37,7 +37,7 @@ public class DAAPModule extends AbstractModule
 		{
 			bind(ConnectionSource.class).toInstance(new JdbcConnectionSource("jdbc:h2:mem:test"));
 		}
-		catch(final SQLException e)
+		catch(SQLException e)
 		{
 			throw new RuntimeException(e);
 		}

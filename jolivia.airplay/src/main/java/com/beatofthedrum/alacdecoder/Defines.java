@@ -13,5 +13,5 @@ package com.beatofthedrum.alacdecoder;
 
 class Defines
 {
-	protected static int RICE_THRESHOLD = 8;
+	protected static final int RICE_THRESHOLD = 8;
 }

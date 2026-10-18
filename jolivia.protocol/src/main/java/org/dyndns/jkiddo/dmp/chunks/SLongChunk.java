@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -40,7 +40,7 @@ public abstract class SLongChunk extends AbstractChunk implements LongChunk
 
 	protected long value;
 
-	public SLongChunk(final String type, final String name, final long value)
+	public SLongChunk(String type, String name, long value)
 	{
 		super(type, name);
 		setValue(value);
@@ -53,7 +53,7 @@ public abstract class SLongChunk extends AbstractChunk implements LongChunk
 	}
 
 	@Override
-	public void setValue(final long value)
+	public void setValue(long value)
 	{
 		this.value = value;
 	}
@@ -68,13 +68,13 @@ public abstract class SLongChunk extends AbstractChunk implements LongChunk
 	}
 
 	@Override
-	public String toString(final int indent)
+	public String toString(int indent)
 	{
 		return indent(indent) + name + "(" + getContentCodeString() + "; long)=" + getValue();
 	}
 
 	@Override
-	public void setObjectValue(final Object object)
+	public void setObjectValue(Object object)
 	{
 		setValue((Long) object);
 	}

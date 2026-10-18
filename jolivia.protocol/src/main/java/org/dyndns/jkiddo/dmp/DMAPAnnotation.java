@@ -9,7 +9,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface DMAPAnnotation
 {
-	public int hash() default -1;
-	public IDmapProtocolDefinition.DmapChunkDefinition type();
+	int hash() default -1;
+	IDmapProtocolDefinition.DmapChunkDefinition type();
 
 }

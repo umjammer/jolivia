@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,13 +7,13 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 package org.dyndns.jkiddo.guice;
 
 import java.io.IOException;
 import java.net.InetAddress;
 
-import javax.servlet.ServletContextEvent;
+import jakarta.servlet.ServletContextEvent;
 
 import org.dyndns.jkiddo.dmp.chunks.media.AuthenticationMethod.PasswordMethod;
 import org.dyndns.jkiddo.jetty.JoliviaExceptionMapper;
@@ -36,8 +36,7 @@ import org.dyndns.jkiddo.service.dpap.server.IImageLibrary;
 import org.dyndns.jkiddo.zeroconf.IZeroconfManager;
 import org.dyndns.jkiddo.zeroconf.ZeroconfManagerImpl;
 import org.h2.tools.Server;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableSet;
@@ -52,7 +51,7 @@ import com.sun.jersey.guice.spi.container.servlet.GuiceContainer;
 
 public class JoliviaServer extends GuiceServletContextListener
 {
-	private static final Logger LOGGER = LoggerFactory.getLogger(JoliviaServer.class);
+	private static final Logger logger = System.getLogger(JoliviaServer.class.getName());
 
 	private final String DB_NAME = "db";
 	private final Integer hostingPort;
@@ -75,16 +74,16 @@ public class JoliviaServer extends GuiceServletContextListener
 
 	private final HomeSharingResource homeSharing;
 
-	public JoliviaServer(final Integer port, final Integer airplayPort, final Integer pairingCode, final String name, final IClientSessionListener clientSessionListener, final ISpeakerListener speakerListener, final IImageStoreReader imageStoreReader, final IMusicStoreReader musicStoreReader, final IPlayingInformation iplayingInformation, final PasswordMethod security, final String appleUsername, final String applePassword) throws Exception
+	public JoliviaServer(Integer port, Integer airplayPort, Integer pairingCode, String name, IClientSessionListener clientSessionListener, ISpeakerListener speakerListener, IImageStoreReader imageStoreReader, IMusicStoreReader musicStoreReader, IPlayingInformation iplayingInformation, PasswordMethod security, String appleUsername, String applePassword) throws Exception
 	{
 		super();
 		System.setProperty("java.net.preferIPv4Stack", "true");
 		System.setProperty("java.net.preferIPv6Addresses", "false");
-		h2server = Server.createWebServer(new String[] { "-webPort", "9123", "-webAllowOthers" });
+		h2server = Server.createWebServer("-webPort", "9123", "-webAllowOthers");
 		h2server.start();
-		LOGGER.info("h2 web server started on port http://" + InetAddress.getLocalHost().getHostName() + ":9123/");
-		LOGGER.info("log in with empty username and password");
-		LOGGER.info(databaseUrl);
+        logger.log(Level.INFO, "h2 web server started on port http://{}:9123/", InetAddress.getLocalHost().getHostName());
+		logger.log(Level.INFO, "log in with empty username and password");
+		logger.log(Level.INFO, databaseUrl);
 
 		this.hostingPort = port;
 		this.pairingCode = pairingCode;
@@ -106,7 +105,7 @@ public class JoliviaServer extends GuiceServletContextListener
 
 	private ImmutableSet<MDNSResource> getMDNSResources()
 	{
-		final Builder<MDNSResource> set = ImmutableSet.<MDNSResource> builder().add((MDNSResource) injector.getInstance(IImageLibrary.class)).add((MDNSResource) injector.getInstance(IMusicLibrary.class)).add((MDNSResource) injector.getInstance(ITouchRemoteResource.class)).add((MDNSResource) injector.getInstance(ITouchAbleServerResource.class)).add(injector.getInstance(RAOPResourceWrapper.class));
+		Builder<MDNSResource> set = ImmutableSet.<MDNSResource> builder().add((MDNSResource) injector.getInstance(IImageLibrary.class)).add((MDNSResource) injector.getInstance(IMusicLibrary.class)).add((MDNSResource) injector.getInstance(ITouchRemoteResource.class)).add((MDNSResource) injector.getInstance(ITouchAbleServerResource.class)).add(injector.getInstance(RAOPResourceWrapper.class));
 		if(homeSharing != null)
 			return set.add(homeSharing).build();
 		else
@@ -116,14 +115,14 @@ public class JoliviaServer extends GuiceServletContextListener
 	{
 		try
 		{
-			for(final MDNSResource r : getMDNSResources())
+			for(MDNSResource r : getMDNSResources())
 			{
 				r.register();
 			}
 		}
-		catch(final IOException e)
+		catch(IOException e)
 		{
-			e.printStackTrace();
+			logger.log(Level.ERROR, e.getMessage(), e);
 		}
 	}
 
@@ -168,10 +167,10 @@ public class JoliviaServer extends GuiceServletContextListener
 		return injector;
 	}
 	@Override
-	public void contextDestroyed(final ServletContextEvent servletContextEvent)
+	public void contextDestroyed(ServletContextEvent servletContextEvent)
 	{
 		h2server.stop();
-		for(final MDNSResource r : getMDNSResources())
+		for(MDNSResource r : getMDNSResources())
 		{
 			r.deRegister();
 		}
@@ -180,9 +179,9 @@ public class JoliviaServer extends GuiceServletContextListener
 		{
 			injector.getInstance(IZeroconfManager.class).close();
 		}
-		catch(final IOException e)
+		catch(IOException e)
 		{
-			LOGGER.error(e.getMessage(), e);
+			logger.log(Level.ERROR, e.getMessage(), e);
 		}
 		super.contextDestroyed(servletContextEvent);
 	}

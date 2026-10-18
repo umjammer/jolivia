@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 package org.dyndns.jkiddo.logic.interfaces;
 
 import java.net.URI;
@@ -19,11 +19,11 @@ import org.dyndns.jkiddo.dmp.model.MediaItem;
 
 public interface IMusicStoreReader
 {
-	public Collection<MediaItem> readTunes() throws Exception;
+	Collection<MediaItem> readTunes() throws Exception;
 	
-	public void readTunesMemoryOptimized(Listing listing, Map<Long, String> map) throws Exception;
+	void readTunesMemoryOptimized(Listing listing, Map<Long, String> map) throws Exception;
 
-	public URI getTune(String tuneIdentifier) throws Exception;
+	URI getTune(String tuneIdentifier) throws Exception;
 
 	/*interface IMusicItem
 	{

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 package org.dyndns.jkiddo.jetty;
 
 import javax.inject.Singleton;
@@ -16,8 +16,7 @@ import javax.ws.rs.core.Response.Status;
 import javax.ws.rs.ext.ExceptionMapper;
 import javax.ws.rs.ext.Provider;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 import com.sun.jersey.core.spi.factory.ResponseBuilderImpl;
 
@@ -25,12 +24,12 @@ import com.sun.jersey.core.spi.factory.ResponseBuilderImpl;
 @Singleton
 public class JoliviaExceptionMapper implements ExceptionMapper<Throwable>
 {
-	private static final Logger LOGGER = LoggerFactory.getLogger(JoliviaExceptionMapper.class);
+	private static final Logger logger = System.getLogger(JoliviaExceptionMapper.class.getName());
 
 	@Override
 	public Response toResponse(Throwable exception)
 	{
-		LOGGER.warn(exception.getMessage(), exception);
+		logger.log(Level.WARNING, exception.getMessage(), exception);
 		return new ResponseBuilderImpl().status(Status.INTERNAL_SERVER_ERROR).build();
 	}
 }

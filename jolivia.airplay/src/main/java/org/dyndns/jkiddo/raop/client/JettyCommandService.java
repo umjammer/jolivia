@@ -2,6 +2,7 @@ package org.dyndns.jkiddo.raop.client;
 
 import java.io.IOException;
 import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -9,9 +10,9 @@ import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.dyndns.jkiddo.raop.client.command.PlayCommand;
 import org.dyndns.jkiddo.raop.client.command.RateCommand;
@@ -34,7 +35,7 @@ public class JettyCommandService extends AbstractHandler
 {
 	private static final Logger LOGGER = Logger.getLogger(JettyCommandService.class.getName());
 
-	private static Map<String, Device> deviceMap = new HashMap<>();
+	private static final Map<String, Device> deviceMap = new HashMap<>();
 
 	public static void addDevice(Device device)
 	{
@@ -133,7 +134,7 @@ public class JettyCommandService extends AbstractHandler
 				{
 					DeviceConnection deviceConnection = DeviceConnectionService.getConnection(device);
 
-					DeviceResponse deviceResponse = deviceConnection.sendCommand(new PlayCommand(URLDecoder.decode(streamURL, "utf-8"), 0.0));
+					DeviceResponse deviceResponse = deviceConnection.sendCommand(new PlayCommand(URLDecoder.decode(streamURL, StandardCharsets.UTF_8), 0.0));
 
 					if(deviceResponse.getResponseCode() == 200)
 					{
@@ -269,7 +270,7 @@ public class JettyCommandService extends AbstractHandler
 				break;
 			default:
 			{
-				LOGGER.info("Command not understood: " + request.getParameter("t"));
+				logger.log(Level.INFO, "Command not understood: " + request.getParameter("t"));
 				sendErrorResponse(HttpServletResponse.SC_NOT_ACCEPTABLE, "Command not understood.", baseRequest, response);
 			}
 		}

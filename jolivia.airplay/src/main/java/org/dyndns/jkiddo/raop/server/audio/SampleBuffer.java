@@ -29,21 +29,21 @@ public final class SampleBuffer implements SampleIndexedAccessor
 
 	private double m_timeStamp;
 
-	public SampleBuffer(final float[] buffer, final SampleDimensions bufferDimensions, SampleIndexer samplesIndexer)
+	public SampleBuffer(float[] buffer, SampleDimensions bufferDimensions, SampleIndexer samplesIndexer)
 	{
 		m_buffer = buffer;
 		m_bufferDimensions = bufferDimensions;
 		m_samplesIndexer = samplesIndexer;
 	}
 
-	public SampleBuffer(final float[] buffer, final SampleDimensions bufferDimensions, final SampleRange range, final SampleBufferLayout layout)
+	public SampleBuffer(float[] buffer, SampleDimensions bufferDimensions, SampleRange range, SampleBufferLayout layout)
 	{
 		m_buffer = buffer;
 		m_bufferDimensions = bufferDimensions;
 		m_samplesIndexer = layout.getIndexer(bufferDimensions, range);
 	}
 
-	public SampleBuffer(final SampleDimensions dimensions)
+	public SampleBuffer(SampleDimensions dimensions)
 	{
 		this(new float[dimensions.getTotalSamples()], dimensions, new SampleRange(SampleOffset.Zero, dimensions), SampleBufferLayout.Banded);
 	}
@@ -70,12 +70,12 @@ public final class SampleBuffer implements SampleIndexedAccessor
 		return new SampleBuffer(m_buffer, m_bufferDimensions, m_samplesIndexer.slice(offset, dimensions));
 	}
 
-	public void copyFrom(final ByteBuffer src, final SampleDimensions srcDims, final SampleRange srcRange, final SampleByteBufferFormat srcByteFormat)
+	public void copyFrom(ByteBuffer src, SampleDimensions srcDims, SampleRange srcRange, SampleByteBufferFormat srcByteFormat)
 	{
 		srcDims.assertContains(srcRange);
 		m_samplesIndexer.getDimensions().assertContains(srcRange.size);
 
-		final SampleIndexedAccessor srcAccessor = srcByteFormat.getAccessor(src, srcDims, srcRange);
+		SampleIndexedAccessor srcAccessor = srcByteFormat.getAccessor(src, srcDims, srcRange);
 		for(int c = 0; c < srcRange.size.channels; ++c)
 		{
 			for(int s = 0; s < srcRange.size.samples; ++s)
@@ -85,17 +85,17 @@ public final class SampleBuffer implements SampleIndexedAccessor
 		}
 	}
 
-	public void copyFrom(final ByteBuffer src, final SampleDimensions srcDims, final SampleByteBufferFormat srcFormat)
+	public void copyFrom(ByteBuffer src, SampleDimensions srcDims, SampleByteBufferFormat srcFormat)
 	{
 		copyFrom(src, srcDims, new SampleRange(srcDims), srcFormat);
 	}
 
-	public void copyFrom(final IntBuffer src, final SampleDimensions srcDims, final SampleRange srcRange, final SampleBufferLayout srcLayout, final Signedness srcSignedness)
+	public void copyFrom(IntBuffer src, SampleDimensions srcDims, SampleRange srcRange, SampleBufferLayout srcLayout, Signedness srcSignedness)
 	{
 		m_samplesIndexer.getDimensions().assertContains(srcRange.size);
 		srcDims.assertContains(srcRange);
 
-		final SampleIndexer srcIndexer = srcLayout.getIndexer(srcDims, srcRange);
+		SampleIndexer srcIndexer = srcLayout.getIndexer(srcDims, srcRange);
 		for(int c = 0; c < srcRange.size.channels; ++c)
 		{
 			for(int s = 0; s < srcRange.size.samples; ++s)
@@ -105,16 +105,16 @@ public final class SampleBuffer implements SampleIndexedAccessor
 		}
 	}
 
-	public void copyFrom(final IntBuffer src, final SampleDimensions srcDims, final SampleBufferLayout srcLayout, final Signedness srcSignedness)
+	public void copyFrom(IntBuffer src, SampleDimensions srcDims, SampleBufferLayout srcLayout, Signedness srcSignedness)
 	{
 		copyFrom(src, srcDims, new SampleRange(srcDims), srcLayout, srcSignedness);
 	}
 
-	public void copyTo(final ByteBuffer dst, final SampleDimensions dstDims, final SampleOffset dstOffset, final SampleByteBufferFormat dstByteFormat)
+	public void copyTo(ByteBuffer dst, SampleDimensions dstDims, SampleOffset dstOffset, SampleByteBufferFormat dstByteFormat)
 	{
 		dstDims.assertContains(new SampleRange(dstOffset, m_samplesIndexer.getDimensions()));
 
-		final SampleIndexedAccessor dstAccessor = dstByteFormat.getAccessor(dst, dstDims, dstOffset);
+		SampleIndexedAccessor dstAccessor = dstByteFormat.getAccessor(dst, dstDims, dstOffset);
 		for(int c = 0; c < m_samplesIndexer.getDimensions().channels; ++c)
 		{
 			for(int s = 0; s < m_samplesIndexer.getDimensions().samples; ++s)
@@ -124,7 +124,7 @@ public final class SampleBuffer implements SampleIndexedAccessor
 		}
 	}
 
-	public void copyTo(final ByteBuffer dst, final SampleDimensions dstDims, final SampleByteBufferFormat dstFormat)
+	public void copyTo(ByteBuffer dst, SampleDimensions dstDims, SampleByteBufferFormat dstFormat)
 	{
 		copyTo(dst, dstDims, SampleOffset.Zero, dstFormat);
 	}

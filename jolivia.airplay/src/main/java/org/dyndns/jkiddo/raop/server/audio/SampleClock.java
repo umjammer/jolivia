@@ -19,9 +19,9 @@ package org.dyndns.jkiddo.raop.server.audio;
 
 public interface SampleClock
 {
-	public double getNowTime();
+	double getNowTime();
 
-	public double getNextTime();
+	double getNextTime();
 
-	public double getSampleRate();
+	double getSampleRate();
 }

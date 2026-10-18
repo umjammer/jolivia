@@ -66,7 +66,7 @@ public class DeviceConnection
 			deviceOutput.write(commandString + "\n");
 			deviceOutput.flush();
 
-			StringBuffer fullResponse = new StringBuffer();
+			StringBuilder fullResponse = new StringBuilder();
 			String partialResponse;
 			while(!(partialResponse = deviceInput.readLine().trim()).equals(""))
 			{
@@ -83,10 +83,10 @@ public class DeviceConnection
 				contentLength = Integer.parseInt(fullResponse.substring(si + cls.length(), ei).trim());
 			}
 
-			StringBuffer content = null;
+			StringBuilder content = null;
 			if(contentLength > 0)
 			{
-				content = new StringBuffer(contentLength);
+				content = new StringBuilder(contentLength);
 				char[] buffer = new char[1024];
 				int read, totalRead = 0;
 				do

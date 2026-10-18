@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -69,7 +69,7 @@ public class MediaItem
 	public MediaItem()
 	{}
 
-	public MediaItem(final Database database)
+	public MediaItem(Database database)
 	{
 		setDatabase(database);
 	}
@@ -79,47 +79,47 @@ public class MediaItem
 		return externalIdentifer;
 	}
 
-	public void setExternalIdentifer(final String externalIdentifer)
+	public void setExternalIdentifer(String externalIdentifer)
 	{
 		this.externalIdentifer = externalIdentifer;
 	}
 
-	public void setDatabase(final Database database)
+	public void setDatabase(Database database)
 	{
 		this.database = database;
 	}
 
-	public void setItemKind(final int value)
+	public void setItemKind(int value)
 	{
 		this.itemKind = value;
 	}
 
-	public void setSongAlbum(final String value)
+	public void setSongAlbum(String value)
 	{
 		this.songAlbum = value;
 	}
 
-	public void setSongArtist(final String value)
+	public void setSongArtist(String value)
 	{
 		this.songArtist = value;
 	}
 
-	public void setItemName(final String value)
+	public void setItemName(String value)
 	{
 		this.itemName = value;
 	}
 
-	public void setMediaFormat(final String value)
+	public void setMediaFormat(String value)
 	{
 		this.mediaFormat = value;
 	}
 
-	public void setSongSampleRate(final int value)
+	public void setSongSampleRate(int value)
 	{
 		this.songSampleRate = value;
 	}
 
-	public void setSongTime(final int value)
+	public void setSongTime(int value)
 	{
 		this.songTime = value;
 	}

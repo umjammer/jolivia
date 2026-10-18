@@ -145,9 +145,9 @@ public class AudioOutputQueue implements AudioClock
 						/*
 						 * If the gap between the next packet and the end of line is negligible (less than one packet), we write it to the line. Otherwise, we fill the line buffer with silence and hope for further packets to appear in the queue
 						 */
-						final long entryFrameTime = m_queue.firstKey();
-						final long entryLineTime = convertFrameToLineTime(entryFrameTime);
-						final long gapFrames = entryLineTime - getNextLineTime();
+						long entryFrameTime = m_queue.firstKey();
+						long entryLineTime = convertFrameToLineTime(entryFrameTime);
+						long gapFrames = entryLineTime - getNextLineTime();
 						if(gapFrames < -m_packetSizeFrames)
 						{
 							/* Too late for playback */
@@ -164,7 +164,7 @@ public class AudioOutputQueue implements AudioClock
 							/* Unmute line in case it was muted previously */
 							if(lineMuted)
 							{
-								LOGGER.info("Audio data available, un-muting line");
+								logger.log(Level.INFO, "Audio data available, un-muting line");
 
 								lineMuted = false;
 								applyGain();
@@ -175,7 +175,7 @@ public class AudioOutputQueue implements AudioClock
 							}
 
 							/* Get sample data and do sanity checks */
-							final byte[] nextPlaybackSamples = m_queue.remove(entryFrameTime);
+							byte[] nextPlaybackSamples = m_queue.remove(entryFrameTime);
 							int nextPlaybackSamplesLength = nextPlaybackSamples.length;
 							if(nextPlaybackSamplesLength % m_bytesPerFrame != 0)
 							{
@@ -220,7 +220,7 @@ public class AudioOutputQueue implements AudioClock
 				 */
 				appendSilence(m_line.available() / m_bytesPerFrame);
 			}
-			catch(final Throwable e)
+			catch(Throwable e)
 			{
 				LOGGER.log(Level.SEVERE, "Audio output thread died unexpectedly", e);
 			}
@@ -241,12 +241,10 @@ public class AudioOutputQueue implements AudioClock
 		 *            sample data offset
 		 * @param len
 		 *            sample data length
-		 * @param time
+		 * @param lineTime
 		 *            playback time
-		 * @param warnNonContinous
-		 *            warn about non-continous samples
 		 */
-		private void appendFrames(final byte[] samples, int off, final int len, long lineTime)
+		private void appendFrames(byte[] samples, int off, int len, long lineTime)
 		{
 			assert off % m_bytesPerFrame == 0;
 			assert len % m_bytesPerFrame == 0;
@@ -254,10 +252,10 @@ public class AudioOutputQueue implements AudioClock
 			while(true)
 			{
 				/* Fetch line end time only once per iteration */
-				final long endLineTime = getNextLineTime();
+				long endLineTime = getNextLineTime();
 
-				final long timingErrorFrames = lineTime - endLineTime;
-				final double timingErrorSeconds = timingErrorFrames / m_sampleRate;
+				long timingErrorFrames = lineTime - endLineTime;
+				double timingErrorSeconds = timingErrorFrames / m_sampleRate;
 
 				if(Math.abs(timingErrorSeconds) <= TimingPrecision)
 				{
@@ -291,9 +289,9 @@ public class AudioOutputQueue implements AudioClock
 			}
 		}
 
-		private void appendSilence(final int frames)
+		private void appendSilence(int frames)
 		{
-			final byte[] silenceFrames = new byte[frames * m_bytesPerFrame];
+			byte[] silenceFrames = new byte[frames * m_bytesPerFrame];
 			for(int i = 0; i < silenceFrames.length; ++i)
 				silenceFrames[i] = m_lineLastFrame[i % m_bytesPerFrame];
 			appendFrames(silenceFrames, 0, silenceFrames.length);
@@ -309,7 +307,7 @@ public class AudioOutputQueue implements AudioClock
 		 * @param len
 		 *            sample data length
 		 */
-		private void appendFrames(final byte[] samples, int off, int len)
+		private void appendFrames(byte[] samples, int off, int len)
 		{
 			assert off % m_bytesPerFrame == 0;
 			assert len % m_bytesPerFrame == 0;
@@ -321,7 +319,7 @@ public class AudioOutputQueue implements AudioClock
 				return;
 
 			/* Convert samples if necessary */
-			final byte[] samplesConverted = Arrays.copyOfRange(samples, off, off + len);
+			byte[] samplesConverted = Arrays.copyOfRange(samples, off, off + len);
 			if(m_convertUnsignedToSigned)
 			{
 				/*
@@ -332,7 +330,7 @@ public class AudioOutputQueue implements AudioClock
 			}
 
 			/* Write samples to line */
-			final int bytesWritten = m_line.write(samplesConverted, 0, samplesConverted.length);
+			int bytesWritten = m_line.write(samplesConverted, 0, samplesConverted.length);
 			if(bytesWritten != len)
 				LOGGER.warning("Audio output line accepted only " + bytesWritten + " bytes of sample data while trying to write " + samples.length + " bytes");
 
@@ -355,7 +353,7 @@ public class AudioOutputQueue implements AudioClock
             if(m_line.isControlSupported(FloatControl.Type.MASTER_GAIN))
             {
 			/* Bound gain value by min and max declared by the control */
-                final FloatControl gainControl = (FloatControl) m_line.getControl(FloatControl.Type.MASTER_GAIN);
+                FloatControl gainControl = (FloatControl) m_line.getControl(FloatControl.Type.MASTER_GAIN);
                 return gainControl.getValue();
             }
             LOGGER.severe("Audio output line doesn not support volume control");
@@ -373,18 +371,15 @@ public class AudioOutputQueue implements AudioClock
          * @param gain
          *            gain to set
          */
-        private void setLineGain(final float gain)
+        private void setLineGain(float gain)
         {
             if(m_line.isControlSupported(FloatControl.Type.MASTER_GAIN))
             {
 			/* Bound gain value by min and max declared by the control */
-                final FloatControl gainControl = (FloatControl) m_line.getControl(FloatControl.Type.MASTER_GAIN);
+                FloatControl gainControl = (FloatControl) m_line.getControl(FloatControl.Type.MASTER_GAIN);
                 if(gain < gainControl.getMinimum())
                     gainControl.setValue(gainControl.getMinimum());
-                else if(gain > gainControl.getMaximum())
-                    gainControl.setValue(gainControl.getMaximum());
-                else
-                    gainControl.setValue(gain);
+                else gainControl.setValue(Math.min(gain, gainControl.getMaximum()));
             }
             else
                 LOGGER.severe("Audio output line doesn not support volume control");
@@ -392,9 +387,9 @@ public class AudioOutputQueue implements AudioClock
 
 	}
 
-	AudioOutputQueue(final AudioStreamInformationProvider streamInfoProvider) throws LineUnavailableException
+	AudioOutputQueue(AudioStreamInformationProvider streamInfoProvider) throws LineUnavailableException
 	{
-		final AudioFormat audioFormat = streamInfoProvider.getAudioFormat();
+		AudioFormat audioFormat = streamInfoProvider.getAudioFormat();
 
 		/*
 		 * OSX does not support unsigned PCM lines. We thust always request a signed line, and convert from unsigned to signed if necessary
@@ -422,11 +417,11 @@ public class AudioOutputQueue implements AudioClock
 			m_lineLastFrame[b] = (b % 2 == 0) ? (byte) -128 : (byte) 0;
 
 		/* Compute desired line buffer size and obtain a line */
-		final int desiredBufferSize = (int) Math.pow(2, Math.ceil(Math.log(BufferSizeSeconds * m_sampleRate * m_bytesPerFrame) / Math.log(2.0)));
-		final DataLine.Info lineInfo = new DataLine.Info(SourceDataLine.class, m_format, desiredBufferSize);
+		int desiredBufferSize = (int) Math.pow(2, Math.ceil(Math.log(BufferSizeSeconds * m_sampleRate * m_bytesPerFrame) / Math.log(2.0)));
+		DataLine.Info lineInfo = new DataLine.Info(SourceDataLine.class, m_format, desiredBufferSize);
 		m_line = (SourceDataLine) AudioSystem.getLine(lineInfo);
 		m_line.open(m_format, desiredBufferSize);
-		LOGGER.info("Audio output line created and openend. Requested buffer of " + desiredBufferSize / m_bytesPerFrame + " frames, got " + m_line.getBufferSize() / m_bytesPerFrame + " frames");
+		logger.log(Level.INFO, "Audio output line created and openend. Requested buffer of " + desiredBufferSize / m_bytesPerFrame + " frames, got " + m_line.getBufferSize() / m_bytesPerFrame + " frames");
 
 		/*
 		 * Start enqueuer thread and wait for the line to start. The wait guarantees that the AudioClock functions return sensible values right after construction
@@ -448,7 +443,7 @@ public class AudioOutputQueue implements AudioClock
 	 * @param gain
 	 *            desired gain
 	 */
-	public synchronized void setGain(final float gain)
+	public synchronized void setGain(float gain)
 	{
 		m_requestedGain = gain;
 	}
@@ -456,8 +451,7 @@ public class AudioOutputQueue implements AudioClock
 	/**
 	 * Returns the desired output gain.
 	 * 
-	 * @param gain
-	 *            desired gain
+	 * @return desired gain
 	 */
 	public synchronized float getGain()
 	{
@@ -476,21 +470,21 @@ public class AudioOutputQueue implements AudioClock
 	/**
 	 * Adds sample data to the queue
 	 * 
-	 * @param playbackRemoteStartFrameTime
+	 * @param frameTime
 	 *            start time of sample data
-	 * @param playbackSamples
+	 * @param frames
 	 *            sample data
 	 * @return true if the sample data was added to the queue
 	 */
-	public synchronized boolean enqueue(final long frameTime, final byte[] frames)
+	public synchronized boolean enqueue(long frameTime, byte[] frames)
 	{
 		/* Playback time of packet */
-		final double packetSeconds = frames.length / (m_bytesPerFrame * m_sampleRate);
+		double packetSeconds = frames.length / (m_bytesPerFrame * m_sampleRate);
 
 		/*
 		 * Compute playback delay, i.e., the difference between the last sample's playback time and the current line time
 		 */
-		final double delay = (convertFrameToLineTime(frameTime) + frames.length / m_bytesPerFrame - getNextLineTime()) / m_sampleRate;
+		double delay = (convertFrameToLineTime(frameTime) + frames.length / m_bytesPerFrame - getNextLineTime()) / m_sampleRate;
 
 		m_latestSeenFrameTime = Math.max(m_latestSeenFrameTime, frameTime);
 
@@ -522,12 +516,12 @@ public class AudioOutputQueue implements AudioClock
 	}
 
 	@Override
-	public synchronized void setFrameTime(final long frameTime, final double secondsTime)
+	public synchronized void setFrameTime(long frameTime, double secondsTime)
 	{
-		final double ageSeconds = getNowSecondsTime() - secondsTime;
-		final long lineTime = Math.round((secondsTime - m_secondsTimeOffset) * m_sampleRate);
+		double ageSeconds = getNowSecondsTime() - secondsTime;
+		long lineTime = Math.round((secondsTime - m_secondsTimeOffset) * m_sampleRate);
 
-		final long frameTimeOffsetPrevious = m_frameTimeOffset;
+		long frameTimeOffsetPrevious = m_frameTimeOffset;
 		m_frameTimeOffset = frameTime - lineTime;
 
 		LOGGER.fine("Frame time adjusted by " + (m_frameTimeOffset - frameTimeOffsetPrevious) + " based on timing information " + ageSeconds + " seconds old and " + (m_latestSeenFrameTime - frameTime) + " frames before latest seen frame time");
@@ -558,7 +552,7 @@ public class AudioOutputQueue implements AudioClock
 	}
 
 	@Override
-	public double convertFrameToSecondsTime(final long frameTime)
+	public double convertFrameToSecondsTime(long frameTime)
 	{
 		return m_secondsTimeOffset + (frameTime - m_frameTimeOffset) / m_sampleRate;
 	}
@@ -573,7 +567,7 @@ public class AudioOutputQueue implements AudioClock
 		return m_line.getLongFramePosition();
 	}
 
-	private synchronized long convertFrameToLineTime(final long entryFrameTime)
+	private synchronized long convertFrameToLineTime(long entryFrameTime)
 	{
 		return entryFrameTime - m_frameTimeOffset;
 	}

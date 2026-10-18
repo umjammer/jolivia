@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -28,8 +28,9 @@
 package org.dyndns.jkiddo.dmp.chunks;
 
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapTypeDefinition;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
+
 
 /**
  * A signed short
@@ -37,14 +38,14 @@ import org.slf4j.LoggerFactory;
 public abstract class SShortChunk extends AbstractChunk implements ShortChunk
 {
 
-	private static final Logger LOG = LoggerFactory.getLogger(SShortChunk.class);
+	private static final Logger logger = System.getLogger(SShortChunk.class.getName());
 
 	public static final int MIN_VALUE = Short.MIN_VALUE;
 	public static final int MAX_VALUE = Short.MAX_VALUE;
 
 	protected int value;
 
-	public SShortChunk(final String type, final String name, final int value)
+	public SShortChunk(String type, String name, int value)
 	{
 		super(type, name);
 		setValue(value);
@@ -57,7 +58,7 @@ public abstract class SShortChunk extends AbstractChunk implements ShortChunk
 	}
 
 	@Override
-	public void setValue(final int value)
+	public void setValue(int value)
 	{
 		this.value = checkSShortRange(value);
 	}
@@ -65,11 +66,12 @@ public abstract class SShortChunk extends AbstractChunk implements ShortChunk
 	/**
 	 * Checks if #MIN_VALUE <= value <= #MAX_VALUE and if not an IllegalArgumentException is thrown.
 	 */
-	public static int checkSShortRange(final int value) throws IllegalArgumentException
+	public static int checkSShortRange(int value) throws IllegalArgumentException
 	{
-		if ((value < MIN_VALUE || value > MAX_VALUE) && LOG.isErrorEnabled())
+		if (value < MIN_VALUE || value > MAX_VALUE)
 		{
-			LOG.error("Value is outside of signed short range: " + value);
+            if (logger.isLoggable(Level.ERROR))
+                logger.log(Level.ERROR, "Value is outside of signed short range: {}", value);
 		}
 		return value;
 	}
@@ -84,13 +86,13 @@ public abstract class SShortChunk extends AbstractChunk implements ShortChunk
 	}
 
 	@Override
-	public String toString(final int indent)
+	public String toString(int indent)
 	{
 		return indent(indent) + name + "(" + getContentCodeString() + "; short)=" + getValue();
 	}
 	
 	@Override
-	public void setObjectValue(final Object object)
+	public void setObjectValue(Object object)
 	{
 		setValue((Integer) object);
 	}

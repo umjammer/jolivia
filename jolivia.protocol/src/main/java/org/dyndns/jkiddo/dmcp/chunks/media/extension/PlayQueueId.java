@@ -10,7 +10,7 @@ public class PlayQueueId extends StringChunk  {
 		this("");
 	}
 
-	public PlayQueueId(final String i) {
+	public PlayQueueId(String i) {
 		super("ceQs", "com.apple.itunes.playqueue-id", i);
 	}
 }

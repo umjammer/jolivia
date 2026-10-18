@@ -22,8 +22,9 @@ import org.dyndns.jkiddo.dmp.chunks.media.ContentCodesResponse;
 import org.dyndns.jkiddo.dmp.chunks.media.ContentCodesType;
 import org.dyndns.jkiddo.dmp.chunks.media.Dictionary;
 import org.dyndns.jkiddo.dmp.tools.ReflectionsHelper;
-import org.junit.Ignore;
-import org.junit.Test;
+
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 
 public class TestOfChunkFactory {
@@ -47,7 +48,7 @@ public class TestOfChunkFactory {
     }
 
     @Test
-	@Ignore("by vavi")
+	@Disabled("by vavi")
     public void verifyModel() throws Exception {
         DmapInputStream dis = new DmapInputStream(new ByteArrayInputStream(request("http://localhost:3689/content-codes")));
         Iterator<Dictionary> contentCodes = dis.getChunk(ContentCodesResponse.class).getDictionaries().iterator();
@@ -62,7 +63,7 @@ public class TestOfChunkFactory {
             String longName = c.getSpecificChunk(ContentCodesName.class).getValue();
 
             try {
-                final Chunk chunk = chunkFactory.newChunk(shortName);
+                Chunk chunk = chunkFactory.newChunk(shortName);
                 System.out.println(shortName + " : " + type + " : " + longName + " : " + chunk.getClass().getSimpleName());
                 if (chunk.getType() != type) {
                     System.out.println("	Type mismatch! Type was " + chunk.getType() + ". Expected " + type);
@@ -73,7 +74,7 @@ public class TestOfChunkFactory {
                 if (!shortName.equals(chunk.getContentCodeString())) {
                     System.out.println("			Shortname mismatch! Shortname was " + chunk.getContentCodeString() + ". Expected " + shortName + ". Code was " + c.getSpecificChunk(ContentCodesNumber.class).getValue());
                 }
-            } catch (final Exception e) {
+            } catch (Exception e) {
                 System.out.println("- " + shortName + " : " + type + " : " + longName + " : ");
                 System.out.println("					Chunk could not be identified, having " + ChunkFactory.stringReadAsInt(shortName));
             }
@@ -82,10 +83,10 @@ public class TestOfChunkFactory {
         dis.close();
     }
 
-    private static byte[] request(final String remoteUrl) throws Exception {
-        final byte[] buffer = new byte[1024];
+    private static byte[] request(String remoteUrl) throws Exception {
+        byte[] buffer = new byte[1024];
 
-        final HttpURLConnection connection = (HttpURLConnection) new URL(remoteUrl).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) new URL(remoteUrl).openConnection();
         connection.setAllowUserInteraction(false);
 
         // Carefull either Client-DAAP or Client-DPAP
@@ -113,7 +114,7 @@ public class TestOfChunkFactory {
             throw new Exception("HTTP Error Response Code: " + connection.getResponseCode());
 
         // obtain the encoding returned by the server
-        final String encoding = connection.getContentEncoding();
+        String encoding = connection.getContentEncoding();
 
         InputStream inputStream = null;
 
@@ -126,7 +127,7 @@ public class TestOfChunkFactory {
             inputStream = connection.getInputStream();
         }
 
-        final ByteArrayOutputStream os = new ByteArrayOutputStream();
+        ByteArrayOutputStream os = new ByteArrayOutputStream();
         try {
             int bytesRead;
             while ((bytesRead = inputStream.read(buffer)) != -1) {

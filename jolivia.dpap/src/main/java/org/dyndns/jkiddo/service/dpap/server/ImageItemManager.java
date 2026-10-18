@@ -1,5 +1,7 @@
 package org.dyndns.jkiddo.service.dpap.server;
 
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.sql.SQLException;
 import java.util.Map;
 
@@ -17,13 +19,15 @@ import org.dyndns.jkiddo.service.dmap.Util;
 
 public class ImageItemManager implements IItemManager
 {
+    private static final Logger logger = System.getLogger(ImageItemManager.class.getName());
+
 	private final Library library;
 	private final IImageStoreReader reader;
 	private final Map<MediaItem, IImageItem> itemToIImageItem;
 	private PasswordMethod authentication;
 
 	@Inject
-	public ImageItemManager(@Named(Util.APPLICATION_NAME) String applicationName, final IImageStoreReader reader, final PasswordMethod authentication) throws Exception
+	public ImageItemManager(@Named(Util.APPLICATION_NAME) String applicationName, IImageStoreReader reader, PasswordMethod authentication) throws Exception
 	{
 		library = null;
 		itemToIImageItem = null;
@@ -54,7 +58,7 @@ public class ImageItemManager implements IItemManager
 				// }
 				// catch(Exception e)
 				// {
-				// e.printStackTrace();
+				// logger.log(Level.ERROR, e.getMessage(), e);
 				// }
 
 				return item;
@@ -88,7 +92,7 @@ public class ImageItemManager implements IItemManager
 		}
 		catch(InterruptedException ie)
 		{
-			ie.printStackTrace();
+			logger.log(Level.ERROR, ie.getMessage(), ie);
             Thread.currentThread().interrupt();
 		}
 	}

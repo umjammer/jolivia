@@ -22,7 +22,7 @@ public interface IZeroconfManager
 		private final int port;
 		private final Map<String, String> props;
 
-		public ServiceInfo(final String type, final String name, final int port, final Map<String, String> props)
+		public ServiceInfo(String type, String name, int port, Map<String, String> props)
 		{
 			super();
 			this.type = type;
@@ -31,7 +31,7 @@ public interface IZeroconfManager
 			this.props = props;
 		}
 
-		public static javax.jmdns.ServiceInfo toServiceInfo(final ServiceInfo serviceInfo)
+		public static javax.jmdns.ServiceInfo toServiceInfo(ServiceInfo serviceInfo)
 		{
 			return javax.jmdns.ServiceInfo.create(serviceInfo.getType(), serviceInfo.getName(), serviceInfo.getPort(), 0, 0, serviceInfo.getProps());
 		}

@@ -32,13 +32,12 @@ public class RtpLoggingHandler extends SimpleChannelHandler
 	private static final Logger LOGGER = Logger.getLogger(RtpLoggingHandler.class.getName());
 
 	@Override
-	public void messageReceived(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 	{
-		if(evt.getMessage() instanceof RtpPacket)
+		if(evt.getMessage() instanceof RtpPacket packet)
 		{
-			final RtpPacket packet = (RtpPacket) evt.getMessage();
 
-			final Level level = getPacketLevel(packet);
+            Level level = getPacketLevel(packet);
 			if(LOGGER.isLoggable(level))
 				LOGGER.log(level, evt.getRemoteAddress() + "> " + packet.toString());
 		}
@@ -47,13 +46,12 @@ public class RtpLoggingHandler extends SimpleChannelHandler
 	}
 
 	@Override
-	public void writeRequested(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+	public void writeRequested(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 	{
-		if(evt.getMessage() instanceof RtpPacket)
+		if(evt.getMessage() instanceof RtpPacket packet)
 		{
-			final RtpPacket packet = (RtpPacket) evt.getMessage();
 
-			final Level level = getPacketLevel(packet);
+            Level level = getPacketLevel(packet);
 			if(LOGGER.isLoggable(level))
 				LOGGER.log(level, evt.getRemoteAddress() + "< " + packet.toString());
 		}
@@ -61,15 +59,13 @@ public class RtpLoggingHandler extends SimpleChannelHandler
 		super.writeRequested(ctx, evt);
 	}
 
-	private Level getPacketLevel(final RtpPacket packet)
+	private Level getPacketLevel(RtpPacket packet)
 	{
-		if(packet instanceof RaopRtpPacket.Audio)
-			return Level.FINEST;
-		else if(packet instanceof RaopRtpPacket.RetransmitRequest)
-			return Level.FINEST;
-		else if(packet instanceof RaopRtpPacket.Timing)
-			return Level.FINEST;
-		else
-			return Level.FINE;
+        return switch (packet) {
+            case RaopRtpPacket.Audio audio -> Level.FINEST;
+            case RaopRtpPacket.RetransmitRequest retransmitRequest -> Level.FINEST;
+            case RaopRtpPacket.Timing timing -> Level.FINEST;
+            case null, default -> Level.FINE;
+        };
 	}
 }

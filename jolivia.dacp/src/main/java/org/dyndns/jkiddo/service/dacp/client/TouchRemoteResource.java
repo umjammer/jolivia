@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,12 +7,14 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 package org.dyndns.jkiddo.service.dacp.client;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.lang.System.Logger.Level;
 import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
@@ -24,8 +26,8 @@ import javax.inject.Singleton;
 import javax.jmdns.JmDNS;
 import javax.jmdns.NetworkTopologyEvent;
 import javax.jmdns.ServiceEvent;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.QueryParam;
@@ -43,8 +45,7 @@ import org.dyndns.jkiddo.service.dacp.server.ITouchAbleServerResource;
 import org.dyndns.jkiddo.service.dmap.MDNSResource;
 import org.dyndns.jkiddo.service.dmap.Util;
 import org.dyndns.jkiddo.zeroconf.IZeroconfManager;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 import com.sun.jersey.core.spi.factory.ResponseBuilderImpl;
 
@@ -54,7 +55,7 @@ public class TouchRemoteResource extends MDNSResource implements ITouchRemoteRes
 	public static final String DACP_CLIENT_PORT_NAME = "DACP_CLIENT_PORT_NAME";
 	public static final String DACP_CLIENT_PAIRING_CODE = "DACP_CLIENT_PAIRING_CODE";
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(TouchRemoteResource.class);
+	private static final Logger logger = System.getLogger(TouchRemoteResource.class.getName());
 
 	private final IPairingDatabase database;
 	private final Integer actualCode;
@@ -69,14 +70,14 @@ public class TouchRemoteResource extends MDNSResource implements ITouchRemoteRes
 		{
 			md5 = MessageDigest.getInstance("MD5");
 		}
-		catch(final NoSuchAlgorithmException e)
+		catch(NoSuchAlgorithmException e)
 		{
-			LOGGER.error(e.getMessage(), e);
+			logger.log(Level.ERROR, e.getMessage(), e);
 		}
 	}
 
 	@Inject
-	public TouchRemoteResource(final IZeroconfManager mDNS, @Named(DACP_CLIENT_PORT_NAME) final Integer port, final IPairingDatabase database, @Named(DACP_CLIENT_PAIRING_CODE) final Integer code, @Named(Util.APPLICATION_NAME) final String applicationName) throws IOException
+	public TouchRemoteResource(IZeroconfManager mDNS, @Named(DACP_CLIENT_PORT_NAME) Integer port, IPairingDatabase database, @Named(DACP_CLIENT_PAIRING_CODE) Integer code, @Named(Util.APPLICATION_NAME) String applicationName) throws IOException
 	{
 		super(mDNS, port);
 		if(code < 0 || code > 9999)
@@ -93,16 +94,16 @@ public class TouchRemoteResource extends MDNSResource implements ITouchRemoteRes
 	@Override
 	@GET
 	@Path("pair")
-	public Response pair(@Context final HttpServletRequest httpServletRequest, @Context final HttpServletResponse httpServletResponse, @QueryParam("pairingcode") final String pairingcode, @QueryParam("servicename") final String servicename) throws IOException
+	public Response pair(@Context HttpServletRequest httpServletRequest, @Context HttpServletResponse httpServletResponse, @QueryParam("pairingcode") String pairingcode, @QueryParam("servicename") String servicename) throws IOException
 	{
-		final byte[] code = new byte[] { 0, 0, 0, 0, 0, 0, 0, 1 };
+		byte[] code = new byte[] { 0, 0, 0, 0, 0, 0, 0, 1 };
 
-		final String match = expectedPairingCode(actualCode, database.getPairCode());
+		String match = expectedPairingCode(actualCode, database.getPairCode());
 		if(match.equals(pairingcode))
 		{
 			database.updateCode(servicename, Util.toHex(code));
 
-			final PairingContainer pc = new PairingContainer();
+			PairingContainer pc = new PairingContainer();
 			pc.add(new PairingGuid(code));
 			pc.add(new DeviceName("Jolivia’s iPhone"));
 			pc.add(new DeviceType("iPhone"));
@@ -117,7 +118,7 @@ public class TouchRemoteResource extends MDNSResource implements ITouchRemoteRes
 	@Override
 	protected IZeroconfManager.ServiceInfo getServiceInfoToRegister()
 	{
-		final Map<String, String> values = new HashMap<>();
+		Map<String, String> values = new HashMap<>();
 		values.put("DvNm", "Use " + actualCode + " as code for " + name);
 		values.put("RemV", "10000");
 		values.put("DvTy", "iPod");
@@ -128,13 +129,13 @@ public class TouchRemoteResource extends MDNSResource implements ITouchRemoteRes
 		return new IZeroconfManager.ServiceInfo(TOUCH_REMOTE_CLIENT, Util.toHex("JoliviaRemote"), this.port, values);
 	}
 
-	public static String expectedPairingCode(final Integer actualCode, final String databaseCode) throws IOException
+	public static String expectedPairingCode(Integer actualCode, String databaseCode) throws IOException
 	{
-		final ByteArrayOutputStream os = new ByteArrayOutputStream();
-		os.write(databaseCode.getBytes("UTF-8"));
+		ByteArrayOutputStream os = new ByteArrayOutputStream();
+		os.write(databaseCode.getBytes(StandardCharsets.UTF_8));
 
-		final byte[] codeAsBytes = String.format("%04d", actualCode).getBytes("UTF-8");
-		for (final byte codeAsByte : codeAsBytes) {
+		byte[] codeAsBytes = String.format("%04d", actualCode).getBytes(StandardCharsets.UTF_8);
+		for (byte codeAsByte : codeAsBytes) {
 			os.write(codeAsByte);
 			os.write(0);
 		}
@@ -143,16 +144,16 @@ public class TouchRemoteResource extends MDNSResource implements ITouchRemoteRes
 	}
 
 	@Override
-	public void serviceAdded(final ServiceEvent event)
+	public void serviceAdded(ServiceEvent event)
 	{}
 
 	@Override
-	public void serviceRemoved(final ServiceEvent event)
+	public void serviceRemoved(ServiceEvent event)
 	{
-		LOGGER.info("REMOVE: " + event.getDNS().getServiceInfo(event.getType(), event.getName()));
+        logger.log(Level.INFO, "REMOVE: {}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
 		try
 		{
-			final String code = database.findCode(event.getInfo().getName());
+			String code = database.findCode(event.getInfo().getName());
 			if(code != null)
 			{
 				database.updateCode(event.getInfo().getName(), null);
@@ -160,29 +161,29 @@ public class TouchRemoteResource extends MDNSResource implements ITouchRemoteRes
 				this.register();
 			}
 		}
-		catch(final IOException e)
+		catch(IOException e)
 		{
-			LOGGER.debug(e.getMessage(), e);
+			logger.log(Level.DEBUG, e.getMessage(), e);
 		}
 	}
 
 	@Override
-	public void serviceResolved(final ServiceEvent event)
+	public void serviceResolved(ServiceEvent event)
 	{}
 
 	@Override
-	public void inetAddressAdded(final NetworkTopologyEvent event)
+	public void inetAddressAdded(NetworkTopologyEvent event)
 	{
-		final JmDNS mdns = event.getDNS();
-		final InetAddress address = event.getInetAddress();
-		LOGGER.info("Registered PairedRemoteDiscoverer @ " + address.getHostAddress());
+		JmDNS mdns = event.getDNS();
+		InetAddress address = event.getInetAddress();
+        logger.log(Level.INFO, "Registered PairedRemoteDiscoverer @ {}", address.getHostAddress());
 		mdns.addServiceListener(ITouchAbleServerResource.TOUCH_ABLE_SERVER, this);
 	}
 
 	@Override
-	public void inetAddressRemoved(final NetworkTopologyEvent event)
+	public void inetAddressRemoved(NetworkTopologyEvent event)
 	{
-		final JmDNS mdns = event.getDNS();
+		JmDNS mdns = event.getDNS();
 		mdns.removeServiceListener(ITouchAbleServerResource.TOUCH_ABLE_SERVER, this);
 		mdns.unregisterAllServices();
 	}

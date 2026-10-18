@@ -74,57 +74,55 @@ public class RaopRtpAudioAlacDecodeHandler extends OneToOneDecoder implements Au
 	 * @throws ProtocolException
 	 *             if the format options are invalid for ALAC
 	 */
-	public RaopRtpAudioAlacDecodeHandler(final String[] formatOptions) throws ProtocolException
+	public RaopRtpAudioAlacDecodeHandler(String[] formatOptions) throws ProtocolException
 	{
-		m_samplesPerFrame = Integer.valueOf(formatOptions[FormatOptionSamplesPerFrame]);
+		m_samplesPerFrame = Integer.parseInt(formatOptions[FormatOptionSamplesPerFrame]);
 
 		/* We support only 16-bit ALAC */
-		final int bitsPerSample = Integer.parseInt(formatOptions[FormatOptionBitsPerSample]);
+		int bitsPerSample = Integer.parseInt(formatOptions[FormatOptionBitsPerSample]);
 		if(bitsPerSample != 16)
 			throw new ProtocolException("Sample size must be 16, but was " + bitsPerSample);
 
 		/* We support only 44100 kHz */
-		final int sampleRate = Integer.parseInt(formatOptions[FormatOption8a_rate]);
+		int sampleRate = Integer.parseInt(formatOptions[FormatOption8a_rate]);
 		if(sampleRate != 44100)
 			throw new ProtocolException("Sample rate must be 44100, but was " + sampleRate);
 
 		m_alacFile = AlacDecodeUtils.create_alac(bitsPerSample, 2);
 		m_alacFile.setinfo_max_samples_per_frame = m_samplesPerFrame;
-		m_alacFile.setinfo_7a = Integer.valueOf(formatOptions[FormatOption7a]);
+		m_alacFile.setinfo_7a = Integer.parseInt(formatOptions[FormatOption7a]);
 		m_alacFile.setinfo_sample_size = bitsPerSample;
-		m_alacFile.setinfo_rice_historymult = Integer.valueOf(formatOptions[FormatOptionRiceHistoryMult]);
-		m_alacFile.setinfo_rice_initialhistory = Integer.valueOf(formatOptions[FormatOptionRiceInitialHistory]);
-		m_alacFile.setinfo_rice_kmodifier = Integer.valueOf(formatOptions[FormatOptionRiceKModifier]);
-		m_alacFile.setinfo_7f = Integer.valueOf(formatOptions[FormatOption7f]);
-		m_alacFile.setinfo_80 = Integer.valueOf(formatOptions[FormatOption80]);
-		m_alacFile.setinfo_82 = Integer.valueOf(formatOptions[FormatOption82]);
-		m_alacFile.setinfo_86 = Integer.valueOf(formatOptions[FormatOption86]);
+		m_alacFile.setinfo_rice_historymult = Integer.parseInt(formatOptions[FormatOptionRiceHistoryMult]);
+		m_alacFile.setinfo_rice_initialhistory = Integer.parseInt(formatOptions[FormatOptionRiceInitialHistory]);
+		m_alacFile.setinfo_rice_kmodifier = Integer.parseInt(formatOptions[FormatOptionRiceKModifier]);
+		m_alacFile.setinfo_7f = Integer.parseInt(formatOptions[FormatOption7f]);
+		m_alacFile.setinfo_80 = Integer.parseInt(formatOptions[FormatOption80]);
+		m_alacFile.setinfo_82 = Integer.parseInt(formatOptions[FormatOption82]);
+		m_alacFile.setinfo_86 = Integer.parseInt(formatOptions[FormatOption86]);
 		m_alacFile.setinfo_8a_rate = sampleRate;
 
-		LOGGER.info("Created ALAC decode for options " + Arrays.toString(formatOptions));
+		logger.log(Level.INFO, "Created ALAC decode for options " + Arrays.toString(formatOptions));
 	}
 
 	@Override
-	protected synchronized Object decode(final ChannelHandlerContext ctx, final Channel channel, final Object msg) throws Exception
+	protected synchronized Object decode(ChannelHandlerContext ctx, Channel channel, Object msg) throws Exception
 	{
-		if(!(msg instanceof RaopRtpPacket.Audio))
+		if(!(msg instanceof RaopRtpPacket.Audio alacPacket))
 			return msg;
 
-		final RaopRtpPacket.Audio alacPacket = (RaopRtpPacket.Audio) msg;
-
-		/*
+        /*
 		 * The ALAC decode sometimes reads beyond the input's bounds (but later discards the data). To alleviate, we allocate 3 spare bytes at input buffer's end.
 		 */
-		final byte[] alacBytes = new byte[alacPacket.getPayload().capacity() + 3];
+		byte[] alacBytes = new byte[alacPacket.getPayload().capacity() + 3];
 		alacPacket.getPayload().getBytes(0, alacBytes, 0, alacPacket.getPayload().capacity());
 
 		/* Decode ALAC to PCM */
-		final int[] pcmSamples = new int[m_samplesPerFrame * 2];
-		final int pcmSamplesBytes = AlacDecodeUtils.decode_frame(m_alacFile, alacBytes, pcmSamples, m_samplesPerFrame);
+		int[] pcmSamples = new int[m_samplesPerFrame * 2];
+		int pcmSamplesBytes = AlacDecodeUtils.decode_frame(m_alacFile, alacBytes, pcmSamples, m_samplesPerFrame);
 
 		/* decode_frame() returns the number of *bytes*, not samples! */
-		final int pcmSamplesLength = pcmSamplesBytes / 4;
-		final Level level = Level.FINEST;
+		int pcmSamplesLength = pcmSamplesBytes / 4;
+		Level level = Level.FINEST;
 		if(LOGGER.isLoggable(level))
 			LOGGER.log(level, "Decoded " + alacBytes.length + " bytes of ALAC audio data to " + pcmSamplesLength + " PCM samples");
 
@@ -153,7 +151,7 @@ public class RaopRtpAudioAlacDecodeHandler extends OneToOneDecoder implements Au
 		for(int i = 0; i < pcmSamples.length; ++i)
 		{
 			/* Convert sample to big endian unsigned integer PCM */
-			final int pcmSampleUnsigned = pcmSamples[i] + 0x8000;
+			int pcmSampleUnsigned = pcmSamples[i] + 0x8000;
 
 			pcmPacket.getPayload().setByte(2 * i, (pcmSampleUnsigned & 0xff00) >> 8);
 			pcmPacket.getPayload().setByte(2 * i + 1, pcmSampleUnsigned & 0x00ff);

@@ -13,7 +13,7 @@ public class UnknownCS extends UIntChunk
 		this(0);
 	}
 
-	public UnknownCS(final int i)
+	public UnknownCS(int i)
 	{
 		super("aeCS", "com.apple.itunes.artworkchecksum", i);
 	}

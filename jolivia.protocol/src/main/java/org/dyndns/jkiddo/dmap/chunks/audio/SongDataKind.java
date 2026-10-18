@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -57,7 +57,7 @@ public class SongDataKind extends UByteChunk
 		this(DAAP_STREAM);
 	}
 
-	public SongDataKind(final int kind)
+	public SongDataKind(int kind)
 	{
 		super("asdk", "daap.songdatakind", kind);
 	}

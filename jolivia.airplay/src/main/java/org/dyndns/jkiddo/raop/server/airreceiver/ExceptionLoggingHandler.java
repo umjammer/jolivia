@@ -30,7 +30,7 @@ public class ExceptionLoggingHandler extends SimpleChannelHandler
 	private static final Logger LOGGER = Logger.getLogger(ExceptionLoggingHandler.class.getName());
 
 	@Override
-	public void exceptionCaught(final ChannelHandlerContext ctx, final ExceptionEvent evt) throws Exception
+	public void exceptionCaught(ChannelHandlerContext ctx, ExceptionEvent evt) throws Exception
 	{
 		super.exceptionCaught(ctx, evt);
 		LOGGER.log(Level.WARNING, "Handler raised exception", evt.getCause());

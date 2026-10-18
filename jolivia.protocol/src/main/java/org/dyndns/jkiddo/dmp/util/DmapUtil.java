@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -30,6 +30,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.SimpleDateFormat;
@@ -135,7 +136,7 @@ public final class DmapUtil
 	 *            a four character content code
 	 * @return content code
 	 */
-	public static int toContentCodeNumber(final String contentCode)
+	public static int toContentCodeNumber(String contentCode)
 	{
 		if(contentCode.length() != 4)
 		{
@@ -148,9 +149,9 @@ public final class DmapUtil
 	/**
 	 * Converts an four byte int to a string
 	 */
-	public static String toContentCodeString(final int contentCode)
+	public static String toContentCodeString(int contentCode)
 	{
-		final char[] code = new char[4];
+		char[] code = new char[4];
 		code[0] = (char) ((contentCode >> 24) & 0xFF);
 		code[1] = (char) ((contentCode >> 16) & 0xFF);
 		code[2] = (char) ((contentCode >> 8) & 0xFF);
@@ -161,7 +162,7 @@ public final class DmapUtil
 	/**
 	 * Returns the current Date/Time in "iTunes time format"
 	 */
-	public static final String now()
+	public static String now()
 	{
 		return formatter.format(new Date());
 	}
@@ -169,14 +170,14 @@ public final class DmapUtil
 	/**
 	 * Serializes the <code>chunk</code> and compresses it optionally. The serialized data is returned as a byte-Array.
 	 */
-	public static final byte[] serialize(final Chunk chunk, final boolean compress) throws IOException
+	public static byte[] serialize(Chunk chunk, boolean compress) throws IOException
 	{
-		final ByteArrayOutputStream buffer = new ByteArrayOutputStream(8192);
+		ByteArrayOutputStream buffer = new ByteArrayOutputStream(8192);
 		DmapOutputStream out;
 
 		if(DmapUtil.COMPRESS && compress)
 		{
-			final GZIPOutputStream gzip = new GZIPOutputStream(buffer);
+			GZIPOutputStream gzip = new GZIPOutputStream(buffer);
 			out = new DmapOutputStream(gzip);
 		}
 		else
@@ -190,7 +191,7 @@ public final class DmapUtil
 		return buffer.toByteArray();
 	}
 
-	public static final Collection<String> parseMeta(final String meta)
+	public static Collection<String> parseMeta(String meta)
 	{
 		if(meta == null)
 			return Collections.emptyList();
@@ -198,9 +199,9 @@ public final class DmapUtil
 		return Collections.unmodifiableCollection(moveItemIdInSecond(createTokenList(meta)));
 	}
 
-	private static List<String> moveItemIdInSecond(final List<String> list)
+	private static List<String> moveItemIdInSecond(List<String> list)
 	{
-		final boolean noItemKind = moveItemKindInFirst(list);
+		boolean noItemKind = moveItemKindInFirst(list);
 		if (list.contains("dmap.itemid") && list.size() > 1)
 		{
 			list.remove("dmap.itemid");
@@ -215,26 +216,26 @@ public final class DmapUtil
 		return list;
 	}
 
-	private static boolean moveItemKindInFirst(final List<String> list)
+	private static boolean moveItemKindInFirst(List<String> list)
 	{
 		boolean noItemKind = true;
 		if(list.contains("dmap.itemkind"))
 		{
 			list.remove("dmap.itemkind");
-			list.add(0, "dmap.itemkind");
+			list.addFirst("dmap.itemkind");
 			noItemKind = false;
 		}
 		return noItemKind;
 	}
 
-	private static List<String> createTokenList(final String meta)
+	private static List<String> createTokenList(String meta)
 	{
-		final StringTokenizer tokens = new StringTokenizer(meta, ",");
-		final List<String> list = new ArrayList<>(tokens.countTokens());
+		StringTokenizer tokens = new StringTokenizer(meta, ",");
+		List<String> list = new ArrayList<>(tokens.countTokens());
 
 		while(tokens.hasMoreTokens())
 		{
-			final String token = tokens.nextToken();
+			String token = tokens.nextToken();
 			// Must be the fist! See DAAP documentation for more info!
 			list.add(token);
 		}
@@ -247,7 +248,7 @@ public final class DmapUtil
 	 *            the major version (x)
 	 * @return x.0.0
 	 */
-	public static int toVersion(final int major)
+	public static int toVersion(int major)
 	{
 		return toVersion(major, 0, 0);
 	}
@@ -261,7 +262,7 @@ public final class DmapUtil
 	 *            the minor version (y)
 	 * @return x.y.0
 	 */
-	public static int toVersion(final int major, final int minor)
+	public static int toVersion(int major, int minor)
 	{
 		return toVersion(major, minor, 0);
 	}
@@ -277,7 +278,7 @@ public final class DmapUtil
 	 *            the patch version (z)
 	 * @return x.y.z
 	 */
-	public static int toVersion(final int major, final int minor, final int micro)
+	public static int toVersion(int major, int minor, int micro)
 	{
 		return (major & 0xFFFF) << 16 | (minor & 0xFF) << 8 | (micro & 0xFF);
 	}
@@ -528,10 +529,10 @@ public final class DmapUtil
 	public static String nonce() throws NoSuchAlgorithmException, UnsupportedEncodingException
 	{
 
-		return encode(MessageDigest.getInstance("MD5").digest(Long.toString(System.currentTimeMillis()).getBytes("US-ASCII")));
+		return encode(MessageDigest.getInstance("MD5").digest(Long.toString(System.currentTimeMillis()).getBytes(StandardCharsets.US_ASCII)));
 	}
 
-	private static String encode(final byte[] binaryData)
+	private static String encode(byte[] binaryData)
 	{
 
 		if(binaryData.length != 16)
@@ -539,11 +540,11 @@ public final class DmapUtil
 			return null;
 		}
 
-		final char[] buffer = new char[32];
+		char[] buffer = new char[32];
 		for(int i = 0; i < 16; i++)
 		{
-			final int low = binaryData[i] & 0x0f;
-			final int high = (binaryData[i] & 0xf0) >> 4;
+			int low = binaryData[i] & 0x0f;
+			int high = (binaryData[i] & 0xf0) >> 4;
 			buffer[i * 2] = HEXADECIMAL[high];
 			buffer[(i * 2) + 1] = HEXADECIMAL[low];
 		}
@@ -676,7 +677,7 @@ public final class DmapUtil
 	// return false;
 	// }
 
-	public static byte[] uriTobuffer(final URI uri) throws IOException
+	public static byte[] uriTobuffer(URI uri) throws IOException
 	{
 		return Resources.toByteArray(uri.toURL());
 	}

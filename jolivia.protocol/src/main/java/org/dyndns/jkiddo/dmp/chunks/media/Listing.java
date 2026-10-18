@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -27,12 +27,12 @@
 
 package org.dyndns.jkiddo.dmp.chunks.media;
 
+import java.lang.System.Logger.Level;
 import java.util.NoSuchElementException;
 
 import org.dyndns.jkiddo.dmp.chunks.Chunk;
 import org.dyndns.jkiddo.dmp.chunks.ContainerChunk;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 import com.google.common.base.Predicate;
 import com.google.common.collect.Iterables;
@@ -49,7 +49,7 @@ import org.dyndns.jkiddo.dmp.DMAPAnnotation;
 @DMAPAnnotation(type=DmapChunkDefinition.mlcl)
 public class Listing extends ContainerChunk
 {
-	private static final Logger LOGGER = LoggerFactory.getLogger(Listing.class);
+	private static final Logger logger = System.getLogger(Listing.class.getName());
 
 	public Listing()
 	{
@@ -66,15 +66,9 @@ public class Listing extends ContainerChunk
 		return Iterables.filter(getListingItems(), predicate);
 	}
 
-	public ListingItem getSingleListingItemContainingClass(final Class<? extends Chunk> clazz)
+	public ListingItem getSingleListingItemContainingClass(Class<? extends Chunk> clazz)
 	{
-		return getSingleListingItem(new Predicate<ListingItem>() {
-			@Override
-			public boolean apply(ListingItem input)
-			{
-				return input.getSpecificChunk(clazz) != null ? true : false;
-			}
-		});
+		return getSingleListingItem((Predicate<ListingItem>) input -> input.getSpecificChunk(clazz) != null ? true : false);
 	}
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
@@ -88,7 +82,7 @@ public class Listing extends ContainerChunk
 		}
 		if(Iterables.size(filteredItems) > 1)
 		{
-			LOGGER.info("Found more than one ListingItem fullfilling predicate - returning the first one");
+			logger.log(Level.INFO, "Found more than one ListingItem fullfilling predicate - returning the first one");
 		}
 
 		return filteredItems.iterator().next();

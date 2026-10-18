@@ -35,7 +35,7 @@ public final class Base64
 	 * @throws IOException
 	 *             if the data is invalid
 	 */
-	public static byte[] decodePadded(final String str) throws IOException
+	public static byte[] decodePadded(String str) throws IOException
 	{
 		return net.iharder.Base64.decode(str);
 	}
@@ -43,7 +43,7 @@ public final class Base64
 	/**
 	 * Decodes Base64 data that is not padded with "="
 	 * 
-	 * @param str
+	 * @param base64
 	 *            base64 data
 	 * @return bytes
 	 * @throws IOException
@@ -64,7 +64,7 @@ public final class Base64
 	 *            data to encode
 	 * @return base64 encoded string
 	 */
-	public static String encodePadded(final byte[] data)
+	public static String encodePadded(byte[] data)
 	{
 		return net.iharder.Base64.encodeBytes(data);
 	}
@@ -76,11 +76,11 @@ public final class Base64
 	 *            data to encode
 	 * @return base64 encoded string
 	 */
-	public static String encodeUnpadded(final byte[] data)
+	public static String encodeUnpadded(byte[] data)
 	{
 		String str = net.iharder.Base64.encodeBytes(data);
 
-		final int pad = str.indexOf('=');
+		int pad = str.indexOf('=');
 		if(pad >= 0)
 			str = str.substring(0, pad);
 

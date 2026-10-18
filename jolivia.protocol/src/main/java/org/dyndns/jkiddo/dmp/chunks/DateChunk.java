@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -27,11 +27,11 @@
 
 package org.dyndns.jkiddo.dmp.chunks;
 
+import java.lang.System.Logger.Level;
 import java.util.Date;
 
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapTypeDefinition;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 /**
  * This class is an implementation of a date chunk. The date is an integer int seconds since 1.1.1970.
@@ -41,14 +41,14 @@ import org.slf4j.LoggerFactory;
 public abstract class DateChunk extends AbstractChunk
 {
 
-	private static final Logger LOG = LoggerFactory.getLogger(DateChunk.class);
+	private static final Logger logger = System.getLogger(DateChunk.class.getName());
 
-	public static final long MIN_VALUE = 0l;
-	public static final long MAX_VALUE = 0xFFFFFFFFl;
+	public static final long MIN_VALUE = 0L;
+	public static final long MAX_VALUE = 0xFFFF_FFFFL;
 
 	protected long date;
 
-	public DateChunk(final String type, final String name, final long date)
+	public DateChunk(String type, String name, long date)
 	{
 		super(type, name);
 		setValue(date);
@@ -64,7 +64,7 @@ public abstract class DateChunk extends AbstractChunk
 		return new Date(getValue() * 1000);
 	}
 
-	public void setValue(final long date)
+	public void setValue(long date)
 	{
 		this.date = checkDateRange(date);
 	}
@@ -72,12 +72,13 @@ public abstract class DateChunk extends AbstractChunk
 	/**
 	 * Checks if #MIN_VALUE <= value <= #MAX_VALUE and if not an IllegalArgumentException is thrown.
 	 */
-	public static long checkDateRange(final long value) throws IllegalArgumentException
+	public static long checkDateRange(long value) throws IllegalArgumentException
 	{
-		if ((value < MIN_VALUE || value > MAX_VALUE) && LOG.isErrorEnabled())
+		if (value < MIN_VALUE || value > MAX_VALUE)
 
 		{
-			LOG.error("Value is outside of Date range: " + value);
+             if (logger.isLoggable(Level.ERROR))
+                 logger.log(Level.ERROR, "Value is outside of Date range: {}", value);
 		}
 		return value;
 	}
@@ -92,13 +93,13 @@ public abstract class DateChunk extends AbstractChunk
 	}
 
 	@Override
-	public String toString(final int indent)
+	public String toString(int indent)
 	{
 		return indent(indent) + name + "(" + getContentCodeString() + "; date)=" + getValue();
 	}
 	
 	@Override
-	public void setObjectValue(final Object object)
+	public void setObjectValue(Object object)
 	{
 		setValue((Long) object);
 	}

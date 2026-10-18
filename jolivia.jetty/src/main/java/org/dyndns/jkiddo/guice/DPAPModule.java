@@ -14,7 +14,7 @@ public class DPAPModule extends AbstractModule
 	private final Integer hostingPort;
 	private final IImageStoreReader imageStoreReader;
 
-	public DPAPModule(final Integer hostingPort, final IImageStoreReader imageStoreReader)
+	public DPAPModule(Integer hostingPort, IImageStoreReader imageStoreReader)
 	{
 		super();
 		this.hostingPort = hostingPort;

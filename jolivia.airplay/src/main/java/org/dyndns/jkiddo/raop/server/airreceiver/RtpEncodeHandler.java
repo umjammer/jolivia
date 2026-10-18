@@ -26,7 +26,7 @@ import org.jboss.netty.handler.codec.oneone.OneToOneEncoder;
 public class RtpEncodeHandler extends OneToOneEncoder
 {
 	@Override
-	protected Object encode(final ChannelHandlerContext ctx, final Channel channel, final Object msg) throws Exception
+	protected Object encode(ChannelHandlerContext ctx, Channel channel, Object msg) throws Exception
 	{
 		if(msg instanceof RtpPacket)
 			return ((RtpPacket) msg).getBuffer();

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -44,7 +44,7 @@ public final class ByteUtil
 	/**
 	 * 16bit to int
 	 */
-	public static final int toInt16BE(byte[] src, int offset)
+	public static int toInt16BE(byte[] src, int offset)
 	{
 		return((src[offset] & 0xFF) << 8) + (src[++offset] & 0xFF);
 	}
@@ -52,7 +52,7 @@ public final class ByteUtil
 	/**
 	 * int to 16bit
 	 */
-	public static final int toByte16BE(int value, byte[] dst, int offset)
+	public static int toByte16BE(int value, byte[] dst, int offset)
 	{
 		dst[offset] = (byte) ((value >> 8) & 0xFF);
 		dst[++offset] = (byte) (value & 0xFF);
@@ -62,7 +62,7 @@ public final class ByteUtil
 	/**
 	 * 32bit to int
 	 */
-	public static final int toIntBE(byte[] src, int offset)
+	public static int toIntBE(byte[] src, int offset)
 	{
 		return ((src[offset] & 0xFF) << 24) + ((src[++offset] & 0xFF) << 16) + ((src[++offset] & 0xFF) << 8) + (src[++offset] & 0xFF);
 	}
@@ -70,10 +70,10 @@ public final class ByteUtil
 	/**
 	 * Copies the first 4 characters of fourChars to dst
 	 */
-	public static final int toFourCharBytes(String fourChars, byte[] dst, int offset) throws IllegalArgumentException
+	public static int toFourCharBytes(String fourChars, byte[] dst, int offset) throws IllegalArgumentException
 	{
 
-		final int length = fourChars.length();
+		int length = fourChars.length();
 
 		if(length > 4)
 			throw new IllegalArgumentException("Illegal fourChars length: " + length);
@@ -89,10 +89,10 @@ public final class ByteUtil
 	/**
 	 * This method converts the first 4 characters of fourChars to an integer.
 	 */
-	public static final int toFourCharCode(String fourChars) throws IllegalArgumentException
+	public static int toFourCharCode(String fourChars) throws IllegalArgumentException
 	{
 
-		final byte[] dst = new byte[4];
+		byte[] dst = new byte[4];
 		toFourCharBytes(fourChars, dst, 0);
 		return toIntBE(dst, 0);
 	}
@@ -100,7 +100,7 @@ public final class ByteUtil
 	/**
 	 * int to 32bit
 	 */
-	public static final int toByteBE(int value, byte[] dst, int offset)
+	public static int toByteBE(int value, byte[] dst, int offset)
 	{
 		dst[offset] = (byte) ((value >> 24) & 0xFF);
 		dst[++offset] = (byte) ((value >> 16) & 0xFF);
@@ -112,7 +112,7 @@ public final class ByteUtil
 	/**
 	 * long to 64bit
 	 */
-	public static final int toByte64BE(long value, byte[] dst, int offset)
+	public static int toByte64BE(long value, byte[] dst, int offset)
 	{
 		dst[offset] = (byte) ((value >> 56) & 0xFF);
 		dst[++offset] = (byte) ((value >> 48) & 0xFF);
@@ -128,7 +128,7 @@ public final class ByteUtil
 	/**
 	 * 64bit to long
 	 */
-	public static final long toLongBE(byte[] src, int offset)
+	public static long toLongBE(byte[] src, int offset)
 	{
 		return((src[offset] & 0xFFl) << 56l) + ((src[++offset] & 0xFFl) << 48l) + ((src[++offset] & 0xFFl) << 40l) + ((src[++offset] & 0xFFl) << 32l) + ((src[++offset] & 0xFFl) << 24l) + ((src[++offset] & 0xFFl) << 16l) + ((src[++offset] & 0xFFl) << 8l) + (src[++offset] & 0xFFl);
 	}

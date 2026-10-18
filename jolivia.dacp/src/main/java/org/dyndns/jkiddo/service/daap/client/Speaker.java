@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  TunesRemote+ - http://code.google.com/p/tunesremote-plus/
 
@@ -67,7 +67,7 @@ public class Speaker
 		return absoluteVolume;
 	}
 
-	public void setAbsoluteVolume(final int absoluteVolume)
+	public void setAbsoluteVolume(int absoluteVolume)
 	{
 		this.absoluteVolume = absoluteVolume;
 	}
@@ -96,12 +96,12 @@ public class Speaker
 		return "0x" + Util.toHex(id);
 	}
 
-	public void setId(final byte[] speakerId)
+	public void setId(byte[] speakerId)
 	{
 		this.id = speakerId;
 	}
 
-	public void setActive(final boolean active)
+	public void setActive(boolean active)
 	{
 		this.active = active;
 	}
@@ -111,7 +111,7 @@ public class Speaker
 		return name;
 	}
 
-	public void setName(final String name)
+	public void setName(String name)
 	{
 		this.name = name;
 	}

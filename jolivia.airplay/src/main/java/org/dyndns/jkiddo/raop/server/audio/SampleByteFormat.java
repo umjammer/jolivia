@@ -37,17 +37,17 @@ public enum SampleByteFormat
 		}
 
 		@Override
-		public final SampleAccessor getAccessor(final ByteBuffer buffer)
+		public final SampleAccessor getAccessor(ByteBuffer buffer)
 		{
 			return new SampleAccessor() {
 				@Override
-				public float getSample(final int index)
+				public float getSample(int index)
 				{
 					return Signedness.Unsigned.shortToNormalizedFloat(buffer.getShort(BytesPerSample * index));
 				}
 
 				@Override
-				public void setSample(final int index, final float sample)
+				public void setSample(int index, float sample)
 				{
 					buffer.putShort(BytesPerSample * index, Signedness.Unsigned.shortFromNormalizedFloat(sample));
 				}
@@ -64,17 +64,17 @@ public enum SampleByteFormat
 		}
 
 		@Override
-		public final SampleAccessor getAccessor(final ByteBuffer buffer)
+		public final SampleAccessor getAccessor(ByteBuffer buffer)
 		{
 			return new SampleAccessor() {
 				@Override
-				public float getSample(final int index)
+				public float getSample(int index)
 				{
 					return Signedness.Signed.shortToNormalizedFloat(buffer.getShort(BytesPerSample * index));
 				}
 
 				@Override
-				public void setSample(final int index, final float sample)
+				public void setSample(int index, float sample)
 				{
 					buffer.putShort(BytesPerSample * index, Signedness.Signed.shortFromNormalizedFloat(sample));
 				}
@@ -91,17 +91,17 @@ public enum SampleByteFormat
 		}
 
 		@Override
-		public final SampleAccessor getAccessor(final ByteBuffer buffer)
+		public final SampleAccessor getAccessor(ByteBuffer buffer)
 		{
 			return new SampleAccessor() {
 				@Override
-				public float getSample(final int index)
+				public float getSample(int index)
 				{
 					return buffer.getFloat(BytesPerSample * index);
 				}
 
 				@Override
-				public void setSample(final int index, final float sample)
+				public void setSample(int index, float sample)
 				{
 					buffer.putFloat(BytesPerSample * index, sample);
 				}
@@ -127,7 +127,7 @@ public enum SampleByteFormat
 
 	public final int BytesPerSample;
 
-	private SampleByteFormat(final int _bytesPerSample)
+	SampleByteFormat(int _bytesPerSample)
 	{
 		BytesPerSample = _bytesPerSample;
 	}

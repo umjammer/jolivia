@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 package org.dyndns.jkiddo.service.dmap;
 
 import java.io.IOException;
@@ -16,8 +16,8 @@ import java.sql.SQLException;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
@@ -63,10 +63,10 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	private static final String DPAP_HEADER_NAME = "Client-DPAP-Version";
 
 	@Inject
-	public DMAPInterface(final ITouchAbleServerResource remoteControlResource,
-			final ITouchRemoteResource pairingResource,
-			final IMusicLibrary musicLibraryResource,
-			final IImageLibrary imageLibraryResource) {
+	public DMAPInterface(ITouchAbleServerResource remoteControlResource,
+                         ITouchRemoteResource pairingResource,
+                         IMusicLibrary musicLibraryResource,
+                         IImageLibrary imageLibraryResource) {
 		this.remoteControlResource = remoteControlResource;
 		this.pairingResource = pairingResource;
 		this.musicLibraryResource = musicLibraryResource;
@@ -74,7 +74,7 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	}
 
 	private static boolean isDaapRequest(
-			final HttpServletRequest httpServletRequest) {
+			HttpServletRequest httpServletRequest) {
 		if (Strings.isNullOrEmpty(httpServletRequest
 				.getHeader(DAAP_HEADER_NAME)))
 			return false;
@@ -82,7 +82,7 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	}
 
 	private static boolean isDpapRequest(
-			final HttpServletRequest httpServletRequest) {
+			HttpServletRequest httpServletRequest) {
 		if (Strings.isNullOrEmpty(httpServletRequest
 				.getHeader(DPAP_HEADER_NAME)))
 			return false;
@@ -90,7 +90,7 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	}
 
 	private static boolean isRemoteControlRequest(
-			final HttpServletRequest httpServletRequest) {
+			HttpServletRequest httpServletRequest) {
 		return false;
 		/*
 		 * if(Strings.isNullOrEmpty(httpServletRequest.getHeader(
@@ -110,7 +110,7 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Override
 	@Path("server-info")
 	@GET
-	public Response serverInfo(@QueryParam("hsgid") final String hsgid)
+	public Response serverInfo(@QueryParam("hsgid") String hsgid)
 			throws IOException, SQLException {
 		if (isRemoteControlRequest(httpServletRequest))
 			return remoteControlResource.serverInfo(hsgid);
@@ -124,9 +124,9 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Override
 	@Path("login")
 	@GET
-	public Response login(@QueryParam("pairing-guid") final String guid,
-			@QueryParam("hasFP") final int value,
-			@QueryParam("hsgid") final String hsgid) throws IOException {
+	public Response login(@QueryParam("pairing-guid") String guid,
+			@QueryParam("hasFP") int value,
+			@QueryParam("hsgid") String hsgid) throws IOException {
 		if (isRemoteControlRequest(httpServletRequest))
 			return remoteControlResource.login(guid, value, hsgid);
 		if (isDaapRequest(httpServletRequest))
@@ -139,11 +139,11 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Override
 	@Path("update")
 	@GET
-	public Response update(@QueryParam("session-id") final long sessionId,
-			@QueryParam("revision-number") final long revisionNumber,
-			@QueryParam("delta") final long delta,
-			@QueryParam("daap-no-disconnect") final int daapNoDisconnect,
-			@QueryParam("hsgid") final String hsgid) throws IOException {
+	public Response update(@QueryParam("session-id") long sessionId,
+			@QueryParam("revision-number") long revisionNumber,
+			@QueryParam("delta") long delta,
+			@QueryParam("daap-no-disconnect") int daapNoDisconnect,
+			@QueryParam("hsgid") String hsgid) throws IOException {
 		if (isRemoteControlRequest(httpServletRequest))
 			// return remoteControlResource.update(httpServletRequest,
 			// httpServletResponse, info, sessionId, revisionNumber, delta,
@@ -162,10 +162,10 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Override
 	@Path("databases")
 	@GET
-	public Response databases(@QueryParam("session-id") final long sessionId,
-			@QueryParam("revision-number") final long revisionNumber,
-			@QueryParam("delta") final long delta,
-			@QueryParam("hsgid") final String hsgid) throws IOException,
+	public Response databases(@QueryParam("session-id") long sessionId,
+			@QueryParam("revision-number") long revisionNumber,
+			@QueryParam("delta") long delta,
+			@QueryParam("hsgid") String hsgid) throws IOException,
 			SQLException {
 		if (isDaapRequest(httpServletRequest))
 			return musicLibraryResource.databases(sessionId, revisionNumber,
@@ -179,14 +179,14 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Override
 	@Path("databases/{databaseId}/items")
 	@GET
-	public Response items(@PathParam("databaseId") final long databaseId,
-			@QueryParam("session-id") final long sessionId,
-			@QueryParam("revision-number") final long revisionNumber,
-			@QueryParam("delta") final long delta,
-			@QueryParam("type") final String type,
-			@QueryParam("meta") final String meta,
-			@QueryParam("query") final String query,
-			@QueryParam("hsgid") final String hsgid) throws IOException,
+	public Response items(@PathParam("databaseId") long databaseId,
+			@QueryParam("session-id") long sessionId,
+			@QueryParam("revision-number") long revisionNumber,
+			@QueryParam("delta") long delta,
+			@QueryParam("type") String type,
+			@QueryParam("meta") String meta,
+			@QueryParam("query") String query,
+			@QueryParam("hsgid") String hsgid) throws IOException,
 			SQLException {
 		if (isDaapRequest(httpServletRequest))
 			return musicLibraryResource.items(databaseId, sessionId,
@@ -200,12 +200,12 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Override
 	@Path("databases/{databaseId}/containers")
 	@GET
-	public Response containers(@PathParam("databaseId") final long databaseId,
-			@QueryParam("session-id") final long sessionId,
-			@QueryParam("revision-number") final long revisionNumber,
-			@QueryParam("delta") final long delta,
-			@QueryParam("meta") final String meta,
-			@QueryParam("hsgid") final String hsgid) throws IOException,
+	public Response containers(@PathParam("databaseId") long databaseId,
+			@QueryParam("session-id") long sessionId,
+			@QueryParam("revision-number") long revisionNumber,
+			@QueryParam("delta") long delta,
+			@QueryParam("meta") String meta,
+			@QueryParam("hsgid") String hsgid) throws IOException,
 			SQLException {
 		if (isDaapRequest(httpServletRequest))
 			return musicLibraryResource.containers(databaseId, sessionId,
@@ -220,19 +220,19 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Path("databases/{databaseId}/containers/{containerId}/items")
 	@GET
 	public Response containerItems(
-			@PathParam("containerId") final long containerId,
-			@PathParam("databaseId") final long databaseId,
-			@QueryParam("session-id") final long sessionId,
-			@QueryParam("revision-number") final long revisionNumber,
-			@QueryParam("delta") final long delta,
-			@QueryParam("meta") final String meta,
-			@QueryParam("type") final String type,
-			@QueryParam("group-type") final String group_type,
-			@QueryParam("sort") final String sort,
-			@QueryParam("include-sort-headers") final String include_sort_headers,
-			@QueryParam("query") final String query,
-			@QueryParam("index") final String index,
-			@QueryParam("hsgid") final String hsgid) throws IOException,
+			@PathParam("containerId") long containerId,
+			@PathParam("databaseId") long databaseId,
+			@QueryParam("session-id") long sessionId,
+			@QueryParam("revision-number") long revisionNumber,
+			@QueryParam("delta") long delta,
+			@QueryParam("meta") String meta,
+			@QueryParam("type") String type,
+			@QueryParam("group-type") String group_type,
+			@QueryParam("sort") String sort,
+			@QueryParam("include-sort-headers") String include_sort_headers,
+			@QueryParam("query") String query,
+			@QueryParam("index") String index,
+			@QueryParam("hsgid") String hsgid) throws IOException,
 			SQLException {
 		if (isDaapRequest(httpServletRequest))
 			return musicLibraryResource.containerItems(containerId, databaseId,
@@ -259,10 +259,10 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Override
 	@Path("databases/{databaseId}/items/{itemId}.{format}")
 	@GET
-	public Response item(@PathParam("databaseId") final long databaseId,
-			@PathParam("itemId") final long itemId,
-			@PathParam("format") final String format,
-			@HeaderParam("Range") final String rangeHeader) throws IOException {
+	public Response item(@PathParam("databaseId") long databaseId,
+			@PathParam("itemId") long itemId,
+			@PathParam("format") String format,
+			@HeaderParam("Range") String rangeHeader) throws IOException {
 		return musicLibraryResource.item(databaseId, itemId, format,
 				rangeHeader);
 	}
@@ -270,10 +270,10 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Override
 	@GET
 	@Path("pair")
-	public Response pair(@Context final HttpServletRequest httpServletRequest,
-			@Context final HttpServletResponse httpServletResponse,
-			@QueryParam("pairingcode") final String pairingcode,
-			@QueryParam("servicename") final String servicename)
+	public Response pair(@Context HttpServletRequest httpServletRequest,
+			@Context HttpServletResponse httpServletResponse,
+			@QueryParam("pairingcode") String pairingcode,
+			@QueryParam("servicename") String servicename)
 			throws IOException {
 		return pairingResource.pair(httpServletRequest, httpServletResponse,
 				pairingcode, servicename);
@@ -282,7 +282,7 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Override
 	@GET
 	@Path("logout")
-	public Response logout(@QueryParam("session-id") final long sessionId) {
+	public Response logout(@QueryParam("session-id") long sessionId) {
 		if (isRemoteControlRequest(httpServletRequest))
 			return remoteControlResource.logout(sessionId);
 		if (isDaapRequest(httpServletRequest))
@@ -295,42 +295,42 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Override
 	@GET
 	@Path("ctrl-int/1/pause")
-	public Response pause(@QueryParam("session-id") final long session_id) {
+	public Response pause(@QueryParam("session-id") long session_id) {
 		return remoteControlResource.pause(session_id);
 	}
 
 	@Override
 	@GET
 	@Path("ctrl-int/1/stop")
-	public Response stop(@QueryParam("session-id") final long session_id) {
+	public Response stop(@QueryParam("session-id") long session_id) {
 		return remoteControlResource.stop(session_id);
 	}
 
 	@Override
 	@GET
 	@Path("ctrl-int/1/playpause")
-	public Response playpause(@QueryParam("session-id") final long session_id) {
+	public Response playpause(@QueryParam("session-id") long session_id) {
 		return remoteControlResource.playpause(session_id);
 	}
 
 	@Override
 	@GET
 	@Path("ctrl-int/1/nextitem")
-	public Response nextitem(@QueryParam("session-id") final long session_id) {
+	public Response nextitem(@QueryParam("session-id") long session_id) {
 		return remoteControlResource.nextitem(session_id);
 	}
 
 	@Override
 	@GET
 	@Path("ctrl-int/1/previtem")
-	public Response previtem(@QueryParam("session-id") final long session_id) {
+	public Response previtem(@QueryParam("session-id") long session_id) {
 		return remoteControlResource.previtem(session_id);
 	}
 
 	@Override
 	@GET
 	@Path("ctrl-int/1/playlist")
-	public Response playlist(@QueryParam("session-id") final long session_id) {
+	public Response playlist(@QueryParam("session-id") long session_id) {
 		return remoteControlResource.playlist(session_id);
 	}
 
@@ -338,9 +338,9 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@GET
 	@Path("ctrl-int/1/playstatusupdate")
 	public Response playstatusupdate(
-			@QueryParam("revision-number") final long revisionNumber,
-			@QueryParam("session-id") final long session_id,
-			@QueryParam("hsgid") final String hsgid) throws IOException {
+			@QueryParam("revision-number") long revisionNumber,
+			@QueryParam("session-id") long session_id,
+			@QueryParam("hsgid") String hsgid) throws IOException {
 		return remoteControlResource.playstatusupdate(revisionNumber,
 				session_id, hsgid);
 	}
@@ -349,8 +349,8 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@GET
 	@Path("ctrl-int/1/getspeakers")
 	public Response getspeakers(
-			@QueryParam("session-id") final long session_id,
-			@QueryParam("hsgid") final String hsgid) throws IOException {
+			@QueryParam("session-id") long session_id,
+			@QueryParam("hsgid") String hsgid) throws IOException {
 		return remoteControlResource.getspeakers(session_id, hsgid);
 	}
 
@@ -358,8 +358,8 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@GET
 	@Path("ctrl-int/1/setspeakers")
 	public Response setspeakers(
-			@QueryParam("speaker-id") final String speaker_id,
-			@QueryParam("session-id") final long session_id) {
+			@QueryParam("speaker-id") String speaker_id,
+			@QueryParam("session-id") long session_id) {
 		return remoteControlResource.setspeakers(speaker_id, session_id);
 	}
 
@@ -367,13 +367,13 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@GET
 	@Path("ctrl-int/1/playspec")
 	public Response playspec(
-			@QueryParam("container-item-spec") final String container_item_spec,
-			@QueryParam("item-spec") final String item_spec,
-			@QueryParam("container-spec") final String container_spec,
-			@QueryParam("dacp.shufflestate") final String dacp_shufflestate,
-			@QueryParam("database-spec") final String database_spec,
-			@QueryParam("playlist-spec") final String playlist_spec,
-			@QueryParam("session-id") final long session_id) {
+			@QueryParam("container-item-spec") String container_item_spec,
+			@QueryParam("item-spec") String item_spec,
+			@QueryParam("container-spec") String container_spec,
+			@QueryParam("dacp.shufflestate") String dacp_shufflestate,
+			@QueryParam("database-spec") String database_spec,
+			@QueryParam("playlist-spec") String playlist_spec,
+			@QueryParam("session-id") long session_id) {
 		return remoteControlResource.playspec(container_item_spec, item_spec,
 				container_spec, dacp_shufflestate, database_spec,
 				playlist_spec, session_id);
@@ -382,15 +382,15 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Override
 	@Path("databases/{databaseId}/groups")
 	@GET
-	public Response groups(@PathParam("databaseId") final long databaseId,
-			@QueryParam("meta") final String meta,
-			@QueryParam("type") final String type,
-			@QueryParam("group-type") final String groupType,
-			@QueryParam("sort") final String sort,
-			@QueryParam("include-sort-headers") final long includeSortHeaders,
-			@QueryParam("query") final String query,
-			@QueryParam("session-id") final long sessionId,
-			@QueryParam("hsgid") final String hsgid) throws IOException,
+	public Response groups(@PathParam("databaseId") long databaseId,
+			@QueryParam("meta") String meta,
+			@QueryParam("type") String type,
+			@QueryParam("group-type") String groupType,
+			@QueryParam("sort") String sort,
+			@QueryParam("include-sort-headers") long includeSortHeaders,
+			@QueryParam("query") String query,
+			@QueryParam("session-id") long sessionId,
+			@QueryParam("hsgid") String hsgid) throws IOException,
 			SQLException {
 		if (isDaapRequest(httpServletRequest))
 			return musicLibraryResource.groups(databaseId, meta, type,
@@ -402,12 +402,12 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Override
 	@GET
 	@Path("ctrl-int/1/setproperty")
-	public Response setproperty(@Context final UriInfo uriInfo,
-			@QueryParam("dmcp.volume") final String dmcpVolume,
-			@QueryParam("dacp.playingtime") final String dacpPlayingtime,
-			@QueryParam("dacp.shufflestate") final String dacpShufflestate,
-			@QueryParam("dacp.repeatstate") final String dacpRepeatstate,
-			@QueryParam("session-id") final long session_id) {
+	public Response setproperty(@Context UriInfo uriInfo,
+			@QueryParam("dmcp.volume") String dmcpVolume,
+			@QueryParam("dacp.playingtime") String dacpPlayingtime,
+			@QueryParam("dacp.shufflestate") String dacpShufflestate,
+			@QueryParam("dacp.repeatstate") String dacpRepeatstate,
+			@QueryParam("session-id") long session_id) {
 		return remoteControlResource.setproperty(uriInfo, dmcpVolume,
 				dacpPlayingtime, dacpShufflestate, dacpRepeatstate, session_id);
 	}
@@ -415,10 +415,10 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Override
 	@GET
 	@Path("ctrl-int/1/getproperty")
-	public Response getproperty(@Context final UriInfo uriInfo,
-			@QueryParam("properties") final String properties,
-			@QueryParam("session-id") final long session_id,
-			@QueryParam("hsgid") final String hsgid) throws IOException {
+	public Response getproperty(@Context UriInfo uriInfo,
+			@QueryParam("properties") String properties,
+			@QueryParam("session-id") long session_id,
+			@QueryParam("hsgid") String hsgid) throws IOException {
 		return remoteControlResource.getproperty(uriInfo, properties,
 				session_id, hsgid);
 	}
@@ -426,11 +426,11 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Override
 	@GET
 	@Path("ctrl-int/1/cue")
-	public Response cue(@QueryParam("commmand") final String command,
-			@QueryParam("query") final String query,
-			@QueryParam("index") final String index,
-			@QueryParam("sort") final String sort,
-			@QueryParam("session-id") final long session_id) {
+	public Response cue(@QueryParam("commmand") String command,
+			@QueryParam("query") String query,
+			@QueryParam("index") String index,
+			@QueryParam("sort") String sort,
+			@QueryParam("session-id") long session_id) {
 		return remoteControlResource.cue(command, query, index, sort,
 				session_id);
 	}
@@ -438,10 +438,10 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Override
 	@GET
 	@Path("ctrl-int/1/nowplayingartwork")
-	public Response nowplayingartwork(@QueryParam("mw") final String mw,
-			@QueryParam("mh") final String mh,
-			@QueryParam("session-id") final long session_id,
-			@QueryParam("hsgid") final String hsgid) {
+	public Response nowplayingartwork(@QueryParam("mw") String mw,
+			@QueryParam("mh") String mh,
+			@QueryParam("session-id") long session_id,
+			@QueryParam("hsgid") String hsgid) {
 		return remoteControlResource.nowplayingartwork(mw, mh, session_id,
 				hsgid);
 	}
@@ -450,9 +450,9 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@GET
 	@Path("ctrl-int/1/set-genius-seed")
 	public Response editGenius(
-			@QueryParam("database-spec") final String database_spec,
-			@QueryParam("item-spec") final String item_spec,
-			@QueryParam("session-id") final long session_id) {
+			@QueryParam("database-spec") String database_spec,
+			@QueryParam("item-spec") String item_spec,
+			@QueryParam("session-id") long session_id) {
 		return remoteControlResource.editGenius(database_spec, item_spec,
 				session_id);
 	}
@@ -461,10 +461,10 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Path("databases/{databaseId}/edit")
 	@GET
 	public Response editPlaylist(
-			@PathParam("databaseId") final long databaseId,
-			@QueryParam("session-id") final long sessionId,
-			@QueryParam("action") final String action,
-			@QueryParam("edit-params") final String edit_params)
+			@PathParam("databaseId") long databaseId,
+			@QueryParam("session-id") long sessionId,
+			@QueryParam("action") String action,
+			@QueryParam("edit-params") String edit_params)
 			throws IOException {
 		return remoteControlResource.editPlaylist(databaseId, sessionId,
 				action, edit_params);
@@ -473,8 +473,8 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@Override
 	@GET
 	@Path("ctrl-int/1/playqueue-contents")
-	public Response playQueueContents(@QueryParam("span") final int span,
-			@QueryParam("session-id") final long session_id) {
+	public Response playQueueContents(@QueryParam("span") int span,
+			@QueryParam("session-id") long session_id) {
 		return remoteControlResource.playQueueContents(span, session_id);
 	}
 
@@ -482,14 +482,14 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@POST
 	@Consumes("application/octet-stream")
 	@Path("fp-setup")
-	public Response fpSetup(@QueryParam("session-id") final long session_id,
-			@QueryParam("hsgid") final String hsgid,
-			final InputStream inputStream) throws IOException {
-		final byte[] bytes = ByteStreams.toByteArray(inputStream);
+	public Response fpSetup(@QueryParam("session-id") long session_id,
+			@QueryParam("hsgid") String hsgid,
+			InputStream inputStream) throws IOException {
+		byte[] bytes = ByteStreams.toByteArray(inputStream);
 		System.out.println(Base64.encodePadded(bytes));
-		 final byte[] firstResponse = new
+		 byte[] firstResponse = new
 		 byte[]{0x1f,(byte)0x8b,(byte)0x08,(byte)0x00,(byte)0x00,(byte)0x00,(byte)0x00,(byte)0x00,(byte)0x00,(byte)0xff,(byte)0x01,(byte)0x8e,(byte)0x00,(byte)0x71,(byte)0xff,(byte)0x46,(byte)0x50,(byte)0x4c,(byte)0x59,(byte)0x02,(byte)0x01,(byte)0x02,(byte)0x00,(byte)0x00,(byte)0x00,(byte)0x00,(byte)0x82,(byte)0x02,(byte)0x00,(byte)0x39,(byte)0x71,(byte)0x80,(byte)0xa9,(byte)0x21,(byte)0xfa,(byte)0xdd,(byte)0xbb,(byte)0x32,(byte)0xdc,(byte)0x3f,(byte)0x50,(byte)0x6f,(byte)0x10,(byte)0xc5,(byte)0x28,(byte)0x77,(byte)0x90,(byte)0xbf,(byte)0xb5,(byte)0x87,(byte)0x34,(byte)0x0c,(byte)0xf1,(byte)0xe8,(byte)0xdd,(byte)0x80,(byte)0x88,(byte)0x8b,(byte)0x68,(byte)0xbc,(byte)0x35,(byte)0x0c,(byte)0x58,(byte)0x69,(byte)0x96,(byte)0x9d,(byte)0x2e,(byte)0x31,(byte)0x9f,(byte)0x35,(byte)0x46,(byte)0x19,(byte)0x97,(byte)0x9b,(byte)0x22,(byte)0x65,(byte)0xdf,(byte)0x06,(byte)0xc7,(byte)0x46,(byte)0x23,(byte)0x47,(byte)0xa1,(byte)0x12,(byte)0x48,(byte)0x4a,(byte)0xe0,(byte)0xa4,(byte)0x30,(byte)0x02,(byte)0xba,(byte)0xfa,(byte)0xaf,(byte)0x10,(byte)0xa2,(byte)0x2b,(byte)0xa1,(byte)0x0f,(byte)0xb6,(byte)0xc3,(byte)0x54,(byte)0x6d,(byte)0x99,(byte)0x9b,(byte)0xa1,(byte)0xf0,(byte)0xe2,(byte)0x05,(byte)0xa6,(byte)0xf1,(byte)0xab,(byte)0xc8,(byte)0x6c,(byte)0x70,(byte)0xb6,(byte)0x7c,(byte)0xbb,(byte)0xff,(byte)0x83,(byte)0xa3,(byte)0xd0,(byte)0xa1,(byte)0x68,(byte)0x06,(byte)0x48,(byte)0x9e,(byte)0x49,(byte)0xf4,(byte)0x69,(byte)0xac,(byte)0x8c,(byte)0x3b,(byte)0xad,(byte)0xc2,(byte)0xe7,(byte)0x5a,(byte)0xde,(byte)0x52,(byte)0x9b,(byte)0x01,(byte)0x60,(byte)0x1a,(byte)0xcb,(byte)0x46,(byte)0xc9,(byte)0x48,(byte)0xcb,(byte)0x80,(byte)0xaf,(byte)0x59,(byte)0x1f,(byte)0x1b,(byte)0xfc,(byte)0x0c,(byte)0x56,(byte)0xe0,(byte)0x55,(byte)0xfd,(byte)0xd0,(byte)0x61,(byte)0x0b,(byte)0x8e,(byte)0x00,(byte)0x00,(byte)0x00};
-		 final byte[] secondResponse = new
+		 byte[] secondResponse = new
 		 byte[]{(byte)0x1f,(byte)0x8b,(byte)0x08,(byte)0x00,(byte)0x00,(byte)0x00,(byte)0x00,(byte)0x00,(byte)0x00,(byte)0xff,(byte)0x73,(byte)0x0b,(byte)0xf0,(byte)0x89,(byte)0x64,(byte)0x62,(byte)0x64,(byte)0x61,(byte)0x00,(byte)0x02,(byte)0x91,(byte)0xa2,(byte)0x23,(byte)0x3f,(byte)0xff,(byte)0xda,(byte)0xd7,(byte)0x09,(byte)0x2e,(byte)0xcf,(byte)0x72,(byte)0x9e,(byte)0x94,(byte)0x5d,(byte)0xe4,(byte)0x7f,(byte)0xea,(byte)0xbd,(byte)0x5a,(byte)0x6b,(byte)0x77,(byte)0x01,(byte)0x00,(byte)0xb7,(byte)0x30,(byte)0xf1,(byte)0x65,(byte)0x20,(byte)0x00,(byte)0x00,(byte)0x00};
 
 /*		final Socket clientSocket = new Socket("192.168.1.78", 19999);
@@ -537,9 +537,9 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@GET
 	@Path("ctrl-int")
 	public Response ctrlInt(
-			@Context final HttpServletRequest httpServletRequest,
-			@Context final HttpServletResponse httpServletResponse,
-			@QueryParam("hsgid") final String hsgid) throws IOException {
+			@Context HttpServletRequest httpServletRequest,
+			@Context HttpServletResponse httpServletResponse,
+			@QueryParam("hsgid") String hsgid) throws IOException {
 		return remoteControlResource.ctrlInt(httpServletRequest,
 				httpServletResponse, hsgid);
 	}
@@ -548,13 +548,13 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@GET
 	@Path("ctrl-int/1/playqueue-edit")
 	public Response playQueueEdit(
-			@Context final HttpServletRequest httpServletRequest,
-			@Context final HttpServletResponse httpServletResponse,
-			@QueryParam("commmand") final String command,
-			@QueryParam("query") final String query,
-			@QueryParam("queuefilter") final String index,
-			@QueryParam("sort") final String sort,
-			@QueryParam("session-id") final long session_id) throws Exception {
+			@Context HttpServletRequest httpServletRequest,
+			@Context HttpServletResponse httpServletResponse,
+			@QueryParam("commmand") String command,
+			@QueryParam("query") String query,
+			@QueryParam("queuefilter") String index,
+			@QueryParam("sort") String sort,
+			@QueryParam("session-id") long session_id) throws Exception {
 		return remoteControlResource.playQueueEdit(httpServletRequest,
 				httpServletResponse, command, query, index, sort, session_id);
 	}
@@ -563,13 +563,13 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	// @Path("databases/{databaseId}/groups/{groupdId}/extra_data/artwork")
 	@Path("databases/{databaseId}/items/{groupdId}/extra_data/artwork")
 	@GET
-	public Response artwork(@PathParam("databaseId") final long databaseId,
-			@PathParam("groupId") final long groupId,
-			@QueryParam("session-id") final long sessionId,
-			@QueryParam("mw") final String mw,
-			@QueryParam("mh") final String mh,
-			@QueryParam("group-type") final String group_type,
-			@QueryParam("daapSecInfo") final String daapSecInfo)
+	public Response artwork(@PathParam("databaseId") long databaseId,
+			@PathParam("groupId") long groupId,
+			@QueryParam("session-id") long sessionId,
+			@QueryParam("mw") String mw,
+			@QueryParam("mh") String mh,
+			@QueryParam("group-type") String group_type,
+			@QueryParam("daapSecInfo") String daapSecInfo)
 			throws IOException {
 		if (isDaapRequest(httpServletRequest))
 			return musicLibraryResource.artwork(databaseId, groupId, sessionId,
@@ -589,9 +589,9 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	@GET
 	@Path("home-share-verify")
 	public Response homeShareVerify(
-			@QueryParam("session-id") final long session_id,
-			@QueryParam("hsgid") final String hsgid,
-			@QueryParam("hspid") final String hspid) {
+			@QueryParam("session-id") long session_id,
+			@QueryParam("hsgid") String hsgid,
+			@QueryParam("hspid") String hspid) {
 		// TODO Auto-generated method stub
 		return null;
 	}
@@ -603,15 +603,15 @@ public class DMAPInterface implements ITouchAbleServerResource,
 	}
 
 	@Override
-	public Response artwork(final long databaseId, final String mw,
-			final String mh, final long sessionId, final String groupType,
-			final String hsgid) {
+	public Response artwork(long databaseId, String mw,
+                            String mh, long sessionId, String groupType,
+                            String hsgid) {
 		return null;
 	}
 
 	@Override
-	public Response artists(final long databaseId, final long sessionId,
-			final long includeSortHeaders, final String filter) {
+	public Response artists(long databaseId, long sessionId,
+                            long includeSortHeaders, String filter) {
 		// TODO Auto-generated method stub
 		return null;
 	}

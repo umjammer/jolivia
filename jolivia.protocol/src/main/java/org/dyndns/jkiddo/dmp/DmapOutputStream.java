@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -190,50 +190,19 @@ public class DmapOutputStream extends BufferedOutputStream
 	public void writeChunk(Chunk chunk) throws IOException
 	{
 
-		if(chunk == null)
-		{
-			throw new NullPointerException("Cannot write null Chunk");
-		}
+        switch (chunk) {
+            case null -> throw new NullPointerException("Cannot write null Chunk");
+            case ByteChunk byteChunk -> writeByteChunk(byteChunk);
+            case ShortChunk shortChunk -> writeShortChunk(shortChunk);
+            case IntChunk intChunk -> writeIntChunk(intChunk);
+            case LongChunk longChunk -> writeLongChunk(longChunk);
+            case StringChunk stringChunk -> writeStringChunk(stringChunk);
+            case RawChunk rawChunk -> writeRawChunk(rawChunk);
+            case DateChunk dateChunk -> writeDateChunk(dateChunk);
+            case VersionChunk versionChunk -> writeVersionChunk(versionChunk);
+            case ContainerChunk chunks -> writeContainerChunk(chunks);
+            default -> throw new RuntimeException("Unknown Chunk Type: " + chunk + ", " + chunk.getClass());
+        }
 
-		if(chunk instanceof ByteChunk)
-		{
-			writeByteChunk((ByteChunk) chunk);
-		}
-		else if(chunk instanceof ShortChunk)
-		{
-			writeShortChunk((ShortChunk) chunk);
-		}
-		else if(chunk instanceof IntChunk)
-		{
-			writeIntChunk((IntChunk) chunk);
-		}
-		else if(chunk instanceof LongChunk)
-		{
-			writeLongChunk((LongChunk) chunk);
-		}
-		else if(chunk instanceof StringChunk)
-		{
-			writeStringChunk((StringChunk) chunk);
-		}
-		else if(chunk instanceof RawChunk)
-		{
-			writeRawChunk((RawChunk) chunk);
-		}
-		else if(chunk instanceof DateChunk)
-		{
-			writeDateChunk((DateChunk) chunk);
-		}
-		else if(chunk instanceof VersionChunk)
-		{
-			writeVersionChunk((VersionChunk) chunk);
-		}
-		else if(chunk instanceof ContainerChunk)
-		{
-			writeContainerChunk((ContainerChunk) chunk);
-		}
-		else
-		{
-			throw new RuntimeException("Unknown Chunk Type: " + chunk + ", " + chunk.getClass());
-		}
-	}
+    }
 }

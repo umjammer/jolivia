@@ -31,9 +31,9 @@ public class LogFormatter extends Formatter
 	private static final DateFormat DateFormater = new SimpleDateFormat("yyyy.MM.dd HH:mm.ss.SSS");
 
 	@Override
-	public String format(final LogRecord record)
+	public String format(LogRecord record)
 	{
-		final StringBuilder s = new StringBuilder();
+		StringBuilder s = new StringBuilder();
 
 		s.append(DateFormater.format(new Date(record.getMillis())));
 		s.append(" ");
@@ -47,9 +47,9 @@ public class LogFormatter extends Formatter
 		{
 			String stackTrace;
 			{
-				final Throwable throwable = record.getThrown();
-				final StringWriter stringWriter = new StringWriter();
-				final PrintWriter stringPrintWriter = new PrintWriter(stringWriter);
+				Throwable throwable = record.getThrown();
+				StringWriter stringWriter = new StringWriter();
+				PrintWriter stringPrintWriter = new PrintWriter(stringWriter);
 				throwable.printStackTrace(stringPrintWriter);
 				stringPrintWriter.flush();
 				stackTrace = stringWriter.toString();

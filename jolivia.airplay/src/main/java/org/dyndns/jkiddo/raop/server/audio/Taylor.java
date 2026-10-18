@@ -2,24 +2,20 @@ package org.dyndns.jkiddo.raop.server.audio;
 
 public final class Taylor
 {
-	public static final Coefficients SincCoefficients = new Coefficients() {
-		@Override
-		public double coefficient(int power)
-		{
-			if((power % 2) != 0)
-				return 0.0;
+	public static final Coefficients SincCoefficients = power -> {
+        if((power % 2) != 0)
+            return 0.0;
 
-			double coeff = ((power / 2) % 2 == 0) ? 1.0 : -1.0;
-			for(int i = 1; i <= (power + 1); ++i)
-				coeff /= i;
+        double coeff = ((power / 2) % 2 == 0) ? 1.0 : -1.0;
+        for(int i = 1; i <= (power + 1); ++i)
+            coeff /= i;
 
-			return coeff;
-		}
-	};
+        return coeff;
+    };
 
 	public interface Coefficients
 	{
-		public double coefficient(int power);
+		double coefficient(int power);
 	}
 
 	public static double taylor(double x, Coefficients source)

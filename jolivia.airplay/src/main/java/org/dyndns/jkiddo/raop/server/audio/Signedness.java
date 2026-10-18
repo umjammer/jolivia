@@ -22,195 +22,195 @@ public enum Signedness
 	Signed
 	{
 		@Override
-		public final int intToSignedInt(final int v)
+		public final int intToSignedInt(int v)
 		{
 			return v;
 		}
 		@Override
-		public final short shortToSignedShort(final short v)
+		public final short shortToSignedShort(short v)
 		{
 			return v;
 		}
 		@Override
-		public final byte byteToSignedByte(final byte v)
+		public final byte byteToSignedByte(byte v)
 		{
 			return v;
 		}
 
 		@Override
-		public final int intToUnsignedInt(final int v)
+		public final int intToUnsignedInt(int v)
 		{
 			return v ^ 0x80000000;
 		}
 		@Override
-		public final short shortToUnsignedShort(final short v)
+		public final short shortToUnsignedShort(short v)
 		{
 			return (short) (v - Short.MIN_VALUE);
 		}
 		@Override
-		public final byte byteToUnsignedByte(final byte v)
+		public final byte byteToUnsignedByte(byte v)
 		{
 			return (byte) (v - Byte.MIN_VALUE);
 		}
 
 		@Override
-		public final int intFromSignedInt(final int v)
+		public final int intFromSignedInt(int v)
 		{
 			return v;
 		}
 		@Override
-		public final short shortFromSignedShort(final short v)
+		public final short shortFromSignedShort(short v)
 		{
 			return v;
 		}
 		@Override
-		public final byte byteFromSignedByte(final byte v)
+		public final byte byteFromSignedByte(byte v)
 		{
 			return v;
 		}
 
 		@Override
-		public final int intFromUnsignedInt(final int v)
+		public final int intFromUnsignedInt(int v)
 		{
 			return Unsigned.intToSignedInt(v);
 		}
 		@Override
-		public final short shortFromUnsignedShort(final short v)
+		public final short shortFromUnsignedShort(short v)
 		{
 			return Unsigned.shortToSignedShort(v);
 		}
 		@Override
-		public final byte byteFromUnsignedByte(final byte v)
+		public final byte byteFromUnsignedByte(byte v)
 		{
 			return Unsigned.byteToSignedByte(v);
 		}
 
 		@Override
-		public final float intToFloat(final int v)
+		public final float intToFloat(int v)
 		{
 			return v;
 		}
 		@Override
-		public final float shortToFloat(final short v)
+		public final float shortToFloat(short v)
 		{
 			return v;
 		}
 		@Override
-		public final float byteToFloat(final byte v)
+		public final float byteToFloat(byte v)
 		{
 			return v;
 		}
 
 		@Override
-		public final int intFromFloat(final float v)
+		public final int intFromFloat(float v)
 		{
 			return (int) v;
 		}
 		@Override
-		public final short shortFromFloat(final float v)
+		public final short shortFromFloat(float v)
 		{
-			return (short) Math.max(Short.MIN_VALUE, Math.min((int) v, Short.MAX_VALUE));
+			return (short) Math.clamp((int) v, Short.MIN_VALUE, Short.MAX_VALUE);
 		}
 		@Override
-		public final byte byteFromFloat(final float v)
+		public final byte byteFromFloat(float v)
 		{
-			return (byte) Math.max(Byte.MIN_VALUE, Math.min((int) v, Byte.MAX_VALUE));
+			return (byte) Math.clamp((int) v, Byte.MIN_VALUE, Byte.MAX_VALUE);
 		}
 	},
 	Unsigned
 	{
 		@Override
-		public final int intToSignedInt(final int v)
+		public final int intToSignedInt(int v)
 		{
 			return v ^ Integer.MIN_VALUE;
 		}
 		@Override
-		public final short shortToSignedShort(final short v)
+		public final short shortToSignedShort(short v)
 		{
 			return (short) (v + Short.MIN_VALUE);
 		}
 		@Override
-		public final byte byteToSignedByte(final byte v)
+		public final byte byteToSignedByte(byte v)
 		{
 			return (byte) (v + Byte.MIN_VALUE);
 		}
 
 		@Override
-		public final int intToUnsignedInt(final int v)
+		public final int intToUnsignedInt(int v)
 		{
 			return v;
 		}
 		@Override
-		public final short shortToUnsignedShort(final short v)
+		public final short shortToUnsignedShort(short v)
 		{
 			return v;
 		}
 		@Override
-		public final byte byteToUnsignedByte(final byte v)
+		public final byte byteToUnsignedByte(byte v)
 		{
 			return v;
 		}
 
 		@Override
-		public final int intFromSignedInt(final int v)
+		public final int intFromSignedInt(int v)
 		{
 			return Signed.intToUnsignedInt(v);
 		}
 		@Override
-		public final short shortFromSignedShort(final short v)
+		public final short shortFromSignedShort(short v)
 		{
 			return Signed.shortToUnsignedShort(v);
 		}
 		@Override
-		public final byte byteFromSignedByte(final byte v)
+		public final byte byteFromSignedByte(byte v)
 		{
 			return Signed.byteToUnsignedByte(v);
 		}
 
 		@Override
-		public final int intFromUnsignedInt(final int v)
+		public final int intFromUnsignedInt(int v)
 		{
 			return v;
 		}
 		@Override
-		public final short shortFromUnsignedShort(final short v)
+		public final short shortFromUnsignedShort(short v)
 		{
 			return v;
 		}
 		@Override
-		public final byte byteFromUnsignedByte(final byte v)
+		public final byte byteFromUnsignedByte(byte v)
 		{
 			return v;
 		}
 
 		@Override
-		public final float intToFloat(final int v)
+		public final float intToFloat(int v)
 		{
 			return Signed.intToFloat(intToSignedInt(v)) - Integer.MIN_VALUE;
 		}
 		@Override
-		public final float shortToFloat(final short v)
+		public final float shortToFloat(short v)
 		{
 			return Signed.shortToFloat(shortToSignedShort(v)) - Short.MIN_VALUE;
 		}
 		@Override
-		public final float byteToFloat(final byte v)
+		public final float byteToFloat(byte v)
 		{
 			return Signed.byteToFloat(byteToSignedByte(v)) - Byte.MIN_VALUE;
 		}
 
 		@Override
-		public final int intFromFloat(final float v)
+		public final int intFromFloat(float v)
 		{
 			return intFromSignedInt(Signed.intFromFloat(v + Integer.MIN_VALUE));
 		}
 		@Override
-		public final short shortFromFloat(final float v)
+		public final short shortFromFloat(float v)
 		{
 			return shortFromSignedShort(Signed.shortFromFloat(v + Short.MIN_VALUE));
 		}
 		@Override
-		public final byte byteFromFloat(final float v)
+		public final byte byteFromFloat(float v)
 		{
 			return byteFromSignedByte(Signed.byteFromFloat(v + Byte.MIN_VALUE));
 		}
@@ -255,32 +255,32 @@ public enum Signedness
 	public abstract short shortFromFloat(float v);
 	public abstract byte byteFromFloat(float v);
 
-	public final float intToNormalizedFloat(final int v)
+	public final float intToNormalizedFloat(int v)
 	{
 		return (intToFloat(v) - IntBias) * 2.0f / IntRange;
 	}
 
-	public final float shortToNormalizedFloat(final short v)
+	public final float shortToNormalizedFloat(short v)
 	{
 		return (shortToFloat(v) - ShortBias) * 2.0f / ShortRange;
 	}
 
-	public final float byteToNormalizedFloat(final byte v)
+	public final float byteToNormalizedFloat(byte v)
 	{
 		return (byteToFloat(v) - ByteBias) * 2.0f / ByteRange;
 	}
 
-	public final int intFromNormalizedFloat(final float v)
+	public final int intFromNormalizedFloat(float v)
 	{
 		return intFromFloat((v * IntRange / 2.0f) + IntBias);
 	}
 
-	public final short shortFromNormalizedFloat(final float v)
+	public final short shortFromNormalizedFloat(float v)
 	{
 		return shortFromFloat((v * ShortRange / 2.0f) + ShortBias);
 	}
 
-	public final byte byteFromNormalizedFloat(final float v)
+	public final byte byteFromNormalizedFloat(float v)
 	{
 		return byteFromFloat((v * ByteRange / 2.0f) + ByteBias);
 	}

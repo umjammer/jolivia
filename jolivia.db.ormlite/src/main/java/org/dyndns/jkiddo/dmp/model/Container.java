@@ -1,5 +1,5 @@
 package org.dyndns.jkiddo.dmp.model;
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -8,7 +8,7 @@ package org.dyndns.jkiddo.dmp.model;
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 
 
 import java.util.Collection;

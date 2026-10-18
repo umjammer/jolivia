@@ -5,7 +5,7 @@ import org.eclipse.jetty.server.ServerConnector;
 
 public class DmapConnector extends ServerConnector {
 
-	public DmapConnector(final Server server) {
+	public DmapConnector(Server server) {
 		super(server, null, null, null, -1, -1, new DmapConnectionFactory());
 	}
 }

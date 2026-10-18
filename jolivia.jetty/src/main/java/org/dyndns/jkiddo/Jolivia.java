@@ -12,8 +12,6 @@ import java.awt.PopupMenu;
 import java.awt.SystemTray;
 import java.awt.TextArea;
 import java.awt.TrayIcon;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
 import java.net.URI;
 import java.net.URL;
@@ -22,7 +20,7 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 
-import javax.servlet.DispatcherType;
+import jakarta.servlet.DispatcherType;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -58,15 +56,14 @@ import org.eclipse.jetty.servlet.DefaultServlet;
 import org.eclipse.jetty.servlet.ServletContextHandler;
 import org.eclipse.jetty.util.security.Constraint;
 import org.eclipse.jetty.util.security.Credential;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 import com.google.common.base.Preconditions;
 import com.google.inject.servlet.GuiceFilter;
 
 public class Jolivia {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(Jolivia.class);
+	private static final Logger logger = System.getLogger(Jolivia.class.getName());
 	private static final String AboutMessage = "Use it only to be disruptive";
 
 	public static class JoliviaBuilder {
@@ -79,7 +76,7 @@ public class Jolivia {
 		private IMusicStoreReader musicStoreReader = new IMusicStoreReader() {
 			
 			@Override
-			public void readTunesMemoryOptimized(final Listing listing, final Map<Long, String> map) throws Exception {
+			public void readTunesMemoryOptimized(Listing listing, Map<Long, String> map) throws Exception {
 				// TODO Auto-generated method stub
 				
 			}
@@ -91,7 +88,7 @@ public class Jolivia {
 			}
 			
 			@Override
-			public URI getTune(final String tuneIdentifier) throws Exception {
+			public URI getTune(String tuneIdentifier) throws Exception {
 				// TODO Auto-generated method stub
 				return null;
 			}
@@ -105,13 +102,13 @@ public class Jolivia {
 			}
 			
 			@Override
-			public byte[] getImageThumb(final IImageItem image) throws Exception {
+			public byte[] getImageThumb(IImageItem image) throws Exception {
 				// TODO Auto-generated method stub
 				return null;
 			}
 			
 			@Override
-			public URI getImage(final IImageItem image) throws Exception {
+			public URI getImage(IImageItem image) throws Exception {
 				// TODO Auto-generated method stub
 				return null;
 			}
@@ -122,28 +119,28 @@ public class Jolivia {
 		private String appleUsername;
 		private String applePassword;
 
-		public JoliviaBuilder port(final int port) {
+		public JoliviaBuilder port(int port) {
 			this.port = port;
 			return this;
 		}
 
-		public JoliviaBuilder homeSharing(final String appleUsername, final String applePassword) {
+		public JoliviaBuilder homeSharing(String appleUsername, String applePassword) {
 			this.appleUsername = appleUsername;
 			this.applePassword = applePassword;
 			return this;
 		}
 
-		public JoliviaBuilder pairingCode(final int pairingCode) {
+		public JoliviaBuilder pairingCode(int pairingCode) {
 			this.pairingCode = pairingCode;
 			return this;
 		}
 
-		public JoliviaBuilder airplayPort(final int airplayPort) {
+		public JoliviaBuilder airplayPort(int airplayPort) {
 			this.airplayPort = airplayPort;
 			return this;
 		}
 
-		public JoliviaBuilder name(final String name) {
+		public JoliviaBuilder name(String name) {
 			this.name = name;
 			return this;
 		}
@@ -152,28 +149,28 @@ public class Jolivia {
 			DIGEST, BASIC
 		}
 
-		public JoliviaBuilder security(final PasswordMethod security, final SecurityScheme scheme) {
+		public JoliviaBuilder security(PasswordMethod security, SecurityScheme scheme) {
 			this.scheme = scheme;
 			this.security = security;
 			return this;
 		}
 
-		public JoliviaBuilder musicStoreReader(final IMusicStoreReader musicStoreReader) {
+		public JoliviaBuilder musicStoreReader(IMusicStoreReader musicStoreReader) {
 			this.musicStoreReader = musicStoreReader;
 			return this;
 		}
 
-		public JoliviaBuilder imageStoreReader(final IImageStoreReader imageStoreReader) {
+		public JoliviaBuilder imageStoreReader(IImageStoreReader imageStoreReader) {
 			this.imageStoreReader = imageStoreReader;
 			return this;
 		}
 
-		public JoliviaBuilder playingInformation(final IPlayingInformation iplayingInformation) {
+		public JoliviaBuilder playingInformation(IPlayingInformation iplayingInformation) {
 			this.iplayingInformation = iplayingInformation;
 			return this;
 		}
 
-		public JoliviaBuilder clientSessionListener(final IClientSessionListener clientSessionListener) {
+		public JoliviaBuilder clientSessionListener(IClientSessionListener clientSessionListener) {
 			this.clientSessionListener = clientSessionListener;
 			return this;
 		}
@@ -189,21 +186,21 @@ public class Jolivia {
 			}
 
 			@Override
-			public void registerNewSession(final Session session) throws Exception {
+			public void registerNewSession(Session session) throws Exception {
 				this.session = session;
 			}
 
 			@Override
-			public void tearDownSession(final String server, final int port) {
+			public void tearDownSession(String server, int port) {
 				try {
 					session.logout();
-				} catch (final Exception e) {
-					e.printStackTrace();
+				} catch (Exception e) {
+					logger.log(Level.ERROR, e.getMessage(), e);
 				}
 			}
 		}
 
-		class DefaultIPlayingInformation implements IPlayingInformation {
+		static class DefaultIPlayingInformation implements IPlayingInformation {
 			private final JFrame frame;
 			private final JLabel label;
 
@@ -216,23 +213,23 @@ public class Jolivia {
 			}
 
 			@Override
-			public void notify(final BufferedImage image) {
+			public void notify(BufferedImage image) {
 				try {
-					final ImageIcon icon = new ImageIcon(image);
+					ImageIcon icon = new ImageIcon(image);
 					label.setIcon(icon);
 					frame.pack();
 					frame.setSize(icon.getIconWidth(), icon.getIconHeight());
 					frame.setVisible(true);
-				} catch (final Exception e) {
-					LOGGER.debug(e.getMessage(), e);
+				} catch (Exception e) {
+					logger.log(Level.DEBUG, e.getMessage(), e);
 				}
 			}
 
 			@Override
-			public void notify(final ListingItem listingItem) {
-				final String title = listingItem.getSpecificChunk(ItemName.class).getValue();
-				final String artist = listingItem.getSpecificChunk(SongArtist.class).getValue();
-				final String album = listingItem.getSpecificChunk(SongAlbum.class).getValue();
+			public void notify(ListingItem listingItem) {
+				String title = listingItem.getSpecificChunk(ItemName.class).getValue();
+				String artist = listingItem.getSpecificChunk(SongArtist.class).getValue();
+				String album = listingItem.getSpecificChunk(SongAlbum.class).getValue();
 				frame.setTitle("Playing: " + title + " - " + album + " - " + artist);
 			}
 		}
@@ -241,20 +238,20 @@ public class Jolivia {
 	private final JoliviaServer joliviaServer;
 	private final Server server;
 
-	private Jolivia(final JoliviaBuilder builder) throws Exception {
+	private Jolivia(JoliviaBuilder builder) throws Exception {
 		buildUI();
 
 		Preconditions.checkArgument(!(builder.pairingCode > 9999 || builder.pairingCode < 0),
 				"Pairingcode must be expressed within 4 ciphers");
-		LOGGER.info("Starting " + builder.name + " on port " + builder.port);
+        logger.log(Level.INFO, "Starting {} on port {}", builder.name, builder.port);
 		server = new Server(builder.port);
 
-		final ServerConnector dmapConnector = new ServerConnector(server, new DmapConnectionFactory());
+		ServerConnector dmapConnector = new ServerConnector(server, new DmapConnectionFactory());
 		dmapConnector.setPort(builder.port);
 		server.setConnectors(new Connector[] { dmapConnector });
 
 		// Guice
-		final ServletContextHandler sch = new ServletContextHandler(server, "/");
+		ServletContextHandler sch = new ServletContextHandler(server, "/");
 		joliviaServer = new JoliviaServer(builder.port, builder.airplayPort, builder.pairingCode, builder.name,
 				builder.clientSessionListener, builder.speakerListener, builder.imageStoreReader,
 				builder.musicStoreReader, builder.iplayingInformation, builder.security, builder.appleUsername,
@@ -262,7 +259,7 @@ public class Jolivia {
 		sch.addEventListener(joliviaServer);
 		sch.addFilter(GuiceFilter.class, "/*", EnumSet.of(DispatcherType.REQUEST));
 
-		final String username;
+		String username;
 		if (builder.security == PasswordMethod.PASSWORD)
 			username = DmapUtil.DEFAULT_USER;
 		else
@@ -277,7 +274,7 @@ public class Jolivia {
 					getSecurityHandler(username, password, DmapUtil.DAAP_REALM, new DigestAuthenticator()));
 		sch.addServlet(DefaultServlet.class, "/");
 
-		LOGGER.info(builder.name + " started");
+        logger.log(Level.INFO, "{} started", builder.name);
 	}
 
 	public void start() throws Exception {
@@ -293,14 +290,14 @@ public class Jolivia {
 		this.joliviaServer.reRegister();
 	}
 
-	private SecurityHandler getSecurityHandler(final String username, final String password, final String realm,
-			final Authenticator authenticator) {
+	private SecurityHandler getSecurityHandler(String username, String password, String realm,
+                                               Authenticator authenticator) {
 
-		final HashLoginService loginService = new HashLoginService();
+		HashLoginService loginService = new HashLoginService();
 		loginService.putUser(username, Credential.getCredential(password), new String[] { "user" });
 		loginService.setName(realm);
 
-		final Constraint globalConstraint = new Constraint();
+		Constraint globalConstraint = new Constraint();
 		if (BasicAuthenticator.class.equals(authenticator.getClass()))
 			globalConstraint.setName(Constraint.__BASIC_AUTH);
 		if (DigestAuthenticator.class.equals(authenticator.getClass()))
@@ -308,11 +305,11 @@ public class Jolivia {
 		globalConstraint.setRoles(new String[] { "user" });
 		globalConstraint.setAuthenticate(true);
 
-		final ConstraintMapping globalConstraintMapping = new ConstraintMapping();
+		ConstraintMapping globalConstraintMapping = new ConstraintMapping();
 		globalConstraintMapping.setConstraint(globalConstraint);
 		globalConstraintMapping.setPathSpec("/*");
 
-		final ConstraintSecurityHandler csh = new ConstraintSecurityHandler();
+		ConstraintSecurityHandler csh = new ConstraintSecurityHandler();
 		csh.setAuthenticator(authenticator);
 		csh.setRealmName(realm);
 		csh.addConstraintMapping(globalConstraintMapping);
@@ -326,11 +323,11 @@ public class Jolivia {
 		return csh;
 	}
 
-	private static ConstraintMapping createRelaxation(final String pathSpec) {
-		final Constraint relaxation = new Constraint();
+	private static ConstraintMapping createRelaxation(String pathSpec) {
+		Constraint relaxation = new Constraint();
 		relaxation.setName(Constraint.ANY_ROLE);
 		relaxation.setAuthenticate(false);
-		final ConstraintMapping constraintMapping = new ConstraintMapping();
+		ConstraintMapping constraintMapping = new ConstraintMapping();
 		constraintMapping.setConstraint(relaxation);
 		constraintMapping.setPathSpec(pathSpec);
 		return constraintMapping;
@@ -339,18 +336,18 @@ public class Jolivia {
 	private void buildUI() throws AWTException {
 
 		/* Create about dialog */
-		final Dialog aboutDialog = new Dialog((Dialog) null);
-		final GridBagLayout aboutLayout = new GridBagLayout();
+		Dialog aboutDialog = new Dialog((Dialog) null);
+		GridBagLayout aboutLayout = new GridBagLayout();
 		aboutDialog.setLayout(aboutLayout);
 		aboutDialog.setVisible(false);
 		aboutDialog.setTitle("About Jolivia");
 		aboutDialog.setResizable(false);
 		{
 			/* Message */
-			final TextArea title = new TextArea(AboutMessage.split("\n").length + 1, 64);
+			TextArea title = new TextArea(AboutMessage.split("\n").length + 1, 64);
 			title.setText(AboutMessage);
 			title.setEditable(false);
-			final GridBagConstraints titleConstraints = new GridBagConstraints();
+			GridBagConstraints titleConstraints = new GridBagConstraints();
 			titleConstraints.gridx = 1;
 			titleConstraints.gridy = 1;
 			titleConstraints.fill = GridBagConstraints.HORIZONTAL;
@@ -360,14 +357,9 @@ public class Jolivia {
 		}
 		{
 			/* Done button */
-			final Button aboutDoneButton = new Button("Done");
-			aboutDoneButton.addActionListener(new ActionListener() {
-				@Override
-				public void actionPerformed(final ActionEvent evt) {
-					aboutDialog.setVisible(false);
-				}
-			});
-			final GridBagConstraints aboutDoneConstraints = new GridBagConstraints();
+			Button aboutDoneButton = new Button("Done");
+			aboutDoneButton.addActionListener(evt -> aboutDialog.setVisible(false));
+			GridBagConstraints aboutDoneConstraints = new GridBagConstraints();
 			aboutDoneConstraints.gridx = 1;
 			aboutDoneConstraints.gridy = 2;
 			aboutDoneConstraints.anchor = GridBagConstraints.PAGE_END;
@@ -381,32 +373,26 @@ public class Jolivia {
 		aboutDialog.pack();
 
 		/* Create tray icon */
-		final URL trayIconUrl = Thread.currentThread().getContextClassLoader().getResource("Ceres.png");
-		final TrayIcon trayIcon1 = new TrayIcon(new ImageIcon(trayIconUrl, "AirReceiver").getImage());
+		URL trayIconUrl = Thread.currentThread().getContextClassLoader().getResource("Ceres.png");
+		TrayIcon trayIcon1 = new TrayIcon(new ImageIcon(trayIconUrl, "AirReceiver").getImage());
 		trayIcon1.setToolTip("Jolivia");
 		trayIcon1.setImageAutoSize(true);
-		final PopupMenu popupMenu = new PopupMenu();
-		final MenuItem aboutMenuItem = new MenuItem("About");
-		aboutMenuItem.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(final ActionEvent evt) {
-				aboutDialog.setLocationByPlatform(true);
-				aboutDialog.setVisible(true);
-			}
-		});
+		PopupMenu popupMenu = new PopupMenu();
+		MenuItem aboutMenuItem = new MenuItem("About");
+		aboutMenuItem.addActionListener(evt -> {
+            aboutDialog.setLocationByPlatform(true);
+            aboutDialog.setVisible(true);
+        });
 		popupMenu.add(aboutMenuItem);
-		final MenuItem exitMenuItem = new MenuItem("Quit");
-		exitMenuItem.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(final ActionEvent evt) {
-				try {
-					onShutdown();
-				} catch (final Exception e) {
-					LOGGER.info(e.getMessage(), e);
-				}
-				System.exit(0);
-			}
-		});
+		MenuItem exitMenuItem = new MenuItem("Quit");
+		exitMenuItem.addActionListener(evt -> {
+            try {
+                onShutdown();
+            } catch (Exception e) {
+                logger.log(Level.INFO, e.getMessage(), e);
+            }
+            System.exit(0);
+        });
 		popupMenu.add(exitMenuItem);
 		trayIcon1.setPopupMenu(popupMenu);
 		SystemTray.getSystemTray().add(trayIcon1);

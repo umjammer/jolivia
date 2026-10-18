@@ -23,18 +23,18 @@ public class AlacFile
 	protected int numchannels;
 	protected int bytespersample;
 
-	protected LeadingZeros lz = new LeadingZeros();
+	protected final LeadingZeros lz = new LeadingZeros();
 
 	private static final int BUFFER_SIZE = 16384;
 	/* buffers */
-	protected int[] predicterror_buffer_a = new int[BUFFER_SIZE];
-	protected int[] predicterror_buffer_b = new int[BUFFER_SIZE];
+	protected final int[] predicterror_buffer_a = new int[BUFFER_SIZE];
+	protected final int[] predicterror_buffer_b = new int[BUFFER_SIZE];
 
 	protected int[] outputsamples_buffer_a = new int[BUFFER_SIZE];
 	protected int[] outputsamples_buffer_b = new int[BUFFER_SIZE];
 
-	protected int[] uncompressed_bytes_buffer_a = new int[BUFFER_SIZE];
-	protected int[] uncompressed_bytes_buffer_b = new int[BUFFER_SIZE];
+	protected final int[] uncompressed_bytes_buffer_a = new int[BUFFER_SIZE];
+	protected final int[] uncompressed_bytes_buffer_b = new int[BUFFER_SIZE];
 
 	/* stuff from setinfo */
 	public int setinfo_max_samples_per_frame; // 0x1000 = 4096
@@ -54,7 +54,7 @@ public class AlacFile
 	public int setinfo_8a_rate; // 0x0000ac44
 	/* end setinfo stuff */
 
-	public int[] predictor_coef_table = new int[1024];
-	public int[] predictor_coef_table_a = new int[1024];
-	public int[] predictor_coef_table_b = new int[1024];
+	public final int[] predictor_coef_table = new int[1024];
+	public final int[] predictor_coef_table_a = new int[1024];
+	public final int[] predictor_coef_table_b = new int[1024];
 }

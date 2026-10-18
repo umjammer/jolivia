@@ -24,18 +24,18 @@ import org.jboss.netty.buffer.ChannelBuffer;
  */
 public abstract class RaopRtpPacket extends RtpPacket
 {
-	protected RaopRtpPacket(final int length)
+	protected RaopRtpPacket(int length)
 	{
 		super(length);
 		setVersion((byte) 2);
 	}
 
-	protected RaopRtpPacket(final ChannelBuffer buffer, final int minimumSize) throws ProtocolException
+	protected RaopRtpPacket(ChannelBuffer buffer, int minimumSize) throws ProtocolException
 	{
 		super(buffer, minimumSize);
 	}
 
-	protected RaopRtpPacket(final ChannelBuffer buffer)
+	protected RaopRtpPacket(ChannelBuffer buffer)
 	{
 		super(buffer);
 	}
@@ -49,7 +49,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 	 *            the start index
 	 * @return the integer, as long to preserve the original sign
 	 */
-	public static long getBeUInt(final ChannelBuffer buffer, final int index)
+	public static long getBeUInt(ChannelBuffer buffer, int index)
 	{
 		return((buffer.getByte(index + 0) & 0xffL) << 24) | ((buffer.getByte(index + 1) & 0xffL) << 16) | ((buffer.getByte(index + 2) & 0xffL) << 8) | ((buffer.getByte(index + 3) & 0xffL) << 0);
 	}
@@ -64,7 +64,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 	 * @param value
 	 *            the integer, as long to preserve the original sign
 	 */
-	public static void setBeUInt(final ChannelBuffer buffer, final int index, final long value)
+	public static void setBeUInt(ChannelBuffer buffer, int index, long value)
 	{
 		assert (value & ~0xffffffffL) == 0;
 		buffer.setByte(index + 0, (int) ((value & 0xff000000L) >> 24));
@@ -82,7 +82,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 	 *            the start index
 	 * @return the short, as int to preserve the original sign
 	 */
-	public static int getBeUInt16(final ChannelBuffer buffer, final int index)
+	public static int getBeUInt16(ChannelBuffer buffer, int index)
 	{
 		return (int) (((buffer.getByte(index + 0) & 0xffL) << 8) | ((buffer.getByte(index + 1) & 0xffL) << 0));
 	}
@@ -97,7 +97,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 	 * @param value
 	 *            the short, as int to preserve the original sign
 	 */
-	public static void setBeUInt16(final ChannelBuffer buffer, final int index, final int value)
+	public static void setBeUInt16(ChannelBuffer buffer, int index, int value)
 	{
 		assert (value & ~0xffffL) == 0;
 		buffer.setByte(index + 0, (int) ((value & 0xff00L) >> 8));
@@ -113,7 +113,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 
 		private final ChannelBuffer m_buffer;
 
-		protected NtpTime(final ChannelBuffer buffer)
+		private NtpTime(ChannelBuffer buffer)
 		{
 			assert buffer.capacity() == Length;
 			m_buffer = buffer;
@@ -124,7 +124,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			return getBeUInt(m_buffer, 0);
 		}
 
-		public void setSeconds(final long seconds)
+		public void setSeconds(long seconds)
 		{
 			setBeUInt(m_buffer, 0, seconds);
 		}
@@ -134,7 +134,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			return getBeUInt(m_buffer, 4);
 		}
 
-		public void setFraction(final long fraction)
+		public void setFraction(long fraction)
 		{
 			setBeUInt(m_buffer, 4, fraction);
 		}
@@ -144,7 +144,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			return getSeconds() + (double) getFraction() / 0x100000000L;
 		}
 
-		public void setDouble(final double v)
+		public void setDouble(double v)
 		{
 			setSeconds((long) v);
 			setFraction((long) (0x100000000L * (v - Math.floor(v))));
@@ -165,7 +165,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			setSequence(7);
 		}
 
-		protected Timing(final ChannelBuffer buffer, final int minimumSize) throws ProtocolException
+		protected Timing(ChannelBuffer buffer, int minimumSize) throws ProtocolException
 		{
 			super(buffer, minimumSize);
 		}
@@ -203,20 +203,19 @@ public abstract class RaopRtpPacket extends RtpPacket
 		@Override
 		public String toString()
 		{
-			final StringBuilder s = new StringBuilder();
-			s.append(super.toString());
 
-			s.append(" ");
-			s.append("ref=");
-			s.append(getReferenceTime().getDouble());
-			s.append(" ");
-			s.append("recv=");
-			s.append(getReceivedTime().getDouble());
-			s.append(" ");
-			s.append("send=");
-			s.append(getSendTime().getDouble());
+            String s = super.toString() +
+                    " " +
+                    "ref=" +
+                    getReferenceTime().getDouble() +
+                    " " +
+                    "recv=" +
+                    getReceivedTime().getDouble() +
+                    " " +
+                    "send=" +
+                    getSendTime().getDouble();
 
-			return s.toString();
+			return s;
 		}
 	}
 
@@ -236,7 +235,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			setPayloadType(PayloadType);
 		}
 
-		protected TimingRequest(final ChannelBuffer buffer) throws ProtocolException
+		private TimingRequest(ChannelBuffer buffer) throws ProtocolException
 		{
 			super(buffer, Length);
 		}
@@ -258,7 +257,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			setPayloadType(PayloadType);
 		}
 
-		protected TimingResponse(final ChannelBuffer buffer) throws ProtocolException
+		private TimingResponse(ChannelBuffer buffer) throws ProtocolException
 		{
 			super(buffer, Length);
 		}
@@ -280,7 +279,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			setPayloadType(PayloadType);
 		}
 
-		protected Sync(final ChannelBuffer buffer) throws ProtocolException
+		private Sync(ChannelBuffer buffer) throws ProtocolException
 		{
 			super(buffer, Length);
 		}
@@ -300,7 +299,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 		 * 
 		 * @return the source's RTP time corresponding to {@link #getTime()} minus the latency
 		 */
-		public void setTimeStampMinusLatency(final long value)
+		public void setTimeStampMinusLatency(long value)
 		{
 			setBeUInt(getBuffer(), RaopRtpPacket.Length, value);
 		}
@@ -331,7 +330,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 		 * @param value
 		 *            the source's RTP time corresponding to {@link #getTime()}
 		 */
-		public void setTimeStamp(final long value)
+		public void setTimeStamp(long value)
 		{
 			setBeUInt(getBuffer(), RaopRtpPacket.Length + 4 + 8, value);
 		}
@@ -339,20 +338,19 @@ public abstract class RaopRtpPacket extends RtpPacket
 		@Override
 		public String toString()
 		{
-			final StringBuilder s = new StringBuilder();
-			s.append(super.toString());
 
-			s.append(" ");
-			s.append("ts-lat=");
-			s.append(getTimeStampMinusLatency());
-			s.append(" ");
-			s.append("ts=");
-			s.append(getTimeStamp());
-			s.append(" ");
-			s.append("time=");
-			s.append(getTime().getDouble());
+            String s = super.toString() +
+                    " " +
+                    "ts-lat=" +
+                    getTimeStampMinusLatency() +
+                    " " +
+                    "ts=" +
+                    getTimeStamp() +
+                    " " +
+                    "time=" +
+                    getTime().getDouble();
 
-			return s.toString();
+			return s;
 		}
 	}
 
@@ -378,7 +376,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			setSequence(1);
 		}
 
-		protected RetransmitRequest(final ChannelBuffer buffer) throws ProtocolException
+		private RetransmitRequest(ChannelBuffer buffer) throws ProtocolException
 		{
 			super(buffer, Length);
 		}
@@ -399,7 +397,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 		 * @param value
 		 *            sequence number
 		 */
-		public void setSequenceFirst(final int value)
+		public void setSequenceFirst(int value)
 		{
 			setBeUInt16(getBuffer(), RaopRtpPacket.Length, value);
 		}
@@ -420,7 +418,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 		 * @param value
 		 *            number of missing packets
 		 */
-		public void setSequenceCount(final int value)
+		public void setSequenceCount(int value)
 		{
 			setBeUInt16(getBuffer(), RaopRtpPacket.Length + 2, value);
 		}
@@ -428,17 +426,16 @@ public abstract class RaopRtpPacket extends RtpPacket
 		@Override
 		public String toString()
 		{
-			final StringBuilder s = new StringBuilder();
-			s.append(super.toString());
 
-			s.append(" ");
-			s.append("first=");
-			s.append(getSequenceFirst());
-			s.append(" ");
-			s.append("count=");
-			s.append(getSequenceCount());
+            String s = super.toString() +
+                    " " +
+                    "first=" +
+                    getSequenceFirst() +
+                    " " +
+                    "count=" +
+                    getSequenceCount();
 
-			return s.toString();
+			return s;
 		}
 	}
 
@@ -447,12 +444,12 @@ public abstract class RaopRtpPacket extends RtpPacket
 	 */
 	public static abstract class Audio extends RaopRtpPacket
 	{
-		public Audio(final int length)
+		public Audio(int length)
 		{
 			super(length);
 		}
 
-		protected Audio(final ChannelBuffer buffer, final int minimumSize) throws ProtocolException
+		protected Audio(ChannelBuffer buffer, int minimumSize) throws ProtocolException
 		{
 			super(buffer, minimumSize);
 		}
@@ -500,7 +497,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 		public static final byte PayloadType = 0x60;
 		public static final int Length = RaopRtpPacket.Length + 4 + 4;
 
-		public AudioTransmit(final int payloadLength)
+		public AudioTransmit(int payloadLength)
 		{
 			super(Length + payloadLength);
 			assert payloadLength >= 0;
@@ -508,7 +505,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			setPayloadType(PayloadType);
 		}
 
-		protected AudioTransmit(final ChannelBuffer buffer) throws ProtocolException
+		private AudioTransmit(ChannelBuffer buffer) throws ProtocolException
 		{
 			super(buffer, Length);
 		}
@@ -520,7 +517,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 		}
 
 		@Override
-		public void setTimeStamp(final long timeStamp)
+		public void setTimeStamp(long timeStamp)
 		{
 			setBeUInt(getBuffer(), RaopRtpPacket.Length, timeStamp);
 		}
@@ -532,7 +529,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 		}
 
 		@Override
-		public void setSSrc(final long sSrc)
+		public void setSSrc(long sSrc)
 		{
 			setBeUInt(getBuffer(), RaopRtpPacket.Length + 4, sSrc);
 		}
@@ -546,21 +543,20 @@ public abstract class RaopRtpPacket extends RtpPacket
 		@Override
 		public String toString()
 		{
-			final StringBuilder s = new StringBuilder();
-			s.append(super.toString());
 
-			s.append(" ");
-			s.append("ts=");
-			s.append(getTimeStamp());
-			s.append(" ");
-			s.append("ssrc=");
-			s.append(getSSrc());
-			s.append(" ");
-			s.append("<");
-			s.append(getPayload().capacity());
-			s.append(" bytes payload>");
+            String s = super.toString() +
+                    " " +
+                    "ts=" +
+                    getTimeStamp() +
+                    " " +
+                    "ssrc=" +
+                    getSSrc() +
+                    " " +
+                    "<" +
+                    getPayload().capacity() +
+                    " bytes payload>";
 
-			return s.toString();
+			return s;
 		}
 	}
 
@@ -574,7 +570,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 		public static final byte PayloadType = 0x56;
 		public static final int Length = RaopRtpPacket.Length + 4 + 4 + 4;
 
-		public AudioRetransmit(final int payloadLength)
+		public AudioRetransmit(int payloadLength)
 		{
 			super(Length + payloadLength);
 			assert payloadLength >= 0;
@@ -582,7 +578,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			setPayloadType(PayloadType);
 		}
 
-		protected AudioRetransmit(final ChannelBuffer buffer) throws ProtocolException
+		private AudioRetransmit(ChannelBuffer buffer) throws ProtocolException
 		{
 			super(buffer, Length);
 		}
@@ -598,7 +594,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 		/**
 		 * First two bytes after RTP header
 		 */
-		public void setUnknown2Bytes(final int b)
+		public void setUnknown2Bytes(int b)
 		{
 			setBeUInt16(getBuffer(), RaopRtpPacket.Length, b);
 		}
@@ -614,7 +610,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 		/**
 		 * This seems is the sequence of the original packet (i.e., the sequence we requested to be retransmitted).
 		 */
-		public void setOriginalSequence(final int seq)
+		public void setOriginalSequence(int seq)
 		{
 			setBeUInt16(getBuffer(), RaopRtpPacket.Length + 2, seq);
 		}
@@ -626,7 +622,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 		}
 
 		@Override
-		public void setTimeStamp(final long timeStamp)
+		public void setTimeStamp(long timeStamp)
 		{
 			setBeUInt(getBuffer(), RaopRtpPacket.Length + 4, timeStamp);
 		}
@@ -638,7 +634,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 		}
 
 		@Override
-		public void setSSrc(final long sSrc)
+		public void setSSrc(long sSrc)
 		{
 			setBeUInt(getBuffer(), RaopRtpPacket.Length + 4 + 4, sSrc);
 		}
@@ -652,27 +648,26 @@ public abstract class RaopRtpPacket extends RtpPacket
 		@Override
 		public String toString()
 		{
-			final StringBuilder s = new StringBuilder();
-			s.append(super.toString());
 
-			s.append(" ");
-			s.append("?=");
-			s.append(getUnknown2Bytes());
-			s.append(" ");
-			s.append("oseq=");
-			s.append(getOriginalSequence());
-			s.append(" ");
-			s.append("ts=");
-			s.append(getTimeStamp());
-			s.append(" ");
-			s.append("ssrc=");
-			s.append(getSSrc());
-			s.append(" ");
-			s.append("<");
-			s.append(getPayload().capacity());
-			s.append(" bytes payload>");
+            String s = super.toString() +
+                    " " +
+                    "?=" +
+                    getUnknown2Bytes() +
+                    " " +
+                    "oseq=" +
+                    getOriginalSequence() +
+                    " " +
+                    "ts=" +
+                    getTimeStamp() +
+                    " " +
+                    "ssrc=" +
+                    getSSrc() +
+                    " " +
+                    "<" +
+                    getPayload().capacity() +
+                    " bytes payload>";
 
-			return s.toString();
+			return s;
 		}
 	}
 
@@ -685,27 +680,19 @@ public abstract class RaopRtpPacket extends RtpPacket
 	 * @throws ProtocolException
 	 *             if the packet is invalid.
 	 */
-	public static RaopRtpPacket decode(final ChannelBuffer buffer) throws ProtocolException
+	public static RaopRtpPacket decode(ChannelBuffer buffer) throws ProtocolException
 	{
-		final RtpPacket rtpPacket = new RtpPacket(buffer, Length);
+		RtpPacket rtpPacket = new RtpPacket(buffer, Length);
 
-		switch(rtpPacket.getPayloadType())
-		{
-			case TimingRequest.PayloadType:
-				return new TimingRequest(buffer);
-			case TimingResponse.PayloadType:
-				return new TimingResponse(buffer);
-			case Sync.PayloadType:
-				return new Sync(buffer);
-			case RetransmitRequest.PayloadType:
-				return new RetransmitRequest(buffer);
-			case AudioRetransmit.PayloadType:
-				return new AudioRetransmit(buffer);
-			case AudioTransmit.PayloadType:
-				return new AudioTransmit(buffer);
-			default:
-				throw new ProtocolException("Invalid PayloadType " + rtpPacket.getPayloadType());
-		}
+        return switch (rtpPacket.getPayloadType()) {
+            case TimingRequest.PayloadType -> new TimingRequest(buffer);
+            case TimingResponse.PayloadType -> new TimingResponse(buffer);
+            case Sync.PayloadType -> new Sync(buffer);
+            case RetransmitRequest.PayloadType -> new RetransmitRequest(buffer);
+            case AudioRetransmit.PayloadType -> new AudioRetransmit(buffer);
+            case AudioTransmit.PayloadType -> new AudioTransmit(buffer);
+            default -> throw new ProtocolException("Invalid PayloadType " + rtpPacket.getPayloadType());
+        };
 	}
 
 }

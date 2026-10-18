@@ -21,7 +21,7 @@ public class DACPModule extends AbstractModule
 	private final String DB_NAME;
 	private final IClientSessionListener clientSessionListener;
 
-	public DACPModule(final Integer pairingCode, final Integer hostingPort, final String dB_NAME, final IClientSessionListener clientSessionListener)
+	public DACPModule(Integer pairingCode, Integer hostingPort, String dB_NAME, IClientSessionListener clientSessionListener)
 	{
 		super();
 		this.pairingCode = pairingCode;

@@ -21,7 +21,7 @@ public class AirTunesResourceWrapper extends MDNSResource
 	private final String name;
 
 	@Inject
-	public AirTunesResourceWrapper(final IZeroconfManager mDNS, @Named(AIRPLAY_PORT_NAME) final Integer port, @Named(Util.APPLICATION_NAME) final String applicationName) throws IOException
+	public AirTunesResourceWrapper(IZeroconfManager mDNS, @Named(AIRPLAY_PORT_NAME) Integer port, @Named(Util.APPLICATION_NAME) String applicationName) throws IOException
 	{
 		super(mDNS, port);
 		this.name = applicationName;
@@ -35,7 +35,7 @@ public class AirTunesResourceWrapper extends MDNSResource
 	@Override
 	protected IZeroconfManager.ServiceInfo getServiceInfoToRegister()
 	{
-		final Map<String, String> map = Maps.newHashMap();
+		Map<String, String> map = Maps.newHashMap();
 		map.put("deviceid", Util.toMacString(Util.getHardwareAddress()));
 		map.put("features", "0x77");
 		map.put("model", "Jolivia,1");

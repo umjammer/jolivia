@@ -29,7 +29,9 @@ import org.dyndns.jkiddo.service.daap.client.RemoteControl;
 import org.dyndns.jkiddo.service.daap.client.RequestHelper;
 import org.dyndns.jkiddo.service.daap.client.Session;
 import org.dyndns.jkiddo.service.daap.client.Speaker;
-import org.junit.Test;
+
+import org.junit.jupiter.api.Test;
+
 
 public class Noop
 {
@@ -39,7 +41,7 @@ public class Noop
 		doShowCase(new TestSession("localhost", 3689));
 	}
 	
-	private void doShowCase(final Session session) throws Exception
+	private void doShowCase(Session session) throws Exception
 	{
 		// Showcase on some actions you can do on a session ...
 		// ////////////////////////////////////////
@@ -48,12 +50,12 @@ public class Noop
 		// Do something - e.g doubleclick a track in iTunes
 		session.getUpdateBlocking();
 
-		final Database itunesDatabase = session.getDatabase();
+		Database itunesDatabase = session.getDatabase();
 
 		itunesDatabase.getContainers();
 
 		// Traverse the library for eg. all tracks
-		for(final SongArtist artist : session.getLibrary().getAllArtists().getBrowseArtistListing().getSongArtists())
+		for(SongArtist artist : session.getLibrary().getAllArtists().getBrowseArtistListing().getSongArtists())
 		{
 			System.out.println(artist.getValue());
 		}
@@ -61,13 +63,13 @@ public class Noop
 		long itemId = 0;
 
 		// Extract information from a generic listing
-		for(final ListingItem item : session.getLibrary().getAllTracks().getListing().getListingItems())
+		for(ListingItem item : session.getLibrary().getAllTracks().getListing().getListingItems())
 		{
 			try
 			{
 				itemId = item.getSpecificChunk(ItemId.class).getValue();
 				
-				final String name = item.getSpecificChunk(ItemName.class).getValue();
+				String name = item.getSpecificChunk(ItemName.class).getValue();
 				if("africa002".equals(name))
 					System.out.println();
 				System.out.println(item.getSpecificChunk(SongAlbum.class).getValue());
@@ -85,7 +87,7 @@ public class Noop
 					item.getSpecificChunk(SongArtworkCount.class).getValue();
 				}
 			}
-			catch(final Exception e)
+			catch(Exception e)
 			{
 				e.printStackTrace();
 			}
@@ -94,7 +96,7 @@ public class Noop
 
 		// Showcase on some actions you can do on speakers ...
 		// ////////////////////////////////////////
-		final RemoteControl remoteControl = session.getRemoteControl();
+		RemoteControl remoteControl = session.getRemoteControl();
 		// Set min volume
 		remoteControl.setVolume(0);
 		// Set max volume
@@ -109,7 +111,7 @@ public class Noop
 
 		// Mark all speakers active meaning they are prepared for being
 		// used for the iTunes instance
-		for(final Speaker s : speakers)
+		for(Speaker s : speakers)
 		{
 			s.setActive(true);
 		}
@@ -119,7 +121,7 @@ public class Noop
 
 		// Change the volume individually on each speaker
 		speakers = remoteControl.getSpeakers();
-		for(final Speaker s : speakers)
+		for(Speaker s : speakers)
 		{
 			remoteControl.setSpeakerVolume(s.getId(), 60, 50, 40, 30, 100);
 		}
@@ -131,24 +133,24 @@ public class Noop
 	//@Test
 	public void thumbResponse() throws Exception
 	{
-		final String requestBase = String.format("http://%s:%d", "192.168.1.26", 5000);
-		final String url = String.format("%s/databases/1/items?session-id=1101478641&meta=dpap.thumb,dmap.itemid,dpap.filedata&query=('dmap.itemid:1024','dmap.itemid:1025')", requestBase);
-		final DatabaseItems di = RequestHelper.requestParsed(url);
-		final ListingItem item = di.getListing().getListingItems().iterator().next();
-		final byte[] data = item.getSpecificChunk(FileData.class).getValue();
+		String requestBase = String.format("http://%s:%d", "192.168.1.26", 5000);
+		String url = String.format("%s/databases/1/items?session-id=1101478641&meta=dpap.thumb,dmap.itemid,dpap.filedata&query=('dmap.itemid:1024','dmap.itemid:1025')", requestBase);
+		DatabaseItems di = RequestHelper.requestParsed(url);
+		ListingItem item = di.getListing().getListingItems().iterator().next();
+		byte[] data = item.getSpecificChunk(FileData.class).getValue();
 
-		final BufferedImage image = ImageIO.read(new ByteArrayInputStream(data));
+		BufferedImage image = ImageIO.read(new ByteArrayInputStream(data));
 
 		// Debugging ...
 		try
 		{
-			final JFrame frame = new JFrame("Image loaded from ImageInputStream");
-			final JLabel label = new JLabel(new ImageIcon(image));
+			JFrame frame = new JFrame("Image loaded from ImageInputStream");
+			JLabel label = new JLabel(new ImageIcon(image));
 			frame.getContentPane().add(label, BorderLayout.CENTER);
 			frame.pack();
 			frame.setVisible(true);
 		}
-		catch(final Exception e)
+		catch(Exception e)
 		{
 			e.printStackTrace();
 		}
@@ -158,24 +160,24 @@ public class Noop
 	//@Test
 	public void hiresResponse() throws Exception
 	{
-		final String requestBase = String.format("http://%s:%d", "192.168.1.26", 5000);
-		final String url = String.format("%s/databases/1/items?session-id=1101478641&meta=dpap.hires,dmap.itemid,dpap.filedata&query=('dmap.itemid:1024','dmap.itemid:1025')", requestBase);
-		final DatabaseItems di = RequestHelper.requestParsed(url);
-		final ListingItem item = di.getListing().getListingItems().iterator().next();
-		final byte[] data = item.getSpecificChunk(FileData.class).getValue();
+		String requestBase = String.format("http://%s:%d", "192.168.1.26", 5000);
+		String url = String.format("%s/databases/1/items?session-id=1101478641&meta=dpap.hires,dmap.itemid,dpap.filedata&query=('dmap.itemid:1024','dmap.itemid:1025')", requestBase);
+		DatabaseItems di = RequestHelper.requestParsed(url);
+		ListingItem item = di.getListing().getListingItems().iterator().next();
+		byte[] data = item.getSpecificChunk(FileData.class).getValue();
 
-		final BufferedImage image = ImageIO.read(new ByteArrayInputStream(data));
+		BufferedImage image = ImageIO.read(new ByteArrayInputStream(data));
 
 		// Debugging ...
 		try
 		{
-			final JFrame frame = new JFrame("Image loaded from ImageInputStream");
-			final JLabel label = new JLabel(new ImageIcon(image));
+			JFrame frame = new JFrame("Image loaded from ImageInputStream");
+			JLabel label = new JLabel(new ImageIcon(image));
 			frame.getContentPane().add(label, BorderLayout.CENTER);
 			frame.pack();
 			frame.setVisible(true);
 		}
-		catch(final Exception e)
+		catch(Exception e)
 		{
 			e.printStackTrace();
 		}

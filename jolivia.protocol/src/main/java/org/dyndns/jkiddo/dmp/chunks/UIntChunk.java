@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -28,8 +28,9 @@
 package org.dyndns.jkiddo.dmp.chunks;
 
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapTypeDefinition;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
+
 
 /**
  * An unsigned int
@@ -37,32 +38,32 @@ import org.slf4j.LoggerFactory;
 public abstract class UIntChunk extends AbstractChunk implements IntChunk
 {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(UIntChunk.class);
+	private static final Logger logger = System.getLogger(UIntChunk.class.getName());
 
 	public static final long MIN_VALUE = 0l;
 	public static final long MAX_VALUE = 0xFFFFFFFFl;
 
 	protected int value;
 
-	public UIntChunk(final String type, final String name, final long value)
+	public UIntChunk(String type, String name, long value)
 	{
 		super(type, name);
 		setValue(value);
 	}
 
-	public UIntChunk(final int type, final String name, final int hasChilds)
+	public UIntChunk(int type, String name, int hasChilds)
 	{
 		super(type, name);
 		setValue(value);
 	}
 
 	@Override
-	public void setValue(final int value)
+	public void setValue(int value)
 	{
 		this.value = value;
 	}
 
-	public void setValue(final long value)
+	public void setValue(long value)
 	{
 		setValue((int) checkUIntRange(value));
 	}
@@ -81,11 +82,11 @@ public abstract class UIntChunk extends AbstractChunk implements IntChunk
 	/**
 	 * Checks if #MIN_VALUE <= value <= #MAX_VALUE and if not an IllegalArgumentException is thrown.
 	 */
-	public static long checkUIntRange(final long value) throws IllegalArgumentException
+	public static long checkUIntRange(long value) throws IllegalArgumentException
 	{
-		if(value < MIN_VALUE || value > MAX_VALUE)
+		if (value < MIN_VALUE || value > MAX_VALUE)
 		{
-			LOGGER.error("Value is outside of unsigned int range: " + value);
+            logger.log(Level.ERROR, "Value is outside of unsigned int range: {}", value);
 		}
 		return value;
 	}
@@ -100,13 +101,13 @@ public abstract class UIntChunk extends AbstractChunk implements IntChunk
 	}
 
 	@Override
-	public String toString(final int indent)
+	public String toString(int indent)
 	{
 		return indent(indent) + name + "(" + getContentCodeString() + "; uint)=" + getUnsignedValue();
 	}
 	
 	@Override
-	public void setObjectValue(final Object object)
+	public void setObjectValue(Object object)
 	{
 		setValue((Integer) object);
 	}

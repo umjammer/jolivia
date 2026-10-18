@@ -31,17 +31,16 @@ public class RaopRtpDecodeHandler extends OneToOneDecoder
 	private static final Logger LOGGER = Logger.getLogger(RaopRtpDecodeHandler.class.getName());
 
 	@Override
-	protected Object decode(final ChannelHandlerContext ctx, final Channel channel, final Object msg) throws Exception
+	protected Object decode(ChannelHandlerContext ctx, Channel channel, Object msg) throws Exception
 	{
-		if(msg instanceof ChannelBuffer)
+		if(msg instanceof ChannelBuffer buffer)
 		{
-			final ChannelBuffer buffer = (ChannelBuffer) msg;
 
-			try
+            try
 			{
 				return RaopRtpPacket.decode(buffer);
 			}
-			catch(final InvalidPacketException e1)
+			catch(InvalidPacketException e1)
 			{
 				LOGGER.warning(e1.getMessage());
 				return buffer;

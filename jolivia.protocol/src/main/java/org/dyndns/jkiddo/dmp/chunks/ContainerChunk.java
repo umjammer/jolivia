@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -46,12 +46,12 @@ import com.google.common.collect.Iterables;
 public class ContainerChunk extends AbstractChunk implements Iterable<Chunk>
 {
 
-	protected Collection<Chunk> collection;
+	protected final Collection<Chunk> collection;
 
 	/**
 	 * Creates a new ContainerChunk with an <tt>ArrayList</tt> as the underlying collection.
 	 */
-	protected ContainerChunk(final String type, final String name)
+	protected ContainerChunk(String type, String name)
 	{
 		super(type, name);
 		this.collection = new ArrayList<>();
@@ -60,7 +60,7 @@ public class ContainerChunk extends AbstractChunk implements Iterable<Chunk>
 	/**
 	 * Adds <tt>chunk</tt> to this container
 	 */
-	public void add(final Chunk chunk)
+	public void add(Chunk chunk)
 	{
 		if(chunk == null)
 		{
@@ -69,7 +69,7 @@ public class ContainerChunk extends AbstractChunk implements Iterable<Chunk>
 		collection.add(chunk);
 	}
 
-	public void addAll(final Collection<Chunk> chunk)
+	public void addAll(Collection<Chunk> chunk)
 	{
 		if(chunk == null)
 		{
@@ -102,17 +102,17 @@ public class ContainerChunk extends AbstractChunk implements Iterable<Chunk>
 	}
 
 	@Override
-	public String toString(final int indent)
+	public String toString(int indent)
 	{
-		final StringBuilder buffer = new StringBuilder(indent(indent));
+		StringBuilder buffer = new StringBuilder(indent(indent));
 		buffer.append(name).append("(").append(getContentCodeString()).append("; container)\n");
 
 		if(collection != null)
 		{
-			final Iterator<Chunk> it = iterator();
+			Iterator<Chunk> it = iterator();
 			while(it.hasNext())
 			{
-				final Chunk chunk = it.next();
+				Chunk chunk = it.next();
 				buffer./* append(i).append(": "). */append(indent(indent + 4) + chunk.toString());
 				if(it.hasNext())
 				{
@@ -124,9 +124,9 @@ public class ContainerChunk extends AbstractChunk implements Iterable<Chunk>
 	}
 
 	@SuppressWarnings("unchecked")
-	protected <T extends Chunk> T getSingleChunk(final Class<T> clazz)
+	protected <T extends Chunk> T getSingleChunk(Class<T> clazz)
 	{
-		final Iterable<Chunk> iterables = Iterables.filter(this.collection, Predicates.instanceOf(clazz));
+		Iterable<Chunk> iterables = Iterables.filter(this.collection, Predicates.instanceOf(clazz));
 		if(Iterables.size(iterables) == 1)
 		{
 			return (T) iterables.iterator().next();
@@ -138,7 +138,7 @@ public class ContainerChunk extends AbstractChunk implements Iterable<Chunk>
 		throw new NoSuchElementException("Multiple chunks of type " + clazz + " was found");
 	}
 
-	protected <T extends Chunk> Iterable<T> getMultipleChunks(final Class<T> clazz)
+	protected <T extends Chunk> Iterable<T> getMultipleChunks(Class<T> clazz)
 	{
 		return Iterables.filter(collection, clazz);
 		/*Iterable<T> iterables = Iterables.filter(collection, clazz);
@@ -150,7 +150,7 @@ public class ContainerChunk extends AbstractChunk implements Iterable<Chunk>
 	}
 
 	@Override
-	public void setObjectValue(final Object object)
+	public void setObjectValue(Object object)
 	{
 		System.out.println("setObjectValue(Object object) does not apply for ContainerChunks");
 	}

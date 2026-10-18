@@ -10,7 +10,7 @@ public class DRMDownloaderUserId extends ULongChunk {
 		this(0);
 	}
 
-	public DRMDownloaderUserId(final int i) {
+	public DRMDownloaderUserId(int i) {
 		super("aeDL", "com.apple.itunes.drm-downloader-user-id", i);
 	}
 }

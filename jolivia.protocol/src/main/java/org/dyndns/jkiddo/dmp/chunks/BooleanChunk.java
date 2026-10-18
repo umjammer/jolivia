@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -35,7 +35,7 @@ package org.dyndns.jkiddo.dmp.chunks;
 public abstract class BooleanChunk extends UByteChunk
 {
 
-	public BooleanChunk(final String type, final String name, final boolean value)
+	public BooleanChunk(String type, String name, boolean value)
 	{
 		super(type, name, value ? 1 : 0);
 	}
@@ -45,20 +45,20 @@ public abstract class BooleanChunk extends UByteChunk
 		return getValue() != 0;
 	}
 
-	public void setValue(final boolean value)
+	public void setValue(boolean value)
 	{
 		super.setValue(value ? 1 : 0);
 	}
 
 	@Override
-	public void setValue(final int value)
+	public void setValue(int value)
 	{
 		// normalize to 1 and 0 for easier debugging
 		super.setValue((value != 0) ? 1 : 0);
 	}
 
 	@Override
-	public String toString(final int indent)
+	public String toString(int indent)
 	{
 		return indent(indent) + name + "(" + getContentCodeString() + "; boolean)=" + getBooleanValue();
 	}

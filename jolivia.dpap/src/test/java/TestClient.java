@@ -12,17 +12,17 @@ import org.dyndns.jkiddo.dmp.chunks.media.PersistentId;
 import org.dyndns.jkiddo.dmp.chunks.media.ServerInfoResponse;
 import org.dyndns.jkiddo.dmp.model.Database;
 import org.dyndns.jkiddo.service.daap.client.RequestHelper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 
 import com.google.common.base.Predicate;
 
 public class TestClient
 {
 
-	class DPAPClient
+	static class DPAPClient
 	{
-		public final Logger logger = LoggerFactory.getLogger(DPAPClient.class);
+		public final Logger logger = System.getLogger(DPAPClient.class.getName());
 		private final String host;
 		private final long revision = 1;
 		private final int port, sessionId;
@@ -43,7 +43,7 @@ public class TestClient
 			return database;
 		}
 
-		public DPAPClient(final String host, final int port) throws Exception
+		public DPAPClient(String host, int port) throws Exception
 		{
 			// start a session with the itunes server
 			this.host = host;
@@ -52,8 +52,8 @@ public class TestClient
 			getServerInfo();
 
 			// http://192.168.254.128:3689/login?pairing-guid=0x0000000000000001
-			logger.debug(String.format("trying login for host=%s", host));
-			final LoginResponse loginResponse = RequestHelper.requestParsed(String.format("%s/login", this.getRequestBase()));
+			logger.log(Level.DEBUG, "trying login for host={}", host);
+			LoginResponse loginResponse = RequestHelper.requestParsed(String.format("%s/login", this.getRequestBase()));
 
 			sessionId = loginResponse.getSessionId().getValue();
 
@@ -62,25 +62,19 @@ public class TestClient
 			// Update revision at once. As the initial call, this does not block but simply updates the revision.
 
 			// http://192.168.254.128:3689/databases?session-id=1301749047
-			final ServerDatabases serverDatabases = RequestHelper.requestParsed(String.format("%s/databases?session-id=%s", this.getRequestBase(), this.sessionId));
+			ServerDatabases serverDatabases = RequestHelper.requestParsed(String.format("%s/databases?session-id=%s", this.getRequestBase(), this.sessionId));
 
 			// Local database
 			{
 				// For now, the LocalDatabase is sufficient
-				final ListingItem localDatabase = serverDatabases.getListing().getSingleListingItem(new Predicate<ListingItem>() {
-					@Override
-					public boolean apply(final ListingItem input)
-					{
-						return DatabaseShareType.LOCAL == input.getSpecificChunk(DatabaseShareType.class).getValue();
-					}
-				});
+				ListingItem localDatabase = serverDatabases.getListing().getSingleListingItem((Predicate<ListingItem>) input -> DatabaseShareType.LOCAL == input.getSpecificChunk(DatabaseShareType.class).getValue());
 
 				localDatabase.getSpecificChunk(ItemName.class).getValue();
-				final int itemId = localDatabase.getSpecificChunk(ItemId.class).getValue();
+				int itemId = localDatabase.getSpecificChunk(ItemId.class).getValue();
 				localDatabase.getSpecificChunk(PersistentId.class).getUnsignedValue().longValue();
 
 				// fetch playlists to find the overall magic "Music" playlist
-				final DatabaseContainerns allPlaylists = RequestHelper.requestParsed(String.format("%s/databases/%d/containers?session-id=%s&meta=dmap.itemname,dmap.itemcount,dmap.itemid,dmap.persistentid,daap.baseplaylist,com.apple.itunes.special-playlist,com.apple.itunes.smart-playlist,com.apple.itunes.saved-genius,dmap.parentcontainerid,dmap.editcommandssupported", this.getRequestBase(), itemId, this.sessionId));
+				DatabaseContainerns allPlaylists = RequestHelper.requestParsed(String.format("%s/databases/%d/containers?session-id=%s&meta=dmap.itemname,dmap.itemcount,dmap.itemid,dmap.persistentid,daap.baseplaylist,com.apple.itunes.special-playlist,com.apple.itunes.smart-playlist,com.apple.itunes.saved-genius,dmap.parentcontainerid,dmap.editcommandssupported", this.getRequestBase(), itemId, this.sessionId));
 
 				allPlaylists.getListing().getSingleListingItemContainingClass(BaseContainer.class);
 
@@ -108,13 +102,13 @@ public class TestClient
 
 		public ServerInfoResponse getServerInfo() throws Exception
 		{
-			final ServerInfoResponse serverInfoResponse = RequestHelper.requestParsed(String.format("%s/server-info", this.getRequestBase()));
+			ServerInfoResponse serverInfoResponse = RequestHelper.requestParsed(String.format("%s/server-info", this.getRequestBase()));
 			return serverInfoResponse;
 		}
 
 		public DataControlInt getControlInt() throws Exception
 		{
-			final DataControlInt serverInfoResponse = RequestHelper.requestParsed(String.format("%s/ctrl-int", this.getRequestBase()));
+			DataControlInt serverInfoResponse = RequestHelper.requestParsed(String.format("%s/ctrl-int", this.getRequestBase()));
 			return serverInfoResponse;
 		}
 

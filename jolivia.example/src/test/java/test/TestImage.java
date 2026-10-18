@@ -23,7 +23,6 @@ import org.dyndns.jkiddo.dmp.chunks.media.LoginResponse;
 import org.dyndns.jkiddo.dmp.chunks.media.ServerInfoResponse;
 import org.dyndns.jkiddo.dpap.chunks.picture.FileData;
 import org.dyndns.jkiddo.service.daap.client.RequestHelper;
-import org.junit.Test;
 
 import com.google.common.base.Function;
 import com.google.common.base.Joiner;
@@ -33,8 +32,8 @@ import com.google.common.collect.Lists;
 public class TestImage
 {
 
-	private String host;
-	private Integer port;
+	private final String host;
+	private final Integer port;
 	private Integer sessionId;
 
 	public TestImage()

@@ -49,7 +49,7 @@ public class RaopRtspPipelineFactory implements ChannelPipelineFactory
 	public ChannelPipeline getPipeline() throws Exception
 	{
 		final int maxRequestSize = 65536;
-		final ChannelPipeline pipeline = Channels.pipeline();
+		ChannelPipeline pipeline = Channels.pipeline();
 
 		pipeline.addLast("executionHandler", channelExecutionHandler);
 		pipeline.addLast("closeOnShutdownHandler", channel);

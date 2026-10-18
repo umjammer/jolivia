@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -32,6 +32,8 @@ import java.io.ByteArrayInputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.System.Logger.Level;
+import java.nio.charset.StandardCharsets;
 
 import org.dyndns.jkiddo.dmap.chunks.audio.SongArtist;
 import org.dyndns.jkiddo.dmp.chunks.ByteChunk;
@@ -46,14 +48,12 @@ import org.dyndns.jkiddo.dmp.chunks.ShortChunk;
 import org.dyndns.jkiddo.dmp.chunks.StringChunk;
 import org.dyndns.jkiddo.dmp.chunks.VersionChunk;
 import org.dyndns.jkiddo.dmp.chunks.media.ListingItem;
-import org.dyndns.jkiddo.dmp.util.DmapUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 public class DmapInputStream extends BufferedInputStream
 {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(DmapInputStream.class);
+	private static final Logger logger = System.getLogger(DmapInputStream.class.getName());
 
 	private ChunkFactory factory;
 
@@ -61,14 +61,14 @@ public class DmapInputStream extends BufferedInputStream
 
 	private int contentLength;
 
-	public DmapInputStream(final InputStream in)
+	public DmapInputStream(InputStream in)
 	{
 		//super(in);
 		this(in, false);
 		//this.specialCaseProtocolViolation = false;
 	}
 
-	public DmapInputStream(final InputStream in, final boolean specialCaseProtocolViolation)
+	public DmapInputStream(InputStream in, boolean specialCaseProtocolViolation)
 	{
 		super(in);
 		this.specialCaseProtocolViolation = specialCaseProtocolViolation;
@@ -82,7 +82,7 @@ public class DmapInputStream extends BufferedInputStream
 	@Override
 	public int read() throws IOException
 	{
-		final int b = super.read();
+		int b = super.read();
 		if(b < 0)
 		{
 			throw new EOFException();
@@ -94,20 +94,20 @@ public class DmapInputStream extends BufferedInputStream
 	 * Re: skip(length-Chunk.XYZ_LENGTH); iTunes states in Content-Codes responses that Chunk X is of type Y and has hence the length Z. A Byte has for example the length 1. But in some cases iTunes uses a different length for Bytes! It's probably a bug in iTunes...
 	 */
 
-	private int readByte(final int length) throws IOException
+	private int readByte(int length) throws IOException
 	{
 		skip(length - Chunk.BYTE_LENGTH);
 		return read();
 	}
 
-	private int readShort(final int length) throws IOException
+	private int readShort(int length) throws IOException
 	{
 		skip(length - Chunk.SHORT_LENGTH);
 		return (read() << 8) | read();
 	}
 	
 
-	private long readDate(final int length) throws IOException
+	private long readDate(int length) throws IOException
 	{
 		skip(length - Chunk.INT_LENGTH);
 		long v = read();
@@ -120,13 +120,13 @@ public class DmapInputStream extends BufferedInputStream
 		return  v;
 	}
 
-	private int readInt(final int length) throws IOException
+	private int readInt(int length) throws IOException
 	{
 		skip(length - Chunk.INT_LENGTH);
 		return (read() << 24) | (read() << 16) | (read() << 8) | read();
 	}
 
-	private long readLong(final int length) throws IOException
+	private long readLong(int length) throws IOException
 	{
 		skip(length - Chunk.LONG_LENGTH);
 		return (read() << 54l) | (read() << 48l) | (read() << 40l)
@@ -134,16 +134,16 @@ public class DmapInputStream extends BufferedInputStream
                 | (read() << 8l) | read();
 	}
 
-	private String readString(final int length) throws IOException
+	private String readString(int length) throws IOException
 	{
 		if(length == 0)
 		{
 			return null;
 		}
 
-		final byte[] b = new byte[length];
+		byte[] b = new byte[length];
 		read(b, 0, b.length);
-		return new String(b, DmapUtil.UTF_8);
+		return new String(b, StandardCharsets.UTF_8);
 	}
 
 	/*private int readContentCode() throws IOException
@@ -162,15 +162,15 @@ public class DmapInputStream extends BufferedInputStream
 	}
 
 	@SuppressWarnings("unchecked")
-	public <T> T getChunk(final Class<T> clazz) throws IOException, ProtocolViolationException
+	public <T> T getChunk(Class<T> clazz) throws IOException, ProtocolViolationException
 	{
-		return (T) getChunk();
+		return getChunk();
 	}
 
 	@SuppressWarnings("unchecked")
 	public <T extends Chunk> T getChunk() throws IOException, ProtocolViolationException
 	{
-		final String contentCode = readContentCode();
+		String contentCode = readContentCode();
 		contentLength = readLength();
 
 		if(factory == null)
@@ -186,74 +186,58 @@ public class DmapInputStream extends BufferedInputStream
 
 		if(contentLength > 0)
 		{
-			if(chunk instanceof ByteChunk)
-			{
-				checkLength(chunk, Chunk.BYTE_LENGTH, contentLength);
-				((ByteChunk) chunk).setValue(readByte(contentLength));
-			}
-			else if(chunk instanceof ShortChunk)
-			{
-				checkLength(chunk, Chunk.SHORT_LENGTH, contentLength);
-				((ShortChunk) chunk).setValue(readShort(contentLength));
-			}
-			else if(chunk instanceof IntChunk)
-			{
-				checkLength(chunk, Chunk.INT_LENGTH, contentLength);
-				((IntChunk) chunk).setValue(readInt(contentLength));
-			}
-			else if(chunk instanceof LongChunk)
-			{
-				checkLength(chunk, Chunk.LONG_LENGTH, contentLength);
-				((LongChunk) chunk).setValue(readLong(contentLength));
-			}
-			else if(chunk instanceof StringChunk)
-			{
-				((StringChunk) chunk).setValue(readString(contentLength));
-			}
-			else if(chunk instanceof DateChunk)
-			{
-				checkLength(chunk, Chunk.DATE_LENGTH, contentLength);
-				((DateChunk) chunk).setValue(readDate(contentLength));
-			}
-			else if(chunk instanceof VersionChunk)
-			{
-				checkLength(chunk, Chunk.VERSION_LENGTH, contentLength);
-				((VersionChunk) chunk).setValue(readInt(contentLength));
-			}
-			else if(chunk instanceof RawChunk)
-			{
-				final byte[] b = new byte[contentLength];
-				read(b, 0, b.length);
-				((RawChunk) chunk).setValue(b);
-			}
-			else if(chunk instanceof ContainerChunk)
-			{
-				final byte[] b = new byte[contentLength];
-				read(b, 0, b.length);
-				final DmapInputStream in = new DmapInputStream(new ByteArrayInputStream(b), this.specialCaseProtocolViolation);
-				while(in.available() > 0)
-				{
+            switch (chunk) {
+                case ByteChunk byteChunk -> {
+                    checkLength(chunk, Chunk.BYTE_LENGTH, contentLength);
+                    byteChunk.setValue(readByte(contentLength));
+                }
+                case ShortChunk shortChunk -> {
+                    checkLength(chunk, Chunk.SHORT_LENGTH, contentLength);
+                    shortChunk.setValue(readShort(contentLength));
+                }
+                case IntChunk intChunk -> {
+                    checkLength(chunk, Chunk.INT_LENGTH, contentLength);
+                    intChunk.setValue(readInt(contentLength));
+                }
+                case LongChunk longChunk -> {
+                    checkLength(chunk, Chunk.LONG_LENGTH, contentLength);
+                    longChunk.setValue(readLong(contentLength));
+                }
+                case StringChunk stringChunk -> stringChunk.setValue(readString(contentLength));
+                case DateChunk dateChunk -> {
+                    checkLength(chunk, Chunk.DATE_LENGTH, contentLength);
+                    dateChunk.setValue(readDate(contentLength));
+                }
+                case VersionChunk versionChunk -> {
+                    checkLength(chunk, Chunk.VERSION_LENGTH, contentLength);
+                    versionChunk.setValue(readInt(contentLength));
+                }
+                case RawChunk rawChunk -> {
+                    byte[] b = new byte[contentLength];
+                    read(b, 0, b.length);
+                    rawChunk.setValue(b);
+                }
+                case ContainerChunk chunks -> {
+                    byte[] b = new byte[contentLength];
+                    read(b, 0, b.length);
+                    DmapInputStream in = new DmapInputStream(new ByteArrayInputStream(b), this.specialCaseProtocolViolation);
+                    while (in.available() > 0) {
 
-					try
-					{
-						((ContainerChunk) chunk).add(in.getChunk());
-					}
-					catch(final ProtocolViolationException pve)
-					{
-						LOGGER.warn(pve.getMessage(), pve);
-						in.skip(in.getChunkContentLength());
-					}
-					//
-					// Chunk newChunk = in.getChunk();
-					// if(newChunk != null)
-					// ((ContainerChunk) chunk).add(newChunk);
-				}
-				in.close();
-			}
-			else
-			{
-				throw new IOException("Unknown Chunk Type: " + chunk);
-			}
+                        try {
+                            chunks.add(in.getChunk());
+                        } catch (ProtocolViolationException pve) {
+                            logger.log(Level.WARNING, pve.getMessage(), pve);
+                            in.skip(in.getChunkContentLength());
+                        }
+                        //
+                        // Chunk newChunk = in.getChunk();
+                        // if(newChunk != null)
+                        // ((ContainerChunk) chunk).add(newChunk);
+                    }
+                    in.close();
+                }
+                default -> throw new IOException("Unknown Chunk Type: " + chunk);
+            }
 		}
 
 		return chunk;
@@ -262,15 +246,16 @@ public class DmapInputStream extends BufferedInputStream
 	/**
 	 * Throws an IOE if expected differs from length
 	 */
-	private static void checkLength(final Chunk chunk, final int expected, final int length)
+	private static void checkLength(Chunk chunk, int expected, int length)
 	{
-		if (expected != length && LOGGER.isWarnEnabled())
+		if (expected != length)
 		{
 			// throw new IOException("Expected a chunk with length " + expected
 			// + " but got " + length + " (" + chunk.getContentCodeString() +
 			// ")");
 
-			LOGGER.warn("Expected a chunk with length " + expected + " but got " + length + " (" + chunk.getContentCodeString() + ") " + chunk.getClass());
+            if (logger.isLoggable(Level.WARNING))
+                logger.log(Level.WARNING, "Expected a chunk with length {} but got {} ({}) {}", expected, length, chunk.getContentCodeString(), chunk.getClass());
 		}
 	}
 }

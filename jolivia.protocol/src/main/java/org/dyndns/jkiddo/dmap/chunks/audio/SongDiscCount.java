@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -52,7 +52,7 @@ public class SongDiscCount extends UShortChunk
 	/**
 	 * Creates a new SongDiscNumber with the assigned disc. You can change this value with {@see #setValue(int)}.
 	 * 
-	 * @param <tt>count</tt> the count of discs this album has where this song belongs to.
+	 * @param  count the count of discs this album has where this song belongs to.
 	 */
 	public SongDiscCount(int count)
 	{

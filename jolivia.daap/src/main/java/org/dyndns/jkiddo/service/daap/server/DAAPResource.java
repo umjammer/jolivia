@@ -57,8 +57,7 @@ import org.dyndns.jkiddo.service.dmap.DMAPResource;
 import org.dyndns.jkiddo.service.dmap.IItemManager;
 import org.dyndns.jkiddo.service.dmap.Util;
 import org.dyndns.jkiddo.zeroconf.IZeroconfManager;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.Iterables;
@@ -66,7 +65,7 @@ import com.google.common.collect.Iterables;
 @Consumes(MediaType.WILDCARD)
 // @Produces(MediaType.WILDCARD)
 public class DAAPResource extends DMAPResource<IItemManager> implements IMusicLibrary {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DAAPResource.class);
+	private static final Logger logger = System.getLogger(DAAPResource.class.getName());
 
 	public static final String DAAP_PORT_NAME = "DAAP_PORT_NAME";
 	public static final String DAAP_RESOURCE = "DAAP_IMPLEMENTATION";
@@ -83,9 +82,9 @@ public class DAAPResource extends DMAPResource<IItemManager> implements IMusicLi
 	protected final String serviceGuid;
 
 	@Inject
-	public DAAPResource(final IZeroconfManager mDNS, @Named(DAAP_PORT_NAME) final Integer port,
-			@Named(Util.APPLICATION_NAME) final String applicationName,
-			@Named(DAAPResource.DAAP_RESOURCE) final IItemManager itemManager) throws IOException {
+	public DAAPResource(IZeroconfManager mDNS, @Named(DAAP_PORT_NAME) Integer port,
+                        @Named(Util.APPLICATION_NAME) String applicationName,
+                        @Named(DAAPResource.DAAP_RESOURCE) IItemManager itemManager) throws IOException {
 		super(mDNS, port, itemManager);
 		this.name = applicationName;
 		this.serviceGuid = Util.toServiceGuid(applicationName);
@@ -95,7 +94,7 @@ public class DAAPResource extends DMAPResource<IItemManager> implements IMusicLi
 
 	@Override
 	protected IZeroconfManager.ServiceInfo getServiceInfoToRegister() {
-		final HashMap<String, String> records = new HashMap<>();
+		HashMap<String, String> records = new HashMap<>();
 		records.put(MACHINE_NAME_KEY, name);
 		records.put("OSsi", "0x15F");
 
@@ -118,8 +117,8 @@ public class DAAPResource extends DMAPResource<IItemManager> implements IMusicLi
 	@Override
 	@Path("server-info")
 	@GET
-	public Response serverInfo(@QueryParam("hsgid") final String hsgid) throws IOException, SQLException {
-		final ServerInfoResponse serverInfoResponse = new ServerInfoResponse();
+	public Response serverInfo(@QueryParam("hsgid") String hsgid) throws IOException, SQLException {
+		ServerInfoResponse serverInfoResponse = new ServerInfoResponse();
 
 		serverInfoResponse.add(new Status(200));
 		serverInfoResponse.add(mediaProtocolVersion);
@@ -137,7 +136,7 @@ public class DAAPResource extends DMAPResource<IItemManager> implements IMusicLi
 		serverInfoResponse.add(new LoginRequired(true));
 		serverInfoResponse.add(new TimeoutInterval(1800));
 		serverInfoResponse.add(new SupportsAutoLogout(true));
-		final PasswordMethod authenticationMethod = itemManager.getAuthenticationMethod();
+		PasswordMethod authenticationMethod = itemManager.getAuthenticationMethod();
 		if (authenticationMethod == PasswordMethod.NO_PASSWORD) {
 			serverInfoResponse.add(new AuthenticationMethod(AuthenticationMethod.PasswordMethod.NO_PASSWORD));
 		} else {
@@ -188,28 +187,28 @@ public class DAAPResource extends DMAPResource<IItemManager> implements IMusicLi
 	@Override
 	@Path("/databases/{databaseId}/items/{itemId}.{format}")
 	@GET
-	public Response item(@PathParam("databaseId") final long databaseId, @PathParam("itemId") final long itemId,
-			@PathParam("format") final String format, @HeaderParam("Range") final String rangeHeader)
+	public Response item(@PathParam("databaseId") long databaseId, @PathParam("itemId") long itemId,
+                         @PathParam("format") String format, @HeaderParam("Range") String rangeHeader)
 			throws IOException {
-		final byte[] array = itemManager.getItemAsByteArray(databaseId, itemId);
+		byte[] array = itemManager.getItemAsByteArray(databaseId, itemId);
 
-		final long[] range = getRange(rangeHeader, 0, array.length);
-		final int pos = (int) range[0];
-		final int end = (int) range[1];
+		long[] range = getRange(rangeHeader, 0, array.length);
+		int pos = (int) range[0];
+		int end = (int) range[1];
 
 		return Util.buildAudioResponse(Arrays.copyOfRange(array, pos, end), pos, getDMAPKey(), name);
 
 	}
 
-	static private long[] getRange(final String rangeHeader, long position, long end) {
+	static private long[] getRange(String rangeHeader, long position, long end) {
 		if (!Strings.isNullOrEmpty(rangeHeader)) {
-			final StringTokenizer token = new StringTokenizer(rangeHeader, "=");
-			final String key = token.nextToken().trim();
+			StringTokenizer token = new StringTokenizer(rangeHeader, "=");
+			String key = token.nextToken().trim();
 
 			if (("bytes").equals(key) == false) {
 				throw new NullPointerException("Format of range header is unknown");
 			}
-			final StringTokenizer rangesToken = new StringTokenizer(token.nextToken(), "-");
+			StringTokenizer rangesToken = new StringTokenizer(token.nextToken(), "-");
 			position = Long.parseLong(rangesToken.nextToken().trim());
 			if (rangesToken.hasMoreTokens())
 				end = Long.parseLong(rangesToken.nextToken().trim());
@@ -221,11 +220,11 @@ public class DAAPResource extends DMAPResource<IItemManager> implements IMusicLi
 	@Override
 	@Path("databases/{databaseId}/items")
 	@GET
-	public Response items(@PathParam("databaseId") final long databaseId,
-			@QueryParam("session-id") final long sessionId, @QueryParam("revision-number") final long revisionNumber,
-			@QueryParam("delta") final long delta, @QueryParam("type") final String type,
-			@QueryParam("meta") final String meta, @QueryParam("query") final String query,
-			@QueryParam("hsgid") final String hsgid) throws IOException, SQLException {
+	public Response items(@PathParam("databaseId") long databaseId,
+                          @QueryParam("session-id") long sessionId, @QueryParam("revision-number") long revisionNumber,
+                          @QueryParam("delta") long delta, @QueryParam("type") String type,
+                          @QueryParam("meta") String meta, @QueryParam("query") String query,
+                          @QueryParam("hsgid") String hsgid) throws IOException, SQLException {
 		// dpap: limited by query
 		// http://192.168.1.2dpap://192.168.1.2:8770/databases/1/items?session-id=1101478641&meta=dpap.thumb,dmap.itemid,dpap.filedata&query=('dmap.itemid:2810','dmap.itemid:2811','dmap.itemid:2812','dmap.itemid:2813','dmap.itemid:2814','dmap.itemid:2815','dmap.itemid:2816','dmap.itemid:2817','dmap.itemid:2818','dmap.itemid:2819','dmap.itemid:2820','dmap.itemid:2821','dmap.itemid:2822','dmap.itemid:2823','dmap.itemid:2824','dmap.itemid:2825','dmap.itemid:2826','dmap.itemid:2827','dmap.itemid:2851','dmap.itemid:2852')
 
@@ -240,13 +239,13 @@ public class DAAPResource extends DMAPResource<IItemManager> implements IMusicLi
 		// return database.getItemId() == databaseId;
 		// }
 		// }).getItems();
-		final Iterable<String> parameters = DmapUtil.parseMeta(meta);
+		Iterable<String> parameters = DmapUtil.parseMeta(meta);
 
-		final DatabaseItems databaseSongs = new DatabaseItems();
+		DatabaseItems databaseSongs = new DatabaseItems();
 		databaseSongs.add(new Status(200));
 		databaseSongs.add(new UpdateType(0));
 
-		final Listing listing = itemManager.getMediaItems(databaseId, parameters);
+		Listing listing = itemManager.getMediaItems(databaseId, parameters);
 		databaseSongs.add(new SpecifiedTotalCount(Iterables.size(listing.getListingItems())));
 		databaseSongs.add(new ReturnedCount(Iterables.size(listing.getListingItems())));
 
@@ -257,7 +256,7 @@ public class DAAPResource extends DMAPResource<IItemManager> implements IMusicLi
 		 * item.getChunks()) { if(chunk.getName().equals("dmap.itemkind"))
 		 * continue; listingItem.add(chunk); } } else { for(String key :
 		 * parameters) { Chunk chunk = item.getChunk(key); if(chunk != null) {
-		 * listingItem.add(chunk); } else { logger.info("Unknown chunk type: " +
+		 * listingItem.add(chunk); } else { logger.log(Level.INFO, "Unknown chunk type: " +
 		 * key); } } } listing.add(listingItem); }
 		 */
 
@@ -282,31 +281,31 @@ public class DAAPResource extends DMAPResource<IItemManager> implements IMusicLi
 	// @Path("databases/{databaseId}/groups/{groupdId}/extra_data/artwork")
 	@Path("databases/{databaseId}/items/{groupdId}/extra_data/artwork")
 	@GET
-	public Response artwork(@PathParam("databaseId") final long databaseId, @PathParam("groupId") final long groupId,
-			@QueryParam("session-id") final long sessionId, @QueryParam("mw") final String mw,
-			@QueryParam("mh") final String mh, @QueryParam("group-type") final String group_type,
-			@QueryParam("daapSecInfo") final String daapSecInfo) throws IOException {
+	public Response artwork(@PathParam("databaseId") long databaseId, @PathParam("groupId") long groupId,
+                            @QueryParam("session-id") long sessionId, @QueryParam("mw") String mw,
+                            @QueryParam("mh") String mh, @QueryParam("group-type") String group_type,
+                            @QueryParam("daapSecInfo") String daapSecInfo) throws IOException {
 		throw new NotImplementedException();
 	}
 
 	@Override
 	@Path("databases/{databaseId}/groups")
 	@GET
-	public Response groups(@PathParam("databaseId") final long databaseId, @QueryParam("meta") final String meta,
-			@QueryParam("type") final String type, @QueryParam("group-type") final String groupType,
-			@QueryParam("sort") final String sort, @QueryParam("include-sort-headers") final long includeSortHeaders,
-			@QueryParam("query") final String query, @QueryParam("session-id") final long sessionId,
-			@QueryParam("hsgid") final String hsgid) throws IOException, SQLException {
-		final Iterable<String> parameters = DmapUtil.parseMeta(meta);
+	public Response groups(@PathParam("databaseId") long databaseId, @QueryParam("meta") String meta,
+                           @QueryParam("type") String type, @QueryParam("group-type") String groupType,
+                           @QueryParam("sort") String sort, @QueryParam("include-sort-headers") long includeSortHeaders,
+                           @QueryParam("query") String query, @QueryParam("session-id") long sessionId,
+                           @QueryParam("hsgid") String hsgid) throws IOException, SQLException {
+		Iterable<String> parameters = DmapUtil.parseMeta(meta);
 		if ("artists".equalsIgnoreCase(groupType)) {
-			final ArtistSearchContainer response = new ArtistSearchContainer();
+			ArtistSearchContainer response = new ArtistSearchContainer();
 			response.add(new Status(200));
 			response.add(new UpdateType(0));
 			// response.add(new SpecifiedTotalCount(0));//
 			// response.add(new ReturnedCount(0));//
 
 			// final Listing listing = new Listing();
-			final Listing listing = itemManager.getMediaItems(databaseId, parameters);
+			Listing listing = itemManager.getMediaItems(databaseId, parameters);
 			response.add(new SpecifiedTotalCount(Iterables.size(listing.getListingItems())));
 			response.add(new ReturnedCount(Iterables.size(listing.getListingItems())));
 			// listing.add(new SortingHeaderListing());//
@@ -314,11 +313,11 @@ public class DAAPResource extends DMAPResource<IItemManager> implements IMusicLi
 
 			return Util.buildResponse(response, getDMAPKey(), name);
 		} else if ("albums".equalsIgnoreCase(groupType)) {
-			final AlbumSearchContainer response = new AlbumSearchContainer();
+			AlbumSearchContainer response = new AlbumSearchContainer();
 			response.add(new Status(200));
 			response.add(new UpdateType(0));
 
-			final Listing listing = itemManager.getMediaItems(databaseId, parameters);
+			Listing listing = itemManager.getMediaItems(databaseId, parameters);
 			response.add(new SpecifiedTotalCount(Iterables.size(listing.getListingItems())));
 			response.add(new ReturnedCount(Iterables.size(listing.getListingItems())));
 

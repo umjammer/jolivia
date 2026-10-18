@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -45,10 +45,10 @@ public final class ChunkFactory
 
 	static
 	{
-		final Builder<Integer, DMAPAnnotation> table = new ImmutableMap.Builder<>();
-		for( final DmapChunkDefinition enumDefinitions : IDmapProtocolDefinition.DmapChunkDefinition.values())
+		Builder<Integer, DMAPAnnotation> table = new ImmutableMap.Builder<>();
+		for( DmapChunkDefinition enumDefinitions : IDmapProtocolDefinition.DmapChunkDefinition.values())
 		{
-			final DMAPAnnotation dmapAnnotation = enumDefinitions.getClazz().getAnnotation(DMAPAnnotation.class);
+			DMAPAnnotation dmapAnnotation = enumDefinitions.getClazz().getAnnotation(DMAPAnnotation.class);
 			if(dmapAnnotation == null)
 			{
 				throw new RuntimeException("No matching annotation found for class: '" + enumDefinitions.getClazz() + "'");
@@ -72,32 +72,32 @@ public final class ChunkFactory
 		return calculatedMap;
 	}
 	
-	private Class<? extends Chunk> getChunkClass(final int contentCode) throws ProtocolViolationException
+	private Class<? extends Chunk> getChunkClass(int contentCode) throws ProtocolViolationException
 	{
 		try
 		{
-			return calculatedMap.get(new Integer(contentCode)).type().getClazz();
+			return calculatedMap.get(contentCode).type().getClazz();
 		}
-		catch(final Exception err)
+		catch(Exception err)
 		{
 			throw new ProtocolViolationException("Content code: " + contentCode + " not found. Hash is 0x" + contentCode, err);
 		}
 	}
 	
 	@SuppressWarnings("unchecked")
-	public <T extends Chunk> T newChunk(final String contentCode) throws ProtocolViolationException
+	public <T extends Chunk> T newChunk(String contentCode) throws ProtocolViolationException
 	{
-		final Class<? extends Chunk> clazz = getChunkClass(stringReadAsInt(contentCode));
+		Class<? extends Chunk> clazz = getChunkClass(stringReadAsInt(contentCode));
 		try {
 			return (T) clazz.newInstance();
-		} catch (final Exception e) {
+		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
 	}
 	
-	public static int stringReadAsInt(final String s)
+	public static int stringReadAsInt(String s)
 	{
-		final ByteBuffer buffer = ByteBuffer.allocate(s.length());
+		ByteBuffer buffer = ByteBuffer.allocate(s.length());
 		for(int i = 0; i < s.length(); i++)
 		{
 			buffer.put((byte) s.charAt(i));

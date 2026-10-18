@@ -20,6 +20,7 @@ package org.dyndns.jkiddo.raop.server.airreceiver;
 import java.util.*;
 import java.util.logging.Logger;
 
+import org.dyndns.jkiddo.raop.server.airreceiver.RaopRtpPacket.RetransmitRequest;
 import org.jboss.netty.channel.Channel;
 import org.jboss.netty.channel.ChannelHandlerContext;
 import org.jboss.netty.channel.MessageEvent;
@@ -84,7 +85,7 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 		 * @param nextSecondsTime
 		 *            next possible play back time
 		 */
-		public MissingPacket(final int _sequence, final double nextSecondsTime)
+		public MissingPacket(int _sequence, double nextSecondsTime)
 		{
 			sequence = _sequence;
 			requiredUntilFrameTime = convertSequenceToFrameTime(_sequence);
@@ -98,7 +99,7 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 		 * @param nextSecondsTime
 		 *            next possible play back time
 		 */
-		public void sentRetransmitRequest(final double nextSecondsTime)
+		public void sentRetransmitRequest(double nextSecondsTime)
 		{
 			++retransmitRequestCount;
 			computeExpectedUntil(nextSecondsTime);
@@ -110,9 +111,9 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 		 * @param nextSecondsTime
 		 *            next possible play back time
 		 */
-		private void computeExpectedUntil(final double nextSecondsTimee)
+		private void computeExpectedUntil(double nextSecondsTime)
 		{
-			expectedUntilSecondsTime = 0.5 * nextSecondsTimee + 0.5 * m_audioClock.convertFrameToSecondsTime(requiredUntilFrameTime);
+			expectedUntilSecondsTime = 0.5 * nextSecondsTime + 0.5 * m_audioClock.convertFrameToSecondsTime(requiredUntilFrameTime);
 		}
 	}
 
@@ -146,7 +147,7 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 	 */
 	private int m_retransmitRequestSequence;
 
-	public RaopRtpRetransmitRequestHandler(final AudioStreamInformationProvider streamInfoProvider, final AudioClock audioClock)
+	public RaopRtpRetransmitRequestHandler(AudioStreamInformationProvider streamInfoProvider, AudioClock audioClock)
 	{
 		m_framesPerPacket = streamInfoProvider.getFramesPerPacket();
 		m_audioClock = audioClock;
@@ -160,15 +161,15 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 	 * @param nextSecondsTime
 	 *            next possible play back time
 	 */
-	private void markRetransmitted(final int sequence, final double nextSecondsTimee)
+	private void markRetransmitted(int sequence, double nextSecondsTime)
 	{
-		final Iterator<MissingPacket> i = m_missingPackets.iterator();
+		Iterator<MissingPacket> i = m_missingPackets.iterator();
 		while(i.hasNext())
 		{
-			final MissingPacket missingPacket = i.next();
+			MissingPacket missingPacket = i.next();
 			if(missingPacket.sequence == sequence)
 			{
-				LOGGER.fine("Packet " + sequence + " arrived " + (missingPacket.expectedUntilSecondsTime - nextSecondsTimee) + " seconds before it was due");
+				LOGGER.fine("Packet " + sequence + " arrived " + (missingPacket.expectedUntilSecondsTime - nextSecondsTime) + " seconds before it was due");
 				i.remove();
 			}
 		}
@@ -182,10 +183,10 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 	 * @param nextSecondsTime
 	 *            next possible play back time
 	 */
-	private void markMissing(final int sequence, final double nextSecondsTime)
+	private void markMissing(int sequence, double nextSecondsTime)
 	{
 		/* Add packet to list of in-flight retransmit requests */
-		final MissingPacket missingPacket = new MissingPacket(sequence, nextSecondsTime);
+		MissingPacket missingPacket = new MissingPacket(sequence, nextSecondsTime);
 		if(missingPacket.requiredUntilSecondsTime > nextSecondsTime)
 		{
 			LOGGER.fine("Packet " + sequence + " expected to arive in " + (missingPacket.expectedUntilSecondsTime - nextSecondsTime) + " seconds");
@@ -202,8 +203,8 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 		 */
 		while(m_missingPackets.size() > RetransmitInFlightLimit)
 		{
-			final MissingPacket m = m_missingPackets.get(0);
-			m_missingPackets.remove(0);
+			MissingPacket m = m_missingPackets.getFirst();
+			m_missingPackets.removeFirst();
 
 			LOGGER.warning("Packet " + sequence + " overflowed in-flight retransmit count, giving up on old packet " + m.sequence);
 		}
@@ -216,16 +217,16 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 	 *            channel used to send retransmit requests
 	 * @param nextSecondsTime
 	 */
-	private synchronized void requestRetransmits(final Channel channel, final double nextSecondsTime)
+	private synchronized void requestRetransmits(Channel channel, double nextSecondsTime)
 	{
 		/* The retransmit request we're currently building */
 		RaopRtpPacket.RetransmitRequest retransmitRequest = null;
 
 		/* Run through open retransmit requests */
-		final Iterator<MissingPacket> missingPacketIterator = m_missingPackets.iterator();
+		Iterator<MissingPacket> missingPacketIterator = m_missingPackets.iterator();
 		while(missingPacketIterator.hasNext())
 		{
-			final MissingPacket missingPacket = missingPacketIterator.next();
+			MissingPacket missingPacket = missingPacketIterator.next();
 
 			/*
 			 * If it's past the time at which the packet would have needed to be queued, warn and forget about it
@@ -257,8 +258,8 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 				continue;
 			}
 			/* Log that we're about to request retransmission */
-			final int retransmitRequestCountPrevious = missingPacket.retransmitRequestCount;
-			final double expectedUntilSecondsTimePrevious = missingPacket.expectedUntilSecondsTime;
+			int retransmitRequestCountPrevious = missingPacket.retransmitRequestCount;
+			double expectedUntilSecondsTimePrevious = missingPacket.expectedUntilSecondsTime;
 			missingPacket.sentRetransmitRequest(nextSecondsTime);
 
 			LOGGER.fine("Packet " + missingPacket.sequence + " overdue " + (nextSecondsTime - expectedUntilSecondsTimePrevious) + " seconds after " + retransmitRequestCountPrevious + " retransmit requests, requesting again expecting response in " + (missingPacket.expectedUntilSecondsTime - nextSecondsTime) + " seconds");
@@ -299,7 +300,7 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 	}
 
 	@Override
-	public void messageReceived(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 	{
 		if(evt.getMessage() instanceof RaopRtpPacket.AudioTransmit)
 			audioTransmitReceived((RaopRtpPacket.AudioTransmit) evt.getMessage());
@@ -312,17 +313,17 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 		requestRetransmits(ctx.getChannel(), m_audioClock.getNextSecondsTime());
 	}
 
-	private synchronized void audioRetransmitReceived(final RaopRtpPacket.AudioRetransmit audioPacket)
+	private synchronized void audioRetransmitReceived(RaopRtpPacket.AudioRetransmit audioPacket)
 	{
-		final double nextSecondsTime = m_audioClock.getNextSecondsTime();
+		double nextSecondsTime = m_audioClock.getNextSecondsTime();
 
 		/* Mark packet as retransmitted */
 		markRetransmitted(audioPacket.getOriginalSequence(), nextSecondsTime);
 	}
 
-	private synchronized void audioTransmitReceived(final RaopRtpPacket.AudioTransmit audioPacket)
+	private synchronized void audioTransmitReceived(RaopRtpPacket.AudioTransmit audioPacket)
 	{
-		final double nextSecondsTime = m_audioClock.getNextSecondsTime();
+		double nextSecondsTime = m_audioClock.getNextSecondsTime();
 
 		/*
 		 * Mark packet as retransmitted. Doing this here prevents sending out further retransmit requests for packets which simply were delayed
@@ -330,7 +331,7 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 		markRetransmitted(audioPacket.getSequence(), nextSecondsTime);
 
 		/* Compute delta between the last and the current Sequence */
-		final long delta;
+		long delta;
 		if(m_latestReceivedSequence < 0)
 			delta = 1;
 		else
@@ -339,7 +340,7 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 		/*
 		 * Remember the sequence we expected, then update the latest received sequence and it's frame time iff the new sequence is larger than the old one
 		 */
-		final int expectedSequence = sequenceSuccessor(m_latestReceivedSequence);
+		int expectedSequence = sequenceSuccessor(m_latestReceivedSequence);
 		if(delta > 0)
 		{
 			m_latestReceivedSequence = audioPacket.getSequence();
@@ -379,7 +380,7 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 	 *            sequence of missing packet
 	 * @return interpolated frame time of missing packet
 	 */
-	private long convertSequenceToFrameTime(final int sequence)
+	private long convertSequenceToFrameTime(int sequence)
 	{
 		return m_latestReceivedSequenceFrameTime + sequenceDelta(m_latestReceivedSequence, sequence) * m_framesPerPacket;
 	}
@@ -393,7 +394,7 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 	 *            seconds sequence
 	 * @return number of intermediate sequences
 	 */
-	private static long sequenceDistance(final int from, final int to)
+	private static long sequenceDistance(int from, int to)
 	{
 		assert (from & 0xffff) == from;
 		assert (to & 0xffff) == to;
@@ -410,9 +411,9 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 	 *            second sequence
 	 * @return the delta between a and b
 	 */
-	private static long sequenceDelta(final int a, final int b)
+	private static long sequenceDelta(int a, int b)
 	{
-		final long d = sequenceDistance(a, b);
+		long d = sequenceDistance(a, b);
 		if(d < 0x8000)
 			return d;
 		return d - 0x10000;
@@ -427,7 +428,7 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 	 *            delta to add
 	 * @return sequence incremented or decremented by delta
 	 */
-	private static int sequenceAdd(final int seq, final long delta)
+	private static int sequenceAdd(int seq, long delta)
 	{
 		return (0x10000 + seq + (int) (delta % 0x10000L)) % 0x10000;
 	}
@@ -439,7 +440,7 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 	 *            sequence
 	 * @return successor of sequence
 	 */
-	private static int sequenceSuccessor(final int seq)
+	private static int sequenceSuccessor(int seq)
 	{
 		return sequenceAdd(seq, 1);
 	}
@@ -452,7 +453,7 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 	 * @return predecessor of sequence
 	 */
 	@SuppressWarnings("unused")
-	private static int sequencePredecessor(final int seq)
+	private static int sequencePredecessor(int seq)
 	{
 		return sequenceAdd(seq, -1);
 	}

@@ -35,7 +35,7 @@ public class RunningExponentialAverage
 	/**
 	 * Create an exponential average with the given initial value
 	 */
-	public RunningExponentialAverage(final double initialValue)
+	public RunningExponentialAverage(double initialValue)
 	{
 		m_value = initialValue;
 	}
@@ -48,7 +48,7 @@ public class RunningExponentialAverage
 	 * @param weight
 	 *            the value's weight between 0 and 1.
 	 */
-	public void add(final double value, final double weight)
+	public void add(double value, double weight)
 	{
 		if(Double.isNaN(m_value))
 		{

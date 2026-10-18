@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 package org.dyndns.jkiddo.dpap.chunks.picture;
 
 import org.dyndns.jkiddo.dmp.DMAPAnnotation;
@@ -27,12 +27,12 @@ public class PictureProtocolVersion extends VersionChunk
 		this(0);
 	}
 
-	public PictureProtocolVersion(final int version)
+	public PictureProtocolVersion(int version)
 	{
 		super("ppro", "dpap.protocolversion", version);
 	}
 
-	public PictureProtocolVersion(final int major, final int minor, final int patch)
+	public PictureProtocolVersion(int major, int minor, int patch)
 	{
 		super("ppro", "dpap.protocolversion", major, minor, patch);
 	}

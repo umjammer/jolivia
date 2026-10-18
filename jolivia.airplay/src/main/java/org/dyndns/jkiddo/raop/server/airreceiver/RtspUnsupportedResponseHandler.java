@@ -32,13 +32,13 @@ public class RtspUnsupportedResponseHandler extends SimpleChannelUpstreamHandler
 	private static final Logger LOGGER = Logger.getLogger(RtspUnsupportedResponseHandler.class.getName());
 
 	@Override
-	public void messageReceived(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 	{
-		final HttpRequest req = (HttpRequest) evt.getMessage();
+		HttpRequest req = (HttpRequest) evt.getMessage();
 
 		LOGGER.warning("Method " + req.getMethod() + " is not supported");
 
-		final HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.METHOD_NOT_VALID);
+		HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.METHOD_NOT_VALID);
 		ctx.getChannel().write(response);
 	}
 }

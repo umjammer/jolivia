@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,22 +7,21 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 package org.dyndns.jkiddo.service.dmap;
 
 import java.io.IOException;
 import java.net.InetAddress;
 
 import org.dyndns.jkiddo.zeroconf.IZeroconfManager;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 public abstract class MDNSResource
 {
 	private final IZeroconfManager mDNS;
-	protected Integer port;
+	protected final Integer port;
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(MDNSResource.class);
+	private static final Logger logger = System.getLogger(MDNSResource.class.getName());
 	public final String hostname = InetAddress.getLocalHost().getHostName();
 	
 	public static final String MACHINE_ID_KEY = "Machine ID";
@@ -45,7 +44,7 @@ public abstract class MDNSResource
 	
 	private IZeroconfManager.ServiceInfo serviceInfo;
 
-	public MDNSResource(final IZeroconfManager mDNS, final Integer port) throws IOException
+	public MDNSResource(IZeroconfManager mDNS, Integer port) throws IOException
 	{
 		this.mDNS = mDNS;
 		this.port = port;

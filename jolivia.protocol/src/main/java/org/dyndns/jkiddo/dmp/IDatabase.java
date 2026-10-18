@@ -13,45 +13,43 @@ public interface IDatabase
 	 * 
 	 * @return unique id of this Database
 	 */
-	public abstract long getItemId();
+    long getItemId();
 
 	/**
 	 * Returns the name of this Database.
 	 * 
 	 * @return name of this Database
 	 */
-	public abstract String getName();
+    String getName();
 
 	/**
 	 * The persistent id of this Database. Unused at the moment!
 	 * 
 	 * @return the persistent id of this Database
 	 */
-	public abstract long getPersistentId();
+    long getPersistentId();
 
 	/**
 	 * Returns the master Playlist. The master Playlist is created automatically by the Database! There's no technical difference between a master Playlist and a usual Playlist except that it cannot be removed from the Database.
 	 * 
 	 * @return the master Playlist
 	 */
-	public abstract Container getMasterContainer();
+    Container getMasterContainer();
 
 	/**
 	 * Returns an unmodifiable Set with all Playlists in this Database
 	 * 
 	 * @return unmodifiable Set of Playlists
 	 */
-	public abstract Collection<Container> getContainers();
+    Collection<Container> getContainers();
 
 	/**
 	 * Adds playlist to this Database
 	 * 
-	 * @param txn
-	 *            a Transaction
 	 * @param playlist
 	 *            the Playliost to add
 	 */
-	public abstract void addPlaylist(Container playlist);
+    void addPlaylist(Container playlist);
 
 	/**
 	 * Removes playlist from this Database
@@ -65,7 +63,7 @@ public interface IDatabase
 	/**
 	 * Returns the number of Playlists in this Database
 	 */
-	public abstract int getPlaylistCount();
+    int getPlaylistCount();
 
 	/**
 	 * Returns true if playlist is in this Database
@@ -79,12 +77,12 @@ public interface IDatabase
 	/**
 	 * Returns all Songs in this Database
 	 */
-	public abstract Collection<MediaItem> getItems();
+    Collection<MediaItem> getItems();
 
 	/**
 	 * Returns the number of Songs in this Database
 	 */
-	public abstract int getSongCount();
+    int getSongCount();
 
 	/**
 	 * Returns true if song is in this Database
@@ -93,11 +91,10 @@ public interface IDatabase
 	/**
 	 * Adds Song to all Playlists
 	 * 
-	 * @param txn
-	 * @param song
+	 * @param songs
 	 */
 
-	public abstract void setMediaItems(Collection<MediaItem> songs);
+    void setMediaItems(Collection<MediaItem> songs);
 
 	/**
 	 * Removes Song from all Playlists
@@ -120,6 +117,6 @@ public interface IDatabase
 	 * @param playlistId
 	 * @return
 	 */
-	public abstract Container getContainer(long playlistId);
+    Container getContainer(long playlistId);
 
 }

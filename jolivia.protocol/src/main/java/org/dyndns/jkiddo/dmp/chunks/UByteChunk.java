@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -28,8 +28,9 @@
 package org.dyndns.jkiddo.dmp.chunks;
 
 import org.dyndns.jkiddo.dmp.IDmapProtocolDefinition.DmapTypeDefinition;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
+
 
 /**
  * An unsigned byte
@@ -37,21 +38,21 @@ import org.slf4j.LoggerFactory;
 public abstract class UByteChunk extends AbstractChunk implements ByteChunk
 {
 
-	private static final Logger LOG = LoggerFactory.getLogger(UByteChunk.class);
+	private static final Logger logger = System.getLogger(UByteChunk.class.getName());
 
 	public static final int MIN_VALUE = 0;
 	public static final int MAX_VALUE = 0xFF;
 
 	protected int value;
 
-	public UByteChunk(final String type, final String name, final int value)
+	public UByteChunk(String type, String name, int value)
 	{
 		super(type, name);
 		setValue(value);
 	}
 
 	@Override
-	public void setValue(final int value)
+	public void setValue(int value)
 	{
 		this.value = checkUByteRange(value);
 	}
@@ -65,11 +66,12 @@ public abstract class UByteChunk extends AbstractChunk implements ByteChunk
 	/**
 	 * Checks if #MIN_VALUE <= value <= #MAX_VALUE and if not an IllegalArgumentException is thrown.
 	 */
-	public static int checkUByteRange(final int value) throws IllegalArgumentException
+	public static int checkUByteRange(int value) throws IllegalArgumentException
 	{
-		if ((value < MIN_VALUE || value > MAX_VALUE) && LOG.isErrorEnabled())
+		if (value < MIN_VALUE || value > MAX_VALUE)
 		{
-			LOG.error("Value is outside of unsigned byte range: " + value);
+            if (logger.isLoggable(Level.ERROR))
+                logger.log(Level.ERROR, "Value is outside of unsigned byte range: {}", value);
 		}
 		return value;
 	}
@@ -84,13 +86,13 @@ public abstract class UByteChunk extends AbstractChunk implements ByteChunk
 	}
 
 	@Override
-	public String toString(final int indent)
+	public String toString(int indent)
 	{
 		return indent(indent) + name + "(" + getContentCodeString() + "; ubyte)=" + getValue();
 	}
 	
 	@Override
-	public void setObjectValue(final Object object)
+	public void setObjectValue(Object object)
 	{
 		setValue((Integer) object);
 	}

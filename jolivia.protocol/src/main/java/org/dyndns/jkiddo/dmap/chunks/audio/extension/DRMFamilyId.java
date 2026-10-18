@@ -12,7 +12,7 @@ public class DRMFamilyId extends ULongChunk{
 		this(0);
 	}
 	
-	public DRMFamilyId(final int i) {
+	public DRMFamilyId(int i) {
 		super("aeFA", "com.apple.itunes.drm-family-id", i);
 	}
 

@@ -50,7 +50,6 @@ public final class AlacDecodeUtils
 		ptrIndex += 4;
 		alac.setinfo_8a_rate = (inputbuffer[ptrIndex] << 24) + (inputbuffer[ptrIndex + 1] << 16) + (inputbuffer[ptrIndex + 2] << 8) + inputbuffer[ptrIndex + 3];
 		ptrIndex += 4;
-
 	}
 
 	/* stream reading */
@@ -283,9 +282,9 @@ public final class AlacDecodeUtils
 		{
 			int decodedValue;
 			int finalValue;
-			int k =  31 - rice_kmodifier - count_leading_zeros((history >> 9) + 3, alac.lz);;
+			int k =  31 - rice_kmodifier - count_leading_zeros((history >> 9) + 3, alac.lz);
 
-			if(k < 0)
+            if(k < 0)
 				k += rice_kmodifier;
 			else
 				k = rice_kmodifier;
@@ -371,9 +370,9 @@ public final class AlacDecodeUtils
 			for(int i = 0; i < (output_size - 1); i++)
 			{
 				int prev_value = buffer_out[i];
-				int error_value = error_buffer[i + 1];;
+				int error_value = error_buffer[i + 1];
 
-				bitsmove = 32 - readsamplesize;
+                bitsmove = 32 - readsamplesize;
 				buffer_out[i + 1] = ((prev_value + error_value) << bitsmove) >> bitsmove;
 			}
 			return buffer_out;
@@ -426,7 +425,7 @@ public final class AlacDecodeUtils
 					while(predictor_num >= 0 && error_val > 0)
 					{
 						int val = buffer_out[buffer_out_idx] - buffer_out[buffer_out_idx + predictor_coef_num - predictor_num];
-						int sign = (val < 0) ? -1 : ((val > 0) ? 1 : 0);
+						int sign = Integer.compare(val, 0);
 
 						predictor_coef_table[predictor_num] -= sign;
 
@@ -444,7 +443,7 @@ public final class AlacDecodeUtils
 					while(predictor_num >= 0 && error_val < 0)
 					{
 						int val = buffer_out[buffer_out_idx] - buffer_out[buffer_out_idx + predictor_coef_num - predictor_num];
-						int sign = -((val < 0) ? -1 : ((val > 0) ? 1 : 0));
+						int sign = -(Integer.compare(val, 0));
 
 						predictor_coef_table[predictor_num] -= sign;
 

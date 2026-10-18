@@ -31,18 +31,18 @@ public class RaopRtpTimingHandler extends SimpleChannelHandler
 	private static final Logger LOGGER = Logger.getLogger(RaopRtpTimingHandler.class.getName());
 
 	/**
-	 * Number of seconds between {@link TimingRequest}s.
+	 * Number of seconds between {@link TimingRequester}s.
 	 */
 	public static final double TimeRequestInterval = 0.2;
 
 	/**
-	 * Thread which sends out {@link TimingRequests}s.
+	 * Thread which sends out {@link TimingRequester}s.
 	 */
 	private class TimingRequester implements Runnable
 	{
 		private final Channel m_channel;
 
-		public TimingRequester(final Channel channel)
+		public TimingRequester(Channel channel)
 		{
 			m_channel = channel;
 		}
@@ -52,7 +52,7 @@ public class RaopRtpTimingHandler extends SimpleChannelHandler
 		{
 			while(!Thread.currentThread().isInterrupted())
 			{
-				final RaopRtpPacket.TimingRequest timingRequestPacket = new RaopRtpPacket.TimingRequest();
+				RaopRtpPacket.TimingRequest timingRequestPacket = new RaopRtpPacket.TimingRequest();
 				timingRequestPacket.getReceivedTime().setDouble(0); /* Set by the source */
 				timingRequestPacket.getReferenceTime().setDouble(0); /* Set by the source */
 				timingRequestPacket.getSendTime().setDouble(m_audioClock.getNowSecondsTime());
@@ -62,7 +62,7 @@ public class RaopRtpTimingHandler extends SimpleChannelHandler
 				{
 					Thread.sleep(Math.round(TimeRequestInterval * 1000));
 				}
-				catch(final InterruptedException e)
+				catch(InterruptedException e)
 				{
 					Thread.currentThread().interrupt();
 				}
@@ -85,13 +85,13 @@ public class RaopRtpTimingHandler extends SimpleChannelHandler
 	 */
 	private Thread m_synchronizationThread;
 
-	public RaopRtpTimingHandler(final AudioClock audioClock)
+	public RaopRtpTimingHandler(AudioClock audioClock)
 	{
 		m_audioClock = audioClock;
 	}
 
 	@Override
-	public void channelOpen(final ChannelHandlerContext ctx, final ChannelStateEvent evt) throws Exception
+	public void channelOpen(ChannelHandlerContext ctx, ChannelStateEvent evt) throws Exception
 	{
 		channelClosed(ctx, evt);
 
@@ -109,7 +109,7 @@ public class RaopRtpTimingHandler extends SimpleChannelHandler
 	}
 
 	@Override
-	public void channelClosed(final ChannelHandlerContext ctx, final ChannelStateEvent evt) throws Exception
+	public void channelClosed(ChannelHandlerContext ctx, ChannelStateEvent evt) throws Exception
 	{
 		synchronized(this)
 		{
@@ -119,7 +119,7 @@ public class RaopRtpTimingHandler extends SimpleChannelHandler
 	}
 
 	@Override
-	public void messageReceived(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 	{
 		if(evt.getMessage() instanceof RaopRtpPacket.Sync)
 			syncReceived((RaopRtpPacket.Sync) evt.getMessage());
@@ -129,34 +129,34 @@ public class RaopRtpTimingHandler extends SimpleChannelHandler
 		super.messageReceived(ctx, evt);
 	}
 
-	private synchronized void timingResponseReceived(final RaopRtpPacket.TimingResponse timingResponsePacket)
+	private synchronized void timingResponseReceived(RaopRtpPacket.TimingResponse timingResponsePacket)
 	{
-		final double localReceiveSecondsTime = m_audioClock.getNowSecondsTime();
+		double localReceiveSecondsTime = m_audioClock.getNowSecondsTime();
 
 		/*
 		 * Compute remove seconds offset, assuming that the transmission times of the timing requests and the timing response are equal
 		 */
-		final double localSecondsTime = localReceiveSecondsTime * 0.5 + timingResponsePacket.getReferenceTime().getDouble() * 0.5;
-		final double remoteSecondsTime = timingResponsePacket.getReceivedTime().getDouble() * 0.5 + timingResponsePacket.getSendTime().getDouble() * 0.5;
-		final double remoteSecondsOffset = remoteSecondsTime - localSecondsTime;
+		double localSecondsTime = localReceiveSecondsTime * 0.5 + timingResponsePacket.getReferenceTime().getDouble() * 0.5;
+		double remoteSecondsTime = timingResponsePacket.getReceivedTime().getDouble() * 0.5 + timingResponsePacket.getSendTime().getDouble() * 0.5;
+		double remoteSecondsOffset = remoteSecondsTime - localSecondsTime;
 
 		/*
 		 * Compute the overall transmission time, and use that to compute a weight of the remoteSecondsOffset we just computed. The idea here is that the quality of the estimate depends on the difference between the transmission times of request and response. We cannot measure those independently, but since they're obviously bound by the total transmission time (request + response), which we <b>can</b> measure, we can use that to judge the quality. The constants are picked such that the weight is never larger than 1e-3, and starts to decrease rapidly for transmission times significantly larger than 1ms.
 		 */
-		final double localInterval = localReceiveSecondsTime - timingResponsePacket.getReferenceTime().getDouble();
-		final double remoteInterval = timingResponsePacket.getSendTime().getDouble() - timingResponsePacket.getReceivedTime().getDouble();
-		final double transmissionTime = Math.max(localInterval - remoteInterval, 0);
-		final double weight = 1e-6 / (transmissionTime + 1e-3);
+		double localInterval = localReceiveSecondsTime - timingResponsePacket.getReferenceTime().getDouble();
+		double remoteInterval = timingResponsePacket.getSendTime().getDouble() - timingResponsePacket.getReceivedTime().getDouble();
+		double transmissionTime = Math.max(localInterval - remoteInterval, 0);
+		double weight = 1e-6 / (transmissionTime + 1e-3);
 
 		/* Update exponential average */
-		final double remoteSecondsOffsetPrevious = !m_remoteSecondsOffset.isEmpty() ? m_remoteSecondsOffset.get() : 0.0;
+		double remoteSecondsOffsetPrevious = !m_remoteSecondsOffset.isEmpty() ? m_remoteSecondsOffset.get() : 0.0;
 		m_remoteSecondsOffset.add(remoteSecondsOffset, weight);
-		final double secondsTimeAdjustment = m_remoteSecondsOffset.get() - remoteSecondsOffsetPrevious;
+		double secondsTimeAdjustment = m_remoteSecondsOffset.get() - remoteSecondsOffsetPrevious;
 
 		LOGGER.finest("Timing response with weight " + weight + " indicated offset " + remoteSecondsOffset + " thereby adjusting the averaged offset by " + secondsTimeAdjustment + " leading to the new averaged offset " + m_remoteSecondsOffset.get());
 	}
 
-	private synchronized void syncReceived(final RaopRtpPacket.Sync syncPacket)
+	private synchronized void syncReceived(RaopRtpPacket.Sync syncPacket)
 	{
 		if(!m_remoteSecondsOffset.isEmpty())
 		{
@@ -182,7 +182,7 @@ public class RaopRtpTimingHandler extends SimpleChannelHandler
 	 *            remote NTP time
 	 * @return local NTP time
 	 */
-	private double convertRemoteToLocalSecondsTime(final double remoteSecondsTime)
+	private double convertRemoteToLocalSecondsTime(double remoteSecondsTime)
 	{
 		return remoteSecondsTime - m_remoteSecondsOffset.get();
 	}

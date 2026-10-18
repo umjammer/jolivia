@@ -13,7 +13,7 @@ public class TestFunctions {
 	@Test
 	public void testSincDouble() {
 		double x = Double.MIN_VALUE;
-		Assert.assertEquals(Functions.sinc(x), 1.0, 0.0);
+		Assert.assertEquals(1.0, Functions.sinc(x), 0.0);
 		while (x < 1.0) {
 			Assert.assertEquals("x=" + x, Taylor.sinc(x), Functions.sinc(x), 1e-15);
 			x = x * 1.1 + Math.ulp(x);
@@ -23,7 +23,7 @@ public class TestFunctions {
 	@Test
 	public void testSincFloat() {
 		float x = Float.MIN_VALUE;
-		Assert.assertEquals(Functions.sinc(x), 1.0f, 0.0);
+		Assert.assertEquals(1.0f, Functions.sinc(x), 0.0);
 		while (x < 1.0f) {
 			Assert.assertEquals("x=" + x, (float)Taylor.sinc(x), Functions.sinc(x), 1e-7f);
 			x = x * 1.1f + Math.ulp(x);

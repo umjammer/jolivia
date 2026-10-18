@@ -27,11 +27,11 @@ public enum SampleBufferLayout
 	Interleaved
 	{
 		@Override
-		public final SampleIndexer getIndexer(final SampleDimensions bufferDimensions, final SampleRange indexedRange)
+		public final SampleIndexer getIndexer(SampleDimensions bufferDimensions, SampleRange indexedRange)
 		{
 			return new SampleIndexer() {
 				@Override
-				public int getSampleIndex(final int channel, final int sample)
+				public int getSampleIndex(int channel, int sample)
 				{
 					return (indexedRange.offset.sample + sample) * bufferDimensions.channels + indexedRange.offset.channel + channel;
 				}
@@ -60,11 +60,11 @@ public enum SampleBufferLayout
 	Banded
 	{
 		@Override
-		public final SampleIndexer getIndexer(final SampleDimensions bufferDimensions, final SampleRange indexedRange)
+		public final SampleIndexer getIndexer(SampleDimensions bufferDimensions, SampleRange indexedRange)
 		{
 			return new SampleIndexer() {
 				@Override
-				public int getSampleIndex(final int channel, final int sample)
+				public int getSampleIndex(int channel, int sample)
 				{
 					return (indexedRange.offset.channel + channel) * bufferDimensions.samples + indexedRange.offset.sample + sample;
 				}
@@ -104,11 +104,11 @@ public enum SampleBufferLayout
 	/**
 	 * Returns a {@link SampleIndexer} which indices the sample inside a buffer with the given {@code bufferDimensions}.
 	 * 
-	 * @param bufferDimensions
+	 * @param dims
 	 *            The buffer's dimensions
 	 * @return Instance of {@link SampleIndexer}
 	 */
-	public final SampleIndexer getIndexer(final SampleDimensions dims)
+	public final SampleIndexer getIndexer(SampleDimensions dims)
 	{
 		return getIndexer(dims, new SampleRange(SampleOffset.Zero, dims));
 	}
@@ -116,13 +116,13 @@ public enum SampleBufferLayout
 	/**
 	 * Returns a {@link SampleIndexer} which indices the sample inside a buffer with the given {@code bufferDimensions} starting at {@code offset}
 	 * 
-	 * @param bufferDimensions
+	 * @param dims
 	 *            The buffer's dimensions
 	 * @param offset
 	 *            The offset at which the indices start
 	 * @return Instance of {@link SampleIndexer}
 	 */
-	public final SampleIndexer getIndexer(final SampleDimensions dims, final SampleOffset offset)
+	public final SampleIndexer getIndexer(SampleDimensions dims, SampleOffset offset)
 	{
 		dims.assertContains(offset);
 		return getIndexer(dims, new SampleRange(offset, dims.reduce(offset.channel, offset.sample)));

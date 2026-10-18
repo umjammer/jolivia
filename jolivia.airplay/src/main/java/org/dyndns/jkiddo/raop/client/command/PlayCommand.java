@@ -19,6 +19,9 @@ public class PlayCommand extends DeviceCommand
 	@Override
 	public String getCommandString()
 	{
-		return constructCommand("play", String.format("Content-Location: %s\n" + "Start-Position: %f\n", contentURL, startPosition));
+		return constructCommand("play", String.format("""
+                Content-Location: %s
+                Start-Position: %f
+                """, contentURL, startPosition));
 	}
 }

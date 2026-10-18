@@ -32,7 +32,7 @@ public class RtspErrorResponseHandler extends SimpleChannelHandler
 	private boolean m_messageTriggeredException;
 
 	@Override
-	public void messageReceived(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 	{
 		synchronized(this)
 		{
@@ -43,7 +43,7 @@ public class RtspErrorResponseHandler extends SimpleChannelHandler
 	}
 
 	@Override
-	public void exceptionCaught(final ChannelHandlerContext ctx, final ExceptionEvent evt) throws Exception
+	public void exceptionCaught(ChannelHandlerContext ctx, ExceptionEvent evt) throws Exception
 	{
 		synchronized(this)
 		{
@@ -54,7 +54,7 @@ public class RtspErrorResponseHandler extends SimpleChannelHandler
 
 		if(ctx.getChannel().isConnected())
 		{
-			final HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.INTERNAL_SERVER_ERROR);
+			HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.INTERNAL_SERVER_ERROR);
 			ctx.getChannel().write(response).addListener(ChannelFutureListener.CLOSE);
 		}
 	}

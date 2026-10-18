@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 package org.dyndns.jkiddo.service.dmap;
 
 import java.io.BufferedWriter;
@@ -16,10 +16,12 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.UnsupportedEncodingException;
+import java.lang.System.Logger.Level;
 import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 import java.util.Collections;
@@ -35,8 +37,7 @@ import javax.ws.rs.core.Response.ResponseBuilder;
 import org.dyndns.jkiddo.NotImplementedException;
 import org.dyndns.jkiddo.dmp.chunks.Chunk;
 import org.dyndns.jkiddo.dmp.util.DmapUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 import com.dd.plist.NSDictionary;
 import com.dd.plist.NSNumber;
@@ -48,19 +49,19 @@ public class Util
 {
 	public static final String APPLICATION_NAME = "APPLICATION_NAME";
 	public static final String APPLICATION_X_DMAP_TAGGED = "application/x-dmap-tagged";
-	private static final Logger LOGGER = LoggerFactory.getLogger(Util.class);
+	private static final Logger logger = System.getLogger(Util.class.getName());
 
 	private static final int PARTIAL_CONTENT = 206;
 
-	public static Response buildResponse(final Chunk chunk, final String dmapKey, final String dmapServiceName) throws IOException
+	public static Response buildResponse(Chunk chunk, String dmapKey, String dmapServiceName) throws IOException
 	{
-		final byte[] binaryChunk = DmapUtil.serialize(chunk, false);
+		byte[] binaryChunk = DmapUtil.serialize(chunk, false);
 		return buildResponse(dmapKey, dmapServiceName).entity(binaryChunk).header(HttpHeaders.CONTENT_LENGTH, String.valueOf(binaryChunk.length)).build();// .header("Content-Encoding", "gzip").build();
 	}
 
-	public static Response buildAudioResponse(final byte[] buffer, final long position, final String dmapKey, final String dmapServiceName)
+	public static Response buildAudioResponse(byte[] buffer, long position, String dmapKey, String dmapServiceName)
 	{
-		final ResponseBuilder response = new ResponseBuilderImpl().header("Accept-Ranges", "bytes").header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, APPLICATION_X_DMAP_TAGGED).header("Connection", "close");
+		ResponseBuilder response = new ResponseBuilderImpl().header("Accept-Ranges", "bytes").header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, APPLICATION_X_DMAP_TAGGED).header("Connection", "close");
 
 		if(position == 0)
 		{
@@ -77,17 +78,17 @@ public class Util
 		return response.build();
 	}
 	
-	public static Response buildBinaryResponse(final byte[] buffer, final String dmapKey, final String dmapServiceName)
+	public static Response buildBinaryResponse(byte[] buffer, String dmapKey, String dmapServiceName)
 	{
 		
-		final ResponseBuilder response = new ResponseBuilderImpl().header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_OCTET_STREAM).header(HttpHeaders.CONTENT_ENCODING, "gzip");
+		ResponseBuilder response = new ResponseBuilderImpl().header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_OCTET_STREAM).header(HttpHeaders.CONTENT_ENCODING, "gzip");
 		response.status(Response.Status.OK);
 		response.entity(buffer);
 		response.header(HttpHeaders.CONTENT_LENGTH, Long.toString(buffer.length));
 		return response.build();
 	}
 
-	private static ResponseBuilder buildResponse(final String dmapKey, final String dmapServiceName)
+	private static ResponseBuilder buildResponse(String dmapKey, String dmapServiceName)
 	{
 		return new ResponseBuilderImpl().header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, APPLICATION_X_DMAP_TAGGED).header("Connection", "Keep-Alive").status(Response.Status.OK);
 	}
@@ -97,9 +98,9 @@ public class Util
 		BASIC, DIGEST
 	}
 
-	public static Response buildAuthenticationResponse(final String dmapKey, final String dmapServiceName, final SecurityType sm) throws NoSuchAlgorithmException, UnsupportedEncodingException
+	public static Response buildAuthenticationResponse(String dmapKey, String dmapServiceName, SecurityType sm) throws NoSuchAlgorithmException, UnsupportedEncodingException
 	{
-		final ResponseBuilder builder = new ResponseBuilderImpl().header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, MediaType.TEXT_HTML).header(HttpHeaders.CONTENT_LENGTH, "0").header("Connection", "Keep-Alive").status(Response.Status.UNAUTHORIZED);
+		ResponseBuilder builder = new ResponseBuilderImpl().header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, MediaType.TEXT_HTML).header(HttpHeaders.CONTENT_LENGTH, "0").header("Connection", "Keep-Alive").status(Response.Status.UNAUTHORIZED);
 
 		switch(sm)
 		{
@@ -116,48 +117,34 @@ public class Util
 
 	}
 
-	public static Response buildEmptyResponse(final String dmapKey, final String dmapServiceName)
+	public static Response buildEmptyResponse(String dmapKey, String dmapServiceName)
 	{
 		return buildResponse(dmapKey, dmapServiceName).status(Response.Status.NO_CONTENT).build();
 	}
 
-	public static String toHex(final String value)
+	public static String toHex(String value)
 	{
-		try
-		{
-			return toHex(value.getBytes("UTF-8"));
-		}
-		catch(final UnsupportedEncodingException e)
-		{
-			throw new RuntimeException(e);
-		}
-	}
+        return toHex(value.getBytes(StandardCharsets.UTF_8));
+    }
 
-	public static String toHex(final byte[] code)
+	public static String toHex(byte[] code)
 	{
-		final StringBuilder sb = new StringBuilder();
-		for(final byte b : code)
+		StringBuilder sb = new StringBuilder();
+		for(byte b : code)
 		{
 			sb.append(String.format("%02x", b & 0xff));
 		}
 		return sb.toString().toUpperCase();
 	}
 
-	public static String toServiceGuid(final String name)
+	public static String toServiceGuid(String name)
 	{
-		try
-		{
-			return toHex((name + "1111111111111111").getBytes("UTF-8")).substring(0, 16);
-		}
-		catch(final UnsupportedEncodingException e)
-		{
-			throw new RuntimeException(e);
-		}
-	}
+        return toHex((name + "1111111111111111").getBytes(StandardCharsets.UTF_8)).substring(0, 16);
+    }
 
-	public static String fromHex(final String hex)
+	public static String fromHex(String hex)
 	{
-		final StringBuilder str = new StringBuilder();
+		StringBuilder str = new StringBuilder();
 		for(int i = 0; i < hex.length(); i += 2)
 		{
 			str.append((char) Integer.parseInt(hex.substring(i, i + 2), 16));
@@ -172,20 +159,20 @@ public class Util
 	 *            array of bytes
 	 * @return hexadecimal representation
 	 */
-	public static String toHexString(final byte[] bytes)
+	public static String toHexString(byte[] bytes)
 	{
-		final StringBuilder s = new StringBuilder();
-		for(final byte b : bytes)
+		StringBuilder s = new StringBuilder();
+		for(byte b : bytes)
 		{
-			final String h = Integer.toHexString(0x100 | b);
-			s.append(h.substring(h.length() - 2, h.length()).toUpperCase());
+			String h = Integer.toHexString(0x100 | b);
+			s.append(h.substring(h.length() - 2).toUpperCase());
 		}
 		return s.toString();
 	}
 
-	public static String toMacString(final byte[] bytes)
+	public static String toMacString(byte[] bytes)
 	{
-		final String hex = toHexString(bytes);
+		String hex = toHexString(bytes);
 		return hex.substring(0, 2) + ":" + hex.substring(2, 4) + ":" + hex.substring(4, 6) + ":" + hex.substring(6, 8) + ":" + hex.substring(8, 10) + ":" + hex.substring(10, 12);
 	}
 
@@ -199,7 +186,7 @@ public class Util
 		try
 		{
 			/* Search network interfaces for an interface with a valid, non-blocked hardware address */
-			for(final NetworkInterface iface : Collections.list(NetworkInterface.getNetworkInterfaces()))
+			for(NetworkInterface iface : Collections.list(NetworkInterface.getNetworkInterfaces()))
 			{
 				if(iface.isLoopback())
 					continue;
@@ -209,20 +196,20 @@ public class Util
 					continue;
 				try
 				{
-					final byte[] ifaceMacAddress = iface.getHardwareAddress();
+					byte[] ifaceMacAddress = iface.getHardwareAddress();
 					if((ifaceMacAddress != null) && (ifaceMacAddress.length == 6) && !isBlockedHardwareAddress(ifaceMacAddress))
 					{
-						LOGGER.info("Hardware address is " + toHexString(ifaceMacAddress) + " (" + iface.getDisplayName() + ")");
+                        logger.log(Level.INFO, "Hardware address is {} ({})", toHexString(ifaceMacAddress), iface.getDisplayName());
 						return Arrays.copyOfRange(ifaceMacAddress, 0, 6);
 					}
 				}
-				catch(final Throwable e)
+				catch(Throwable e)
 				{
 					/* Ignore */
 				}
 			}
 		}
-		catch(final Throwable e)
+		catch(Throwable e)
 		{
 			/* Ignore */
 		}
@@ -230,17 +217,17 @@ public class Util
 		/* Fallback to the IP address padded to 6 bytes */
 		try
 		{
-			final byte[] hostAddress = Arrays.copyOfRange(InetAddress.getLocalHost().getAddress(), 0, 6);
-			LOGGER.info("Hardware address is " + toHexString(hostAddress) + " (IP address)");
+			byte[] hostAddress = Arrays.copyOfRange(InetAddress.getLocalHost().getAddress(), 0, 6);
+            logger.log(Level.INFO, "Hardware address is {} (IP address)", toHexString(hostAddress));
 			return hostAddress;
 		}
-		catch(final Throwable e)
+		catch(Throwable e)
 		{
 			/* Ignore */
 		}
 
 		/* Fallback to a constant */
-		LOGGER.info("Hardware address is 00DEADBEEF00 (last resort)");
+		logger.log(Level.INFO, "Hardware address is 00DEADBEEF00 (last resort)");
 		return new byte[] { (byte) 0x00, (byte) 0xDE, (byte) 0xAD, (byte) 0xBE, (byte) 0xEF, (byte) 0x00 };
 	}
 
@@ -251,7 +238,7 @@ public class Util
 	 *            a MAC address
 	 * @return true if the MAC address is unsuitable as the device's hardware address
 	 */
-	public static boolean isBlockedHardwareAddress(final byte[] addr)
+	public static boolean isBlockedHardwareAddress(byte[] addr)
 	{
 		if((addr[0] & 0x02) != 0)
 			/* Locally administered */
@@ -269,9 +256,9 @@ public class Util
 			return false;
 	}
 	
-	public static NSDictionary requestPList(final String username, final String password) throws Exception
+	public static NSDictionary requestPList(String username, String password) throws Exception
 	{
-		final HttpURLConnection connection = (HttpURLConnection) new URL("https://homesharing.itunes.apple.com" + "/WebObjects/MZHomeSharing.woa/wa/getShareIdentifiers").openConnection();
+		HttpURLConnection connection = (HttpURLConnection) new URL("https://homesharing.itunes.apple.com" + "/WebObjects/MZHomeSharing.woa/wa/getShareIdentifiers").openConnection();
 		connection.setAllowUserInteraction(false);
 		connection.setDoInput(true);
 		connection.setDoOutput(true);
@@ -283,16 +270,16 @@ public class Util
 		connection.setRequestProperty("Content-Type", "text/xml");
 		connection.setReadTimeout(0);
 		
-		final NSDictionary root = new NSDictionary();
+		NSDictionary root = new NSDictionary();
 		root.put("appleId", username);
 		root.put("guid", "empty");
 		root.put("password", password);
-		final String xml = root.toXMLPropertyList();
+		String xml = root.toXMLPropertyList();
 		connection.connect();
 		
-		final OutputStream os = connection.getOutputStream();
-		final BufferedWriter writer = new BufferedWriter(
-		        new OutputStreamWriter(os, "UTF-8"));
+		OutputStream os = connection.getOutputStream();
+		BufferedWriter writer = new BufferedWriter(
+		        new OutputStreamWriter(os, StandardCharsets.UTF_8));
 		writer.write(xml);
 		writer.flush();
 		writer.close();
@@ -303,9 +290,9 @@ public class Util
 			throw new Exception("HTTP Error Response Code: " + connection.getResponseCode());
 
 		// obtain the encoding returned by the server
-		final String encoding = connection.getContentEncoding();
+		String encoding = connection.getContentEncoding();
 
-		final InputStream inputStream;
+		InputStream inputStream;
 
 		// create the appropriate stream wrapper based on the encoding type
 		if(encoding != null && encoding.equalsIgnoreCase("gzip"))
@@ -320,11 +307,11 @@ public class Util
 		{
 			inputStream = connection.getInputStream();
 		}
-		final NSDictionary dictionary = (NSDictionary) PropertyListParser.parse(inputStream);
-		final NSString o1 = (NSString) dictionary.get("spid");
-		final NSNumber o2 = (NSNumber) dictionary.get("status");
-		final NSNumber o3 = (NSNumber) dictionary.get("dsid");
-		final NSString o4 = (NSString) dictionary.get("sgid");
+		NSDictionary dictionary = (NSDictionary) PropertyListParser.parse(inputStream);
+		NSString o1 = (NSString) dictionary.get("spid");
+		NSNumber o2 = (NSNumber) dictionary.get("status");
+		NSNumber o3 = (NSNumber) dictionary.get("dsid");
+		NSString o4 = (NSString) dictionary.get("sgid");
 		if(o1 == null && o3 == null && o4 == null && o2.intValue() == 5505)
 			throw new Exception("bad password");
 		return dictionary;

@@ -19,5 +19,5 @@ package org.dyndns.jkiddo.raop.server.audio;
 
 public interface SampleSource
 {
-	public SampleBuffer getSampleBuffer(double timeStamp);
+	SampleBuffer getSampleBuffer(double timeStamp);
 }

@@ -24,7 +24,7 @@ public class SampleOffset
 
 	public final static SampleOffset Zero = new SampleOffset(0, 0);
 
-	public SampleOffset(final int _channel, final int _sample)
+	public SampleOffset(int _channel, int _sample)
 	{
 		if(_channel < 0)
 			throw new IllegalArgumentException("channel must be greater or equal to zero");

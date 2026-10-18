@@ -20,7 +20,7 @@ package org.dyndns.jkiddo.raop.server.airreceiver;
 @SuppressWarnings("serial")
 public class ProtocolException extends Exception
 {
-	ProtocolException(final String message)
+	ProtocolException(String message)
 	{
 		super(message);
 	}

@@ -10,7 +10,7 @@ public interface ILibrary
 	/**
 	 * Returns the current revision of this library.
 	 */
-	public abstract int getRevision();
+    int getRevision();
 
 	/**
 	 * Sets the name of this Library. Note: Library must be open or an <tt>IllegalStateException</tt> will be thrown
@@ -19,43 +19,33 @@ public interface ILibrary
 	/**
 	 * Returns the name of this Library
 	 */
-	public abstract String getName();
+    String getName();
 
 	/**
 	 * @return
 	 */
-	public abstract Collection<Database> getDatabases();
+    Collection<Database> getDatabases();
 
 	/**
 	 * Adds database to this Library (<b>NOTE</b>: only one Database per Library is supported by iTunes!)
 	 * 
 	 * @param database
-	 * @throws DaapTransactionException
 	 */
-	public abstract void addDatabase(Database database);
+    void addDatabase(Database database);
 
 	/**
 	 * Removes database from this Library
 	 * 
-	 * @param database
-	 * @throws DaapTransactionException
+	 * @param databaseId
 	 */
+    Database getDatabase(long databaseId);
 
 	/**
 	 * Returns true if this Library contains database
 	 * 
-	 * @param database
-	 * @return
 	 */
 
 
-
-
-
-	public abstract String toString();
-
-
-
-	public abstract Database getDatabase(long databaseId);
+    String toString();
 
 }

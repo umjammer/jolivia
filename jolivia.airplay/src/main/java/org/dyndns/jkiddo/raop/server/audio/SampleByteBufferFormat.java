@@ -70,12 +70,12 @@ public final class SampleByteBufferFormat
 		return buffer;
 	}
 
-	public SampleIndexedAccessor getAccessor(final ByteBuffer buffer, final SampleDimensions bufferDimensions, final SampleRange range)
+	public SampleIndexedAccessor getAccessor(ByteBuffer buffer, SampleDimensions bufferDimensions, SampleRange range)
 	{
-		final ByteBuffer bufferWithByteOrder = buffer.duplicate();
+		ByteBuffer bufferWithByteOrder = buffer.duplicate();
 		bufferWithByteOrder.order(byteOrder);
-		final SampleIndexer sampleIndexer = layout.getIndexer(bufferDimensions, range);
-		final SampleAccessor sampleAccessor = sampleFormat.getAccessor(bufferWithByteOrder);
+		SampleIndexer sampleIndexer = layout.getIndexer(bufferDimensions, range);
+		SampleAccessor sampleAccessor = sampleFormat.getAccessor(bufferWithByteOrder);
 
 		return new SampleIndexedAccessor() {
 			@Override
@@ -110,12 +110,12 @@ public final class SampleByteBufferFormat
 		};
 	}
 
-	public SampleIndexedAccessor getAccessor(final ByteBuffer buffer, final SampleDimensions bufferDimensions, final SampleOffset offset)
+	public SampleIndexedAccessor getAccessor(ByteBuffer buffer, SampleDimensions bufferDimensions, SampleOffset offset)
 	{
 		return getAccessor(buffer, bufferDimensions, new SampleRange(offset, bufferDimensions.reduce(offset.channel, offset.sample)));
 	}
 
-	public SampleIndexedAccessor getAccessor(final ByteBuffer buffer, final SampleDimensions bufferDimensions)
+	public SampleIndexedAccessor getAccessor(ByteBuffer buffer, SampleDimensions bufferDimensions)
 	{
 		return getAccessor(buffer, bufferDimensions, new SampleRange(SampleOffset.Zero, bufferDimensions));
 	}

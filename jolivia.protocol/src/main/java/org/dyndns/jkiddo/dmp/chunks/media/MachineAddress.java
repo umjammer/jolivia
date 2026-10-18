@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 package org.dyndns.jkiddo.dmp.chunks.media;
 
 import org.dyndns.jkiddo.dmp.DMAPAnnotation;
@@ -22,7 +22,7 @@ public class MachineAddress extends RawChunk
 		this(null);
 	}
 
-	public MachineAddress(final byte[] value)
+	public MachineAddress(byte[] value)
 	{
 		super("msma", "dmap.machineaddress", value);
 	}

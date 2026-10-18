@@ -26,7 +26,7 @@ public class RunningWeightedAverage
 	public int m_index;
 	public double m_average = Double.NaN;
 
-	RunningWeightedAverage(final int windowLength)
+	RunningWeightedAverage(int windowLength)
 	{
 		m_length = windowLength;
 		m_values = new double[m_length];
@@ -38,7 +38,7 @@ public class RunningWeightedAverage
 		return m_empty;
 	}
 
-	public void add(final double value, final double weight)
+	public void add(double value, double weight)
 	{
 		m_values[m_index] = value;
 		m_weights[m_index] = weight;

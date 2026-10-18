@@ -22,7 +22,7 @@ public final class SampleDimensions
 	public final int channels;
 	public final int samples;
 
-	public SampleDimensions(final int _channels, final int _samples)
+	public SampleDimensions(int _channels, int _samples)
 	{
 		if(_channels < 0)
 			throw new IllegalArgumentException("channels must be greater or equal to zero");
@@ -39,7 +39,7 @@ public final class SampleDimensions
 		return new SampleDimensions(channels - _channels, samples - _samples);
 	}
 
-	public SampleDimensions intersect(final SampleDimensions other)
+	public SampleDimensions intersect(SampleDimensions other)
 	{
 		return new SampleDimensions(Math.min(channels, other.channels), Math.min(samples, other.samples));
 	}

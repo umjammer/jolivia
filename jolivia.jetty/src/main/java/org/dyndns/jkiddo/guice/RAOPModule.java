@@ -12,7 +12,7 @@ public class RAOPModule extends AbstractModule
 	private final IPlayingInformation iplayingInformation;
 	private final Integer airplayPort;
 
-	public RAOPModule(final IPlayingInformation iplayingInformation, final Integer airplayPort)
+	public RAOPModule(IPlayingInformation iplayingInformation, Integer airplayPort)
 	{
 		super();
 		this.iplayingInformation = iplayingInformation;

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  * Digital Audio Access Protocol (DAAP) Library
  * Copyright (C) 2004-2010 Roger Kapsi
@@ -29,7 +29,6 @@ package org.dyndns.jkiddo.dmp.model;
 
 import java.util.Collection;
 
-import com.google.common.base.Predicate;
 import com.google.common.collect.FluentIterable;
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
@@ -62,7 +61,7 @@ public class Database
 	public Database()
 	{}
 
-	public Database(final String databaseName, final String type, final Library library)
+	public Database(String databaseName, String type, Library library)
 	{
 		this.name = databaseName;
 		this.type = type;
@@ -70,7 +69,7 @@ public class Database
 		this.containers = Sets.newHashSet();
 	}
 
-	public Database(final String databaseName, final int itemId, final long persistentId, final Container masterPlaylist)
+	public Database(String databaseName, int itemId, long persistentId, Container masterPlaylist)
 	{
 		this(databaseName, itemId, persistentId);
 		this.containers = Sets.newHashSet();
@@ -78,7 +77,7 @@ public class Database
 		this.mediaItems = masterPlaylist.getMediaItems();
 	}
 
-	public Database(final String databaseName, final int itemId, final long persistentId)
+	public Database(String databaseName, int itemId, long persistentId)
 	{
 		this.name = databaseName;
 		this.itemId = itemId;
@@ -90,7 +89,7 @@ public class Database
 		return itemId;
 	}
 
-	public Container getContainer(final long containerId)
+	public Container getContainer(long containerId)
 	{
 		throw new RuntimeException("Not implemented");
 	}
@@ -119,14 +118,7 @@ public class Database
 
 	public Container getMasterContainer()
 	{
-		return FluentIterable.from(containers).firstMatch(new Predicate<Container>() {
-
-			@Override
-			public boolean apply(final Container input)
-			{
-				return input.getAudioBasePlayList() == 1 ? true : false;
-			}
-		}).get();
+		return FluentIterable.from(containers).firstMatch(input -> input.getAudioBasePlayList() == 1 ? true : false).get();
 	}
 
 	public Collection<Container> getContainers()

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 package org.dyndns.jkiddo.service.dpap.server;
 
 import java.io.IOException;
@@ -20,11 +20,11 @@ import org.dyndns.jkiddo.service.dmap.ILibraryResource;
 
 public interface IImageLibrary extends ILibraryResource
 {
-	public static final String DPAP_SERVICE_TYPE = "_dpap._tcp.local.";
+	String DPAP_SERVICE_TYPE = "_dpap._tcp.local.";
 
 	
 	
 	@Path("this_request_is_simply_to_send_a_close_connection_header")
 	@GET
-	public Response closeConnection() throws IOException;
+    Response closeConnection() throws IOException;
 }

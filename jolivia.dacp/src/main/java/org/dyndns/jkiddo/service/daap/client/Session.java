@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Copyright (c) 2013 Jens Kristian Villadsen.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the GNU Public License v3.0
@@ -7,7 +7,7 @@
  * 
  * Contributors:
  *     Jens Kristian Villadsen - Lead developer, owner and creator
- ******************************************************************************/
+ */
 /*
  TunesRemote+ - http://code.google.com/p/tunesremote-plus/
 
@@ -36,6 +36,7 @@
 package org.dyndns.jkiddo.service.daap.client;
 
 import java.io.ByteArrayOutputStream;
+import java.lang.System.Logger.Level;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,8 +59,7 @@ import org.dyndns.jkiddo.dmp.chunks.media.UpdateResponse;
 import org.dyndns.jkiddo.dmp.model.Container;
 import org.dyndns.jkiddo.dmp.model.Database;
 import org.dyndns.jkiddo.service.dmap.Util;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.lang.System.Logger;
 
 import com.dd.plist.NSDictionary;
 import com.dd.plist.NSString;
@@ -68,7 +68,7 @@ import com.google.common.collect.Lists;
 
 public class Session
 {
-	private static final Logger LOGGER = LoggerFactory.getLogger(Session.class);
+	private static final Logger logger = System.getLogger(Session.class.getName());
 
 	private final String host;
 	private long revision = 1;
@@ -85,7 +85,7 @@ public class Session
 
 	private byte[] cert;
 
-	public Session(final String host, final int port, final String username, final String password) throws Exception
+	public Session(String host, int port, String username, String password) throws Exception
 	{
 		// start a session with the iTunes server
 		this.host = host;
@@ -93,19 +93,17 @@ public class Session
 
 		getServerInfo();
 
-		LOGGER.debug(String.format("trying login for host=%s", host));
-		final NSDictionary nsDic = Util.requestPList(username, password);
+		logger.log(Level.DEBUG, "trying login for host={}", host);
+		NSDictionary nsDic = Util.requestPList(username, password);
 		homeSharingGid = "&hsgid=" + ((NSString) nsDic.get("sgid")).getContent();
-		final LoginResponse loginResponse = doLoginWithHomeSharingGid(((NSString) nsDic.get("sgid")).getContent());
+		LoginResponse loginResponse = doLoginWithHomeSharingGid(((NSString) nsDic.get("sgid")).getContent());
 
 		sessionId = loginResponse.getSessionId().getValue();
 
 		getControlInt();
 
-
 		fp_setup_first();
 		fp_setup_second();
-
 
 		//final String hspid = ((NSString) nsDic.get("spid")).getContent();
 		final String hspid = "0";
@@ -121,12 +119,12 @@ public class Session
 		library = new Library(this);
 		remoteControl = new RemoteControl(this);
 
-		final ServerDatabases serverDatabases = getServerDatabases();
+		ServerDatabases serverDatabases = getServerDatabases();
 		database = getLocalDatabase(serverDatabases);
 		radioDatabase = getRadioDatabase(serverDatabases);
 	}
 
-	public Session(final String host, final int port, final String pairingGuid) throws Exception
+	public Session(String host, int port, String pairingGuid) throws Exception
 	{
 		homeSharingGid = "";
 		// start a session with the iTunes server
@@ -136,8 +134,8 @@ public class Session
 		getServerInfo();
 
 		// http://192.168.254.128:3689/login?pairing-guid=0x0000000000000001
-		LOGGER.debug(String.format("trying login for host=%s and guid=%s", host, pairingGuid));
-		final LoginResponse loginResponse = doLogin(pairingGuid);
+		logger.log(Level.DEBUG, "trying login for host={} and guid={}", host, pairingGuid);
+		LoginResponse loginResponse = doLogin(pairingGuid);
 
 		sessionId = loginResponse.getSessionId().getValue();
 
@@ -150,7 +148,7 @@ public class Session
 		library = new Library(this);
 		remoteControl = new RemoteControl(this);
 
-		final ServerDatabases serverDatabases = getServerDatabases();
+		ServerDatabases serverDatabases = getServerDatabases();
 		database = getLocalDatabase(serverDatabases);
 		radioDatabase = getRadioDatabase(serverDatabases);
 	}
@@ -185,30 +183,24 @@ public class Session
 		return remoteControl;
 	}
 
-	protected Database getRadioDatabase(final ServerDatabases serverDatabases) throws Exception
+	protected Database getRadioDatabase(ServerDatabases serverDatabases) throws Exception
 	{
 		// Radio database
-		final ListingItem database;
+		ListingItem database;
 		try
 		{
-			database = serverDatabases.getListing().getSingleListingItem(new Predicate<ListingItem>() {
-				@Override
-				public boolean apply(final ListingItem input)
-				{
-					return DatabaseShareType.RADIO == input.getSpecificChunk(DatabaseShareType.class).getValue();
-				}
-			});
+			database = serverDatabases.getListing().getSingleListingItem((Predicate<ListingItem>) input -> DatabaseShareType.RADIO == input.getSpecificChunk(DatabaseShareType.class).getValue());
 		}
-		catch(final NoSuchElementException nee)
+		catch(NoSuchElementException nee)
 		{
-			LOGGER.debug("No radio databases found", nee);
+			logger.log(Level.DEBUG, "No radio databases found", nee);
 			return null;
 		}
 
-		final String databaseName = database.getSpecificChunk(ItemName.class).getValue();
-		final int itemId = database.getSpecificChunk(ItemId.class).getValue();
-		final long persistentId = database.getSpecificChunk(PersistentId.class).getUnsignedValue().longValue();
-		final Database rd = new Database(databaseName, itemId, persistentId);
+		String databaseName = database.getSpecificChunk(ItemName.class).getValue();
+		int itemId = database.getSpecificChunk(ItemId.class).getValue();
+		long persistentId = database.getSpecificChunk(PersistentId.class).getUnsignedValue().longValue();
+		Database rd = new Database(databaseName, itemId, persistentId);
 
 		// The following causes iTunes to hang ... TODO why?
 		// DatabaseContainerns allPlaylists = getMasterDatabaseContainerList(itemId);
@@ -217,49 +209,43 @@ public class Session
 		// for(ListingItem item : items)
 		// {
 		// Container playlist = new Container(item.getSpecificChunk(ItemName.class).getValue(), 0, item.getSpecificChunk(ItemId.class).getUnsignedValue(), item.getSpecificChunk(ItemCount.class).getUnsignedValue());
-		// logger.debug(String.format("found radio genre=%s", playlist.getName()));
+		// logger.log(Level.DEBUG, String.format("found radio genre=%s", playlist.getName()));
 		// rd.addPlaylist(playlist);
 		// }
 		return rd;
 
 	}
 
-	protected Database getLocalDatabase(final ServerDatabases serverDatabases) throws Exception
+	protected Database getLocalDatabase(ServerDatabases serverDatabases) throws Exception
 	{
 		// Local database
 		// For now, the LocalDatabase is sufficient
-		final ListingItem localDatabase = serverDatabases.getListing().getSingleListingItem(new Predicate<ListingItem>() {
-			@Override
-			public boolean apply(final ListingItem input)
-			{
-				return DatabaseShareType.LOCAL == input.getSpecificChunk(DatabaseShareType.class).getValue();
-			}
-		});
+		ListingItem localDatabase = serverDatabases.getListing().getSingleListingItem((Predicate<ListingItem>) input -> DatabaseShareType.LOCAL == input.getSpecificChunk(DatabaseShareType.class).getValue());
 
-		final String databaseName = localDatabase.getSpecificChunk(ItemName.class).getValue();
-		final int itemId = localDatabase.getSpecificChunk(ItemId.class).getValue();
-		final long persistentId = localDatabase.getSpecificChunk(PersistentId.class).getUnsignedValue().longValue();
+		String databaseName = localDatabase.getSpecificChunk(ItemName.class).getValue();
+		int itemId = localDatabase.getSpecificChunk(ItemId.class).getValue();
+		long persistentId = localDatabase.getSpecificChunk(PersistentId.class).getUnsignedValue().longValue();
 
 		// fetch playlists to find the overall magic "Music" playlist
-		final DatabaseContainerns allPlaylists = getDatabaseContainerList(itemId);
+		DatabaseContainerns allPlaylists = getDatabaseContainerList(itemId);
 
-		for(final ListingItem container : allPlaylists.getListing().getListingItems())
+		for(ListingItem container : allPlaylists.getListing().getListingItems())
 		{
 			getContainerDetails(itemId, container.getSpecificChunk(ItemId.class).getValue());
 		}
 
 		// For now, the BasePlayList is sufficient
-		final ListingItem item = allPlaylists.getListing().getSingleListingItemContainingClass(BaseContainer.class);
-		final Container playlist = new Container(item.getSpecificChunk(ItemName.class).getValue(), item.getSpecificChunk(PersistentId.class).getUnsignedValue().longValue(), item.getSpecificChunk(ItemId.class).getUnsignedValue(), item.getSpecificChunk(BaseContainer.class).getValue());
+		ListingItem item = allPlaylists.getListing().getSingleListingItemContainingClass(BaseContainer.class);
+		Container playlist = new Container(item.getSpecificChunk(ItemName.class).getValue(), item.getSpecificChunk(PersistentId.class).getUnsignedValue().longValue(), item.getSpecificChunk(ItemId.class).getUnsignedValue(), item.getSpecificChunk(BaseContainer.class).getValue());
 		return new Database(databaseName, itemId, persistentId, playlist);
 	}
 
-	private ItemsContainer getContainerDetails(final int databaseId, final int containerId) throws Exception
+	private ItemsContainer getContainerDetails(int databaseId, int containerId) throws Exception
 	{
 		return RequestHelper.requestParsed(String.format("%s/databases/%d/containers/%d/items?session-id=%s&type=music&meta=dmap.itemkind,dmap.itemid,dmap.containeritemid" + homeSharingGid, this.getRequestBase(), databaseId, containerId, sessionId));
 	}
 
-	protected DatabaseContainerns getDatabaseContainerList(final int databaseId) throws Exception
+	protected DatabaseContainerns getDatabaseContainerList(int databaseId) throws Exception
 	{
 		return RequestHelper.requestParsed(String.format("%s/databases/%d/containers?session-id=%s&meta=dmap.itemid,dmap.itemname,dmap.persistentid,dmap.parentcontainerid,com.apple.itunes.is-podcast-playlist,com.apple.itunes.special-playlist,com.apple.itunes.smart-playlist,dmap.haschildcontainers,com.apple.itunes.saved-genius" + homeSharingGid, this.getRequestBase(), databaseId, this.sessionId));
 	}
@@ -269,12 +255,12 @@ public class Session
 		return RequestHelper.requestParsed(String.format("%s/databases?session-id=%s" + homeSharingGid, this.getRequestBase(), this.sessionId));
 	}
 
-	private LoginResponse doLoginWithHomeSharingGid(final String gid) throws Exception
+	private LoginResponse doLoginWithHomeSharingGid(String gid) throws Exception
 	{
 		return RequestHelper.requestParsed(String.format("%s/login?hasFP=1&hsgid=%s", this.getRequestBase(), gid));
 	}
 
-	protected LoginResponse doLogin(final String pairingGuid) throws Exception
+	protected LoginResponse doLogin(String pairingGuid) throws Exception
 	{
 		return RequestHelper.requestParsed(String.format("%s/login?pairing-guid=0x%s", this.getRequestBase(), pairingGuid));
 	}
@@ -327,19 +313,19 @@ public class Session
 		// until something happens
 		// GET /update?revision-number=1&daap-no-disconnect=1&session-id=1250589827
 
-		final UpdateResponse state = RequestHelper.requestParsed(String.format("%s/update?revision-number=%d&daap-no-disconnect=1&session-id=%s" + homeSharingGid, this.getRequestBase(), revision, sessionId), true);
+		UpdateResponse state = RequestHelper.requestParsed(String.format("%s/update?revision-number=%d&daap-no-disconnect=1&session-id=%s" + homeSharingGid, this.getRequestBase(), revision, sessionId), true);
 		revision = state.getServerRevision().getUnsignedValue();
 		return state;
 	}
 
 	public UpdateResponse updateServerRevision() throws Exception
 	{
-		final UpdateResponse state = RequestHelper.requestParsed(String.format("%s/update?session-id=%s&revision-number=%s&delta=0" + homeSharingGid, this.getRequestBase(), sessionId, revision), true);
+		UpdateResponse state = RequestHelper.requestParsed(String.format("%s/update?session-id=%s&revision-number=%s&delta=0" + homeSharingGid, this.getRequestBase(), sessionId, revision), true);
 		revision = state.getServerRevision().getUnsignedValue();
 		return state;
 	}
 
-	private void verifyHomeShare(final String hspid) throws Exception
+	private void verifyHomeShare(String hspid) throws Exception
 	{
 		RequestHelper.requestParsed(String.format("%s/home-share-verify?hspid=" + hspid + "&session-id=%s" + homeSharingGid, this.getRequestBase(), this.sessionId));
 	}
@@ -347,9 +333,9 @@ public class Session
 	private void fp_setup_first() throws Exception
 	{
 
-		final byte[] value = new byte[] { 2, 0, 2, (byte) 187 };
-		final byte[] nr = { 1 };
-		final ArrayList<byte[]> bytes = Lists.newArrayList("FPLYd".getBytes(StandardCharsets.UTF_8), new byte[] { 1 }, nr, new byte[] { 0, 0, 0, 0 }, new byte[] { (byte) value.length }, value);
+		byte[] value = new byte[] { 2, 0, 2, (byte) 187 };
+		byte[] nr = { 1 };
+		ArrayList<byte[]> bytes = Lists.newArrayList("FPLYd".getBytes(StandardCharsets.UTF_8), new byte[] { 1 }, nr, new byte[] { 0, 0, 0, 0 }, new byte[] { (byte) value.length }, value);
 		cert = RequestHelper.requestPost(String.format("%s/fp-setup?session-id=%s" + homeSharingGid, this.getRequestBase(), this.sessionId), concatenateByteArrays(bytes));
 		System.out.println(Util.toHex(cert));
 		return;
@@ -361,10 +347,10 @@ public class Session
 
 	}
 
-	private static byte[] concatenateByteArrays(final List<byte[]> blocks)
+	private static byte[] concatenateByteArrays(List<byte[]> blocks)
 	{
-		final ByteArrayOutputStream os = new ByteArrayOutputStream();
-		for(final byte[] b : blocks)
+		ByteArrayOutputStream os = new ByteArrayOutputStream();
+		for(byte[] b : blocks)
 		{
 			os.write(b, 0, b.length);
 		}

@@ -43,7 +43,7 @@ public class RaopRtspChallengeResponseHandler extends SimpleChannelHandler
 	private byte[] m_challenge;
 	private InetAddress m_localAddress;
 
-	public RaopRtspChallengeResponseHandler(final byte[] hwAddress)
+	public RaopRtspChallengeResponseHandler(byte[] hwAddress)
 	{
 		assert hwAddress.length == 6;
 
@@ -51,18 +51,17 @@ public class RaopRtspChallengeResponseHandler extends SimpleChannelHandler
 	}
 
 	@Override
-	public void messageReceived(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 	{
-		if(evt.getMessage() instanceof HttpRequest)
+		if(evt.getMessage() instanceof HttpRequest req)
 		{
-			final HttpRequest req = (HttpRequest) evt.getMessage();
 
-			synchronized(this)
+            synchronized(this)
 			{
 				if(req.headers().contains(HeaderChallenge))
 				{
 					/* The challenge is sent without padding! */
-					final byte[] challenge = Base64.decodeUnpadded(req.headers().get(HeaderChallenge));
+					byte[] challenge = Base64.decodeUnpadded(req.headers().get(HeaderChallenge));
 
 					/* Verify that we got 16 bytes */
 					if(challenge.length != 16)
@@ -87,9 +86,9 @@ public class RaopRtspChallengeResponseHandler extends SimpleChannelHandler
 	}
 
 	@Override
-	public void writeRequested(final ChannelHandlerContext ctx, final MessageEvent evt) throws Exception
+	public void writeRequested(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
 	{
-		final HttpResponse resp = (HttpResponse) evt.getMessage();
+		HttpResponse resp = (HttpResponse) evt.getMessage();
 
 		synchronized(this)
 		{
@@ -100,7 +99,7 @@ public class RaopRtspChallengeResponseHandler extends SimpleChannelHandler
 					/*
 					 * Get appropriate response to challenge and add to the response base-64 encoded. XXX
 					 */
-					final String sig = Base64.encodePadded(getSignature());
+					String sig = Base64.encodePadded(getSignature());
 
 					resp.headers().set(HeaderSignature, sig);
 				}
@@ -118,7 +117,7 @@ public class RaopRtspChallengeResponseHandler extends SimpleChannelHandler
 
 	private byte[] getSignature()
 	{
-		final ByteBuffer sigData = ByteBuffer.allocate(16 /* challenge */+ 16 /* ipv6 address */+ 6 /* hw address */);
+		ByteBuffer sigData = ByteBuffer.allocate(16 /* challenge */+ 16 /* ipv6 address */+ 6 /* hw address */);
 
 		sigData.put(m_challenge);
 		sigData.put(m_localAddress.getAddress());
@@ -131,7 +130,7 @@ public class RaopRtspChallengeResponseHandler extends SimpleChannelHandler
 			m_rsaPkCS1PaddingCipher.init(Cipher.ENCRYPT_MODE, AirTunesCrytography.PrivateKey);
 			return m_rsaPkCS1PaddingCipher.doFinal(sigData.array());
 		}
-		catch(final Exception e)
+		catch(Exception e)
 		{
 			throw new RuntimeException("Unable to sign response", e);
 		}

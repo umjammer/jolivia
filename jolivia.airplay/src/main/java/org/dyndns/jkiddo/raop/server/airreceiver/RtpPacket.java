@@ -28,7 +28,7 @@ public class RtpPacket
 
 	final private ChannelBuffer m_buffer;
 
-	protected RtpPacket(final int size)
+	protected RtpPacket(int size)
 	{
 		assert size >= Length;
 		m_buffer = ChannelBuffers.buffer(size);
@@ -36,12 +36,12 @@ public class RtpPacket
 		setVersion((byte) 2);
 	}
 
-	public RtpPacket(final ChannelBuffer buffer)
+	public RtpPacket(ChannelBuffer buffer)
 	{
 		m_buffer = buffer;
 	}
 
-	public RtpPacket(final ChannelBuffer buffer, final int minimumSize) throws ProtocolException
+	public RtpPacket(ChannelBuffer buffer, int minimumSize) throws ProtocolException
 	{
 		this(buffer);
 		if(buffer.capacity() < minimumSize)
@@ -74,7 +74,7 @@ public class RtpPacket
 	 * @param version
 	 *            RTP version number
 	 */
-	public void setVersion(final byte version)
+	public void setVersion(byte version)
 	{
 		assert (version & ~0x03) == 0;
 		m_buffer.setByte(0, (m_buffer.getByte(0) & ~(0xC0)) | (version << 6));
@@ -96,7 +96,7 @@ public class RtpPacket
 	 * @param padding
 	 *            RTP padding flag
 	 */
-	public void setPadding(final boolean padding)
+	public void setPadding(boolean padding)
 	{
 		m_buffer.setByte(0, (m_buffer.getByte(0) & ~0x20) | (padding ? 0x20 : 0x00));
 	}
@@ -114,10 +114,10 @@ public class RtpPacket
 	/**
 	 * Sets the RTP padding flag
 	 * 
-	 * @param padding
+	 * @param extension
 	 *            RTP padding flag
 	 */
-	public void setExtension(final boolean extension)
+	public void setExtension(boolean extension)
 	{
 		m_buffer.setByte(0, (m_buffer.getByte(0) & ~0x10) | (extension ? 0x10 : 0x00));
 	}
@@ -140,7 +140,7 @@ public class RtpPacket
 	 * @param csrcCount
 	 *            nubmer of CSRC ids
 	 */
-	public void setCsrcCount(final byte csrcCount)
+	public void setCsrcCount(byte csrcCount)
 	{
 		assert (csrcCount & ~0x0f) == 0;
 		m_buffer.setByte(0, (m_buffer.getByte(0) & ~0x0f) | csrcCount);
@@ -149,8 +149,7 @@ public class RtpPacket
 	/**
 	 * Sets the RTP marker flag
 	 * 
-	 * @param marker
-	 *            RTP marker flag
+	 * @return    RTP marker flag
 	 */
 	public boolean getMarker()
 	{
@@ -163,7 +162,7 @@ public class RtpPacket
 	 * @param marker
 	 *            RTP marker flag
 	 */
-	public void setMarker(final boolean marker)
+	public void setMarker(boolean marker)
 	{
 		m_buffer.setByte(1, (m_buffer.getByte(1) & ~0x80) | (marker ? 0x80 : 0x00));
 	}
@@ -184,7 +183,7 @@ public class RtpPacket
 	 * @param payloadType
 	 *            packet's payload type
 	 */
-	public void setPayloadType(final byte payloadType)
+	public void setPayloadType(byte payloadType)
 	{
 		assert (payloadType & ~0x7f) == 0;
 		m_buffer.setByte(1, (m_buffer.getByte(1) & ~0x7f) | payloadType);
@@ -203,10 +202,10 @@ public class RtpPacket
 	/**
 	 * Sets the packet's sequence number
 	 * 
-	 * @param value
+	 * @param sequence
 	 *            packet's sequence number
 	 */
-	public void setSequence(final int sequence)
+	public void setSequence(int sequence)
 	{
 		assert (sequence & ~0xffff) == 0;
 		m_buffer.setByte(2, (sequence & 0xff00) >> 8);
@@ -216,32 +215,30 @@ public class RtpPacket
 	@Override
 	public String toString()
 	{
-		final StringBuilder s = new StringBuilder();
 
-		s.append(this.getClass().getSimpleName());
-		s.append("(");
-		s.append(Integer.toHexString(getPayloadType()));
-		s.append(")");
+        String s = this.getClass().getSimpleName() +
+                "(" +
+                Integer.toHexString(getPayloadType()) +
+                ")" +
+                " " +
+                "ver=" +
+                getVersion() +
+                " " +
+                "pad=" +
+                getPadding() +
+                " " +
+                "ext=" +
+                getExtension() +
+                " " +
+                "csrcc=" +
+                getCsrcCount() +
+                " " +
+                "marker=" +
+                getMarker() +
+                " " +
+                "seq=" +
+                getSequence();
 
-		s.append(" ");
-		s.append("ver=");
-		s.append(getVersion());
-		s.append(" ");
-		s.append("pad=");
-		s.append(getPadding());
-		s.append(" ");
-		s.append("ext=");
-		s.append(getExtension());
-		s.append(" ");
-		s.append("csrcc=");
-		s.append(getCsrcCount());
-		s.append(" ");
-		s.append("marker=");
-		s.append(getMarker());
-		s.append(" ");
-		s.append("seq=");
-		s.append(getSequence());
-
-		return s.toString();
+		return s;
 	}
 }
