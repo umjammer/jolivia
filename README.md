@@ -5,6 +5,18 @@
 
 # Jolivia
 
+## Install
+
+## Usage
+
+## References
+
+## TODO
+
+---
+
+# [Original]()
+
 A Java application/library implementation of the DMAP family (DAAP, DACP, DPAP) and RAOP with Guice + Jetty + Zeroconf/Bonojur (through [jmDNS](http://sourceforge.net/projects/jmdns/)). The functionality is planned to resemble what is provided by eg. [dmapd](http://www.flyn.org/projects/dmapd/index.html). It should however be thought of as an integration library, not a final application itself. jolivia is scoped to support the following proprietary protocols:
 
  - Digital Media Access Protocol (DMAP)
@@ -15,26 +27,6 @@ A Java application/library implementation of the DMAP family (DAAP, DACP, DPAP) 
  - Remote Audio Output Protocol (RAOP)
 
 ## Q/A (How do I ... -)
-
-#### Q: <span style="color:red">How do I use Google Play Music by Music.app?</apsn>
-#### A:
-
- * run [jolivia](https://github.com/umjammer/jolivia/blob/develop/jolivia.example/src/main/java/org/dyndns/jkiddo/JoliviaMainer.java)
-    * `your_password` must be provided from https://support.google.com/accounts/answer/185833
-    * `android_id` is IMEI/MEID/ESN (but anything might be ok)
-```
-$ Java -cp ... org.dyndns.jkiddo.JoliviaMainer your@gmail.com your_password android_id
-```
-
- * select remote library on Music.app (library name is set by `name()` method)
-```Java
-  new Jolivia.JoliviaBuilder().name("Google Play Music Library")
-```
-
- * enter pairing code (code is set by `pairingCode()` method)
-```Java
-  .port(4000).pairingCode(2337).musicStoreReader(reader)
-```
 
 #### Q: How do I use the DACP feature?
 #### A:
