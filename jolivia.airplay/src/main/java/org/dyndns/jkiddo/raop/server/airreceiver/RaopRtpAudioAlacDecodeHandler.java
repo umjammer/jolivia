@@ -22,24 +22,25 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.sound.sampled.AudioFormat;
 
-import com.beatofthedrum.alacdecoder.AlacDecodeUtils;
-import com.beatofthedrum.alacdecoder.AlacFile;
+import com.beatofthedrum.alacdecoder.Alac;
 import io.netty.channel.ChannelHandler.Sharable;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 
 
 /**
- * Decodes the ALAC audio data in incoming audio packets to big endian unsigned PCM. Also serves as an {@link AudioStreamInformationProvider} This class assumes that ALAC requires no inter-packet state - it doesn't make any effort to feed the packets to ALAC in the correct order.
+ * Decodes the ALAC audio data in incoming audio packets to big endian unsigned PCM.
+ * Also serves as an {@link AudioStreamInformationProvider} This class assumes that
+ * ALAC requires no inter-packet state - it doesn't make any effort to feed the packets to ALAC in the correct order.
  */
 @Sharable
 public class RaopRtpAudioAlacDecodeHandler extends ChannelInboundHandlerAdapter implements AudioStreamInformationProvider {
 
-    private static final Logger LOGGER = Logger.getLogger(RaopRtpAudioAlacDecodeHandler.class.getName());
+    private static final Logger logger = Logger.getLogger(RaopRtpAudioAlacDecodeHandler.class.getName());
 
-    /*
-     * There are the indices into the SDP format options at which the sessions appear
-     */
+    //
+    // There are the indices into the SDP format options at which the sessions appear
+    //
 
     public static final int FormatOptionSamplesPerFrame = 0;
     public static final int FormatOption7a = 1;
@@ -56,8 +57,7 @@ public class RaopRtpAudioAlacDecodeHandler extends ChannelInboundHandlerAdapter 
     /**
      * The {@link AudioFormat} that corresponds to the output produced by the decoder
      */
-    private static final AudioFormat AudioOutputFormat = new AudioFormat(44100 /* sample rate */, 16 /* bits per sample */, 2 /* number of channels */, false /* unsigned */, true /* big endian */
-    );
+    private static final AudioFormat AudioOutputFormat = new AudioFormat(44100, 16, 2, false, true);
 
     /**
      * Number of samples per ALAC frame (packet). One sample here means *two* amplitues, one for the left channel and one for the right
@@ -67,7 +67,7 @@ public class RaopRtpAudioAlacDecodeHandler extends ChannelInboundHandlerAdapter 
     /**
      * Decoder state
      */
-    private final AlacFile m_alacFile;
+    private final int[] fmtp = new int[12];
 
     /**
      * Creates an ALAC decoder instance from a list of format options as they appear in the SDP session announcement.
@@ -78,30 +78,29 @@ public class RaopRtpAudioAlacDecodeHandler extends ChannelInboundHandlerAdapter 
     public RaopRtpAudioAlacDecodeHandler(String[] formatOptions) throws ProtocolException {
         m_samplesPerFrame = Integer.parseInt(formatOptions[FormatOptionSamplesPerFrame]);
 
-        /* We support only 16-bit ALAC */
+        // We support only 16-bit ALAC
         int bitsPerSample = Integer.parseInt(formatOptions[FormatOptionBitsPerSample]);
         if (bitsPerSample != 16)
             throw new ProtocolException("Sample size must be 16, but was " + bitsPerSample);
 
-        /* We support only 44100 kHz */
+        // We support only 44100 kHz
         int sampleRate = Integer.parseInt(formatOptions[FormatOption8a_rate]);
         if (sampleRate != 44100)
             throw new ProtocolException("Sample rate must be 44100, but was " + sampleRate);
 
-        m_alacFile = AlacDecodeUtils.create_alac(bitsPerSample, 2);
-        m_alacFile.setinfo_max_samples_per_frame = m_samplesPerFrame;
-        m_alacFile.setinfo_7a = Integer.parseInt(formatOptions[FormatOption7a]);
-        m_alacFile.setinfo_sample_size = bitsPerSample;
-        m_alacFile.setinfo_rice_historymult = Integer.parseInt(formatOptions[FormatOptionRiceHistoryMult]);
-        m_alacFile.setinfo_rice_initialhistory = Integer.parseInt(formatOptions[FormatOptionRiceInitialHistory]);
-        m_alacFile.setinfo_rice_kmodifier = Integer.parseInt(formatOptions[FormatOptionRiceKModifier]);
-        m_alacFile.setinfo_7f = Integer.parseInt(formatOptions[FormatOption7f]);
-        m_alacFile.setinfo_80 = Integer.parseInt(formatOptions[FormatOption80]);
-        m_alacFile.setinfo_82 = Integer.parseInt(formatOptions[FormatOption82]);
-        m_alacFile.setinfo_86 = Integer.parseInt(formatOptions[FormatOption86]);
-        m_alacFile.setinfo_8a_rate = sampleRate;
+        fmtp[1] = m_samplesPerFrame;
+        fmtp[2] = Integer.parseInt(formatOptions[FormatOption7a]);
+        fmtp[3] = bitsPerSample;
+        fmtp[4] = Integer.parseInt(formatOptions[FormatOptionRiceHistoryMult]);
+        fmtp[5] = Integer.parseInt(formatOptions[FormatOptionRiceInitialHistory]);
+        fmtp[6] = Integer.parseInt(formatOptions[FormatOptionRiceKModifier]);
+        fmtp[7] = Integer.parseInt(formatOptions[FormatOption7f]);
+        fmtp[8] = Integer.parseInt(formatOptions[FormatOption80]);
+        fmtp[9] = Integer.parseInt(formatOptions[FormatOption82]);
+        fmtp[10] = Integer.parseInt(formatOptions[FormatOption86]);
+        fmtp[11] = sampleRate;
 
-        LOGGER.log(Level.INFO, "Created ALAC decode for options " + Arrays.toString(formatOptions));
+        logger.log(Level.INFO, "Created ALAC decode for options " + Arrays.toString(formatOptions));
     }
 
     @Override
@@ -113,29 +112,28 @@ public class RaopRtpAudioAlacDecodeHandler extends ChannelInboundHandlerAdapter 
         if (!(msg instanceof RaopRtpPacket.Audio alacPacket))
             return msg;
 
-        /*
-         * The ALAC decode sometimes reads beyond the input's bounds (but later discards the data). To alleviate, we allocate 3 spare bytes at input buffer's end.
-         */
+        // The ALAC decode sometimes reads beyond the input's bounds (but later discards the data).
+        // To alleviate, we allocate 3 spare bytes at input buffer's end.
         byte[] alacBytes = new byte[alacPacket.getPayload().capacity() + 3];
         alacPacket.getPayload().getBytes(0, alacBytes, 0, alacPacket.getPayload().capacity());
 
-        /* Decode ALAC to PCM */
+        // Decode ALAC to PCM
         int[] pcmSamples = new int[m_samplesPerFrame * 2];
-        int pcmSamplesBytes = AlacDecodeUtils.decode_frame(m_alacFile, alacBytes, pcmSamples, m_samplesPerFrame);
+        int pcmSamplesBytes = Alac.decodeFrame(fmtp, alacBytes, pcmSamples, m_samplesPerFrame);
 
-        /* decode_frame() returns the number of *bytes*, not samples! */
+        // decode_frame() returns the number of *bytes*, not samples!
         int pcmSamplesLength = pcmSamplesBytes / 4;
         Level level = Level.FINEST;
-        if (LOGGER.isLoggable(level))
-            LOGGER.log(level, "Decoded " + alacBytes.length + " bytes of ALAC audio data to " + pcmSamplesLength + " PCM samples");
+        if (logger.isLoggable(level))
+            logger.log(level, "Decoded " + alacBytes.length + " bytes of ALAC audio data to " + pcmSamplesLength + " PCM samples");
 
-        /* Complain if the sender doesn't honour it's commitment */
+        // Complain if the sender doesn't honor its commitment
         if (pcmSamplesLength != m_samplesPerFrame)
             throw new ProtocolException("Frame declared to contain " + m_samplesPerFrame + ", but contained " + pcmSamplesLength);
 
-        /*
-         * Assemble PCM audio packet from original packet header and decoded data. The ALAC decode emits signed PCM samples as integers. We store them as as unsigned big endian integers in the packet.
-         */
+        // Assemble PCM audio packet from original packet header and decoded data.
+        // The ALAC decode emits signed PCM samples as integers.
+        // We store them as unsigned big endian integers in the packet.
 
         RaopRtpPacket.Audio pcmPacket;
         if (alacPacket instanceof RaopRtpPacket.AudioTransmit) {
@@ -148,7 +146,7 @@ public class RaopRtpAudioAlacDecodeHandler extends ChannelInboundHandlerAdapter 
             throw new ProtocolException("Packet type " + alacPacket.getClass() + " is not supported by the ALAC decoder");
 
         for (int i = 0; i < pcmSamples.length; ++i) {
-            /* Convert sample to big endian unsigned integer PCM */
+            // Convert sample to big endian unsigned integer PCM
             int pcmSampleUnsigned = pcmSamples[i] + 0x8000;
 
             pcmPacket.getPayload().setByte(2 * i, (pcmSampleUnsigned & 0xff00) >> 8);
