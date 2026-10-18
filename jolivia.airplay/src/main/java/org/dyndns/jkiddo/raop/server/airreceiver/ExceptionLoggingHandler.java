@@ -20,19 +20,22 @@ package org.dyndns.jkiddo.raop.server.airreceiver;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import org.jboss.netty.channel.*;
+import io.netty.channel.ChannelHandler.Sharable;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInboundHandlerAdapter;
 
 /**
  * Logs exceptions thrown by other channel handlers
  */
-public class ExceptionLoggingHandler extends SimpleChannelHandler
+@Sharable
+public class ExceptionLoggingHandler extends ChannelInboundHandlerAdapter
 {
 	private static final Logger LOGGER = Logger.getLogger(ExceptionLoggingHandler.class.getName());
 
 	@Override
-	public void exceptionCaught(ChannelHandlerContext ctx, ExceptionEvent evt) throws Exception
+	public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception
 	{
-		super.exceptionCaught(ctx, evt);
-		LOGGER.log(Level.WARNING, "Handler raised exception", evt.getCause());
+		LOGGER.log(Level.WARNING, "Handler raised exception", cause);
+		super.exceptionCaught(ctx, cause);
 	}
 }

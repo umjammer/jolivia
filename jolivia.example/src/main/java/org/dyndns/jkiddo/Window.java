@@ -36,6 +36,7 @@ import org.dyndns.jkiddo.logic.desk.DeskMusicStoreReader;
 import org.dyndns.jkiddo.logic.desk.GoogleStoreReader;
 import org.dyndns.jkiddo.logic.interfaces.IMusicStoreReader;
 import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 
 
 public class Window {

@@ -19,14 +19,18 @@ package org.dyndns.jkiddo.raop.server.airreceiver;
 
 import java.util.logging.Logger;
 
-import org.jboss.netty.channel.*;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelDuplexHandler;
+import io.netty.channel.ChannelHandler.Sharable;
+import io.netty.channel.ChannelHandlerContext;
 
 /**
  * Handles RTP timing.
  * <p>
  * Keeps track of the offset between the local audio clock and the remote clock, and uses the information to re-sync the audio output queue upon receiving a sync packet.
  */
-public class RaopRtpTimingHandler extends SimpleChannelHandler
+@Sharable
+public class RaopRtpTimingHandler extends ChannelDuplexHandler
 {
 	private static final Logger LOGGER = Logger.getLogger(RaopRtpTimingHandler.class.getName());
 
@@ -57,7 +61,7 @@ public class RaopRtpTimingHandler extends SimpleChannelHandler
 				timingRequestPacket.getReferenceTime().setDouble(0); /* Set by the source */
 				timingRequestPacket.getSendTime().setDouble(m_audioClock.getNowSecondsTime());
 
-				m_channel.write(timingRequestPacket);
+				m_channel.writeAndFlush(timingRequestPacket);
 				try
 				{
 					Thread.sleep(Math.round(TimeRequestInterval * 1000));
@@ -91,42 +95,45 @@ public class RaopRtpTimingHandler extends SimpleChannelHandler
 	}
 
 	@Override
-	public void channelOpen(ChannelHandlerContext ctx, ChannelStateEvent evt) throws Exception
+	public void channelActive(ChannelHandlerContext ctx) throws Exception
 	{
-		channelClosed(ctx, evt);
+		stopSynchronizationThread();
 
 		/* Start synchronization thread if it isn't already running */
 		if(m_synchronizationThread == null)
 		{
-			m_synchronizationThread = new Thread(new TimingRequester(ctx.getChannel()));
+			m_synchronizationThread = new Thread(new TimingRequester(ctx.channel()));
 			m_synchronizationThread.setDaemon(true);
 			m_synchronizationThread.setName("Time Synchronizer");
 			m_synchronizationThread.start();
 			LOGGER.fine("Time synchronizer started");
 		}
 
-		super.channelOpen(ctx, evt);
+		super.channelActive(ctx);
 	}
 
 	@Override
-	public void channelClosed(ChannelHandlerContext ctx, ChannelStateEvent evt) throws Exception
+	public void channelInactive(ChannelHandlerContext ctx) throws Exception
 	{
-		synchronized(this)
-		{
-			if(m_synchronizationThread != null)
-				m_synchronizationThread.interrupt();
-		}
+		stopSynchronizationThread();
+		super.channelInactive(ctx);
+	}
+
+	private synchronized void stopSynchronizationThread()
+	{
+		if(m_synchronizationThread != null)
+			m_synchronizationThread.interrupt();
 	}
 
 	@Override
-	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
+	public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception
 	{
-		if(evt.getMessage() instanceof RaopRtpPacket.Sync)
-			syncReceived((RaopRtpPacket.Sync) evt.getMessage());
-		else if(evt.getMessage() instanceof RaopRtpPacket.TimingResponse)
-			timingResponseReceived((RaopRtpPacket.TimingResponse) evt.getMessage());
+		if(msg instanceof RaopRtpPacket.Sync sync)
+			syncReceived(sync);
+		else if(msg instanceof RaopRtpPacket.TimingResponse timingResponse)
+			timingResponseReceived(timingResponse);
 
-		super.messageReceived(ctx, evt);
+		super.channelRead(ctx, msg);
 	}
 
 	private synchronized void timingResponseReceived(RaopRtpPacket.TimingResponse timingResponsePacket)

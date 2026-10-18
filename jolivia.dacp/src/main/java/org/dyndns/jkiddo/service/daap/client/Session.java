@@ -93,7 +93,7 @@ public class Session
 
 		getServerInfo();
 
-		logger.log(Level.DEBUG, "trying login for host={}", host);
+		logger.log(Level.DEBUG, "trying login for host={0}", host);
 		NSDictionary nsDic = Util.requestPList(username, password);
 		homeSharingGid = "&hsgid=" + ((NSString) nsDic.get("sgid")).getContent();
 		LoginResponse loginResponse = doLoginWithHomeSharingGid(((NSString) nsDic.get("sgid")).getContent());
@@ -134,7 +134,7 @@ public class Session
 		getServerInfo();
 
 		// http://192.168.254.128:3689/login?pairing-guid=0x0000000000000001
-		logger.log(Level.DEBUG, "trying login for host={} and guid={}", host, pairingGuid);
+		logger.log(Level.DEBUG, "trying login for host={0} and guid={1}", host, pairingGuid);
 		LoginResponse loginResponse = doLogin(pairingGuid);
 
 		sessionId = loginResponse.getSessionId().getValue();

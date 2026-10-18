@@ -15,6 +15,7 @@ import java.net.UnknownHostException;
 import org.dyndns.jkiddo.logic.desk.GoogleStoreReader;
 import org.dyndns.jkiddo.logic.interfaces.IMusicStoreReader;
 import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 
 public final class JoliviaMainer {
 	private static final Logger logger = System.getLogger(JoliviaMainer.class.getName());

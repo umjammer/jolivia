@@ -72,7 +72,7 @@ public abstract class SByteChunk extends AbstractChunk implements ByteChunk
 		if (value < MIN_VALUE || value > MAX_VALUE)
 		{
             if (logger.isLoggable(Level.ERROR))
-                logger.log(Level.ERROR, "Value is outside of signed byte range: {}", value);
+                logger.log(Level.ERROR, "Value is outside of signed byte range: {0}", value);
 		}
 		return value;
 	}

@@ -21,14 +21,16 @@ import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 
-import org.jboss.netty.buffer.*;
-import org.jboss.netty.channel.*;
-import org.jboss.netty.handler.codec.oneone.OneToOneDecoder;
+import io.netty.buffer.ByteBuf;
+import io.netty.channel.ChannelHandler.Sharable;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInboundHandlerAdapter;
 
 /**
  * De-crypt AES encoded audio data
  */
-public class RaopRtpAudioDecryptionHandler extends OneToOneDecoder
+@Sharable
+public class RaopRtpAudioDecryptionHandler extends ChannelInboundHandlerAdapter
 {
 	/**
 	 * The AES cipher. We request no padding because RAOP/AirTunes only encrypts full block anyway and leaves the trailing byte unencrypted
@@ -52,11 +54,16 @@ public class RaopRtpAudioDecryptionHandler extends OneToOneDecoder
 	}
 
 	@Override
-	protected synchronized Object decode(ChannelHandlerContext ctx, Channel channel, Object msg) throws Exception
+	public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception
+	{
+		ctx.fireChannelRead(decode(msg));
+	}
+
+	private synchronized Object decode(Object msg) throws Exception
 	{
 		if(msg instanceof RaopRtpPacket.Audio audioPacket)
 		{
-            ChannelBuffer audioPayload = audioPacket.getPayload();
+            ByteBuf audioPayload = audioPacket.getPayload();
 
 			/*
 			 * Cipher is restarted for every packet. We simply overwrite the encrypted data with the corresponding plain text

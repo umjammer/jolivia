@@ -13,7 +13,7 @@ package org.dyndns.jkiddo.jetty;
 import java.io.IOException;
 import java.util.Enumeration;
 
-import javax.inject.Singleton;
+import jakarta.inject.Singleton;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
@@ -23,6 +23,7 @@ import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 
 @Singleton
 public class ProxyFilter implements Filter
@@ -52,10 +53,10 @@ public class ProxyFilter implements Filter
 		while(headerNames.hasMoreElements())
 		{
 			String headerName = headerNames.nextElement();
-            logger.log(Level.INFO, "{}: {}", headerName, httpServletRequest.getHeader(headerName));
+            logger.log(Level.INFO, "{0}: {1}", headerName, httpServletRequest.getHeader(headerName));
 		}
 
-        logger.log(Level.INFO, "{}{}", httpServletRequest.getRequestURI(), queryString);
+        logger.log(Level.INFO, "{0}{1}", httpServletRequest.getRequestURI(), queryString);
 		logger.log(Level.INFO, "");
 		chain.doFilter(request, response);
 	}

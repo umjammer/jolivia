@@ -52,7 +52,7 @@ public class TestClient
 			getServerInfo();
 
 			// http://192.168.254.128:3689/login?pairing-guid=0x0000000000000001
-			logger.log(Level.DEBUG, "trying login for host={}", host);
+			logger.log(Level.DEBUG, "trying login for host={0}", host);
 			LoginResponse loginResponse = RequestHelper.requestParsed(String.format("%s/login", this.getRequestBase()));
 
 			sessionId = loginResponse.getSessionId().getValue();

@@ -13,8 +13,8 @@ package org.dyndns.jkiddo.service.daap.client;
 import java.lang.System.Logger.Level;
 import java.net.InetAddress;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import javax.jmdns.JmDNS;
 import javax.jmdns.NetworkTopologyEvent;
 import javax.jmdns.ServiceEvent;
@@ -51,14 +51,14 @@ public class PairedRemoteDiscoverer implements IDiscoverer
 	@Override
 	public void serviceAdded(ServiceEvent event)
 	{
-        logger.log(Level.INFO, "ADD: {}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
+        logger.log(Level.INFO, "ADD: {0}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
 		//serviceResolved(event);
 	}
 
 	@Override
 	public void serviceRemoved(ServiceEvent event)
 	{
-        logger.log(Level.INFO, "REMOVE: {}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
+        logger.log(Level.INFO, "REMOVE: {0}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
 		String code = database.findCode(event.getInfo().getName());
 		if(code != null)
 		{
@@ -70,14 +70,14 @@ public class PairedRemoteDiscoverer implements IDiscoverer
 	@Override
 	public void serviceResolved(ServiceEvent event)
 	{
-        logger.log(Level.INFO, "ADD: {}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
+        logger.log(Level.INFO, "ADD: {0}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
 
 		String code = database.findCode(event.getInfo().getName());
 		if(code != null)
 		{
 			try
 			{
-                logger.log(Level.DEBUG, "About to pair with {}", event.getInfo().getServer());
+                logger.log(Level.DEBUG, "About to pair with {0}", event.getInfo().getServer());
 				// If code is != null, we previously have been paired with this library. It does not mean that we still are.
 				String host;
 				// if(!Strings.isNullOrEmpty(event.getInfo().getServer()))
@@ -95,7 +95,7 @@ public class PairedRemoteDiscoverer implements IDiscoverer
 		}
 		else
 		{
-            logger.log(Level.DEBUG, "No matching code could be found to service: {}", event.getInfo().getName());
+            logger.log(Level.DEBUG, "No matching code could be found to service: {0}", event.getInfo().getName());
 		}
 	}
 
@@ -104,7 +104,7 @@ public class PairedRemoteDiscoverer implements IDiscoverer
 	{
 		JmDNS mdns = event.getDNS();
 		InetAddress address = event.getInetAddress();
-        logger.log(Level.INFO, "Registered PairedRemoteDiscoverer @ {}", address.getHostAddress());
+        logger.log(Level.INFO, "Registered PairedRemoteDiscoverer @ {0}", address.getHostAddress());
 		mdns.addServiceListener(ITouchAbleServerResource.TOUCH_ABLE_SERVER, this);
 		mdns.addServiceListener(ITouchAbleServerResource.DACP_TYPE, this);
 		mdns.addServiceListener(ITouchRemoteResource.TOUCH_REMOTE_CLIENT, this);

@@ -6,28 +6,30 @@ import java.net.Socket;
 import java.net.UnknownHostException;
 
 import org.dyndns.jkiddo.raop.server.airreceiver.Base64;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import com.google.common.primitives.Bytes;
 
 //@RunWith(Suite.class)
 public class TestAll {
 
-	@BeforeClass
+	@BeforeAll
 	public static void setUpClass() {
 		System.out.println("Master setup");
 
 	}
 
-	@AfterClass
+	@AfterAll
 	public static void tearDownClass() {
 		System.out.println("Master tearDown");
 
 	}
 
 	@Test
+	@Disabled("needs an AirPlay device at a fixed address")
 	public void doStuff() throws UnknownHostException, IOException {
 		byte[] bytes = new byte[] { 70, 80, 76, 89, 2, 1, 1, 0, 0, 0, 0,
 				4, 2, 0, 0, -69 };
@@ -49,8 +51,8 @@ public class TestAll {
 				(byte) (bytes.length + 2) }, bytes);
 
 		System.out.println(Base64.encodePadded(fullChallenge));
-		System.out.println(new String(com.sun.jersey.core.util.Base64.encode(fullChallenge)));
-		byte[] fff = com.sun.jersey.core.util.Base64.decode("ARJGUExZAgEBAAAAAAQCAAC7");
+		System.out.println(java.util.Base64.getEncoder().encodeToString(fullChallenge));
+		byte[] fff = java.util.Base64.getDecoder().decode("ARJGUExZAgEBAAAAAAQCAAC7");
 		outToServer.write(fullChallenge);
 		outToServer.flush();
 System.out.println(fff);

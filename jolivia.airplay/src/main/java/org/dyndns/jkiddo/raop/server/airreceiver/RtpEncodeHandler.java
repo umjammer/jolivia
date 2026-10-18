@@ -17,19 +17,21 @@
 
 package org.dyndns.jkiddo.raop.server.airreceiver;
 
-import org.jboss.netty.channel.*;
-import org.jboss.netty.handler.codec.oneone.OneToOneEncoder;
+import java.util.List;
+
+import io.netty.channel.ChannelHandler.Sharable;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.handler.codec.MessageToMessageEncoder;
 
 /**
  * Converts outgoing RTP packets into a sequence of bytes
  */
-public class RtpEncodeHandler extends OneToOneEncoder
+@Sharable
+public class RtpEncodeHandler extends MessageToMessageEncoder<RtpPacket>
 {
 	@Override
-	protected Object encode(ChannelHandlerContext ctx, Channel channel, Object msg) throws Exception
+	protected void encode(ChannelHandlerContext ctx, RtpPacket msg, List<Object> out) throws Exception
 	{
-		if(msg instanceof RtpPacket)
-			return ((RtpPacket) msg).getBuffer();
-		return msg;
+		out.add(msg.getBuffer());
 	}
 }

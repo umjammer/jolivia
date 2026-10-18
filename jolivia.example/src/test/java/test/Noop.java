@@ -31,7 +31,7 @@ import org.dyndns.jkiddo.service.daap.client.RemoteControl;
 import org.dyndns.jkiddo.service.daap.client.RequestHelper;
 import org.dyndns.jkiddo.service.daap.client.Session;
 import org.dyndns.jkiddo.service.daap.client.Speaker;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class Noop
 {

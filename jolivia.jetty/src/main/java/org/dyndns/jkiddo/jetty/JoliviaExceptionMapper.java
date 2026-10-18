@@ -10,15 +10,15 @@
  */
 package org.dyndns.jkiddo.jetty;
 
-import javax.inject.Singleton;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.Response.Status;
-import javax.ws.rs.ext.ExceptionMapper;
-import javax.ws.rs.ext.Provider;
+import jakarta.inject.Singleton;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response.Status;
+import jakarta.ws.rs.ext.ExceptionMapper;
+import jakarta.ws.rs.ext.Provider;
 
 import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 
-import com.sun.jersey.core.spi.factory.ResponseBuilderImpl;
 
 @Provider
 @Singleton
@@ -30,6 +30,6 @@ public class JoliviaExceptionMapper implements ExceptionMapper<Throwable>
 	public Response toResponse(Throwable exception)
 	{
 		logger.log(Level.WARNING, exception.getMessage(), exception);
-		return new ResponseBuilderImpl().status(Status.INTERNAL_SERVER_ERROR).build();
+		return Response.ok().status(Status.INTERNAL_SERVER_ERROR).build();
 	}
 }

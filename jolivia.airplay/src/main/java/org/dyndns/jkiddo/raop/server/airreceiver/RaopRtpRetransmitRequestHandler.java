@@ -21,10 +21,10 @@ import java.util.*;
 import java.util.logging.Logger;
 
 import org.dyndns.jkiddo.raop.server.airreceiver.RaopRtpPacket.RetransmitRequest;
-import org.jboss.netty.channel.Channel;
-import org.jboss.netty.channel.ChannelHandlerContext;
-import org.jboss.netty.channel.MessageEvent;
-import org.jboss.netty.channel.SimpleChannelUpstreamHandler;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelHandler.Sharable;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInboundHandlerAdapter;
 
 /**
  * Handles packet retransmissions.
@@ -33,7 +33,8 @@ import org.jboss.netty.channel.SimpleChannelUpstreamHandler;
  * <p>
  * Uses an {@link AudioClock} as it's time source, any thus only re-requests packets which can reasonably be expected to arrive before their play back time.
  */
-public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandler
+@Sharable
+public class RaopRtpRetransmitRequestHandler extends ChannelInboundHandlerAdapter
 {
 	private static final Logger LOGGER = Logger.getLogger(RaopRtpRetransmitRequestHandler.class.getName());
 
@@ -272,7 +273,7 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 				 * There is a current retransmit request, but the sequence cannot be appended. We transmit the current request and start building a new one
 				 */
 				if(channel.isOpen() && channel.isWritable())
-					channel.write(retransmitRequest);
+					channel.writeAndFlush(retransmitRequest);
 				retransmitRequest = null;
 			}
 
@@ -296,21 +297,21 @@ public class RaopRtpRetransmitRequestHandler extends SimpleChannelUpstreamHandle
 
 		/* Send the retransmit request we were building when the loop ended */
 		if (retransmitRequest != null && channel.isOpen() && channel.isWritable())
-			channel.write(retransmitRequest);
+			channel.writeAndFlush(retransmitRequest);
 	}
 
 	@Override
-	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
+	public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception
 	{
-		if(evt.getMessage() instanceof RaopRtpPacket.AudioTransmit)
-			audioTransmitReceived((RaopRtpPacket.AudioTransmit) evt.getMessage());
-		else if(evt.getMessage() instanceof RaopRtpPacket.AudioRetransmit)
-			audioRetransmitReceived((RaopRtpPacket.AudioRetransmit) evt.getMessage());
+		if(msg instanceof RaopRtpPacket.AudioTransmit audioTransmit)
+			audioTransmitReceived(audioTransmit);
+		else if(msg instanceof RaopRtpPacket.AudioRetransmit audioRetransmit)
+			audioRetransmitReceived(audioRetransmit);
 
-		super.messageReceived(ctx, evt);
+		super.channelRead(ctx, msg);
 
 		/* Request retransmits if necessary */
-		requestRetransmits(ctx.getChannel(), m_audioClock.getNextSecondsTime());
+		requestRetransmits(ctx.channel(), m_audioClock.getNextSecondsTime());
 	}
 
 	private synchronized void audioRetransmitReceived(RaopRtpPacket.AudioRetransmit audioPacket)

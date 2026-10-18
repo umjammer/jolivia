@@ -20,6 +20,7 @@ import net.coobird.thumbnailator.Thumbnails;
 import org.dyndns.jkiddo.dmp.util.DmapUtil;
 import org.dyndns.jkiddo.logic.interfaces.IImageStoreReader;
 import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 
 public class DeskImageStoreReader implements IImageStoreReader
 {
@@ -76,7 +77,7 @@ public class DeskImageStoreReader implements IImageStoreReader
                 }
 			}
 			else
-                logger.log(Level.DEBUG, "Symlink'ish ... {}", f.getAbsolutePath());
+                logger.log(Level.DEBUG, "Symlink''ish ... {0}", f.getAbsolutePath());
 		}
 		else if(isImage(f))
 		{
@@ -136,7 +137,7 @@ public class DeskImageStoreReader implements IImageStoreReader
 	{
 		if(image != null)
 		{
-            logger.log(Level.DEBUG, "Serving {}", image.getImageFilename());
+            logger.log(Level.DEBUG, "Serving {0}", image.getImageFilename());
 		}
 		return mapOfImageToFile.get(image).toURI();
 	}

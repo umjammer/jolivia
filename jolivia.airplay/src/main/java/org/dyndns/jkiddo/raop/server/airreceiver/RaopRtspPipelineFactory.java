@@ -17,55 +17,57 @@
 
 package org.dyndns.jkiddo.raop.server.airreceiver;
 
-import java.util.concurrent.ExecutorService;
-
 import org.dyndns.jkiddo.raop.server.IPlayingInformation;
-import org.jboss.netty.channel.*;
-import org.jboss.netty.handler.codec.http.HttpChunkAggregator;
-import org.jboss.netty.handler.codec.rtsp.*;
-import org.jboss.netty.handler.execution.ExecutionHandler;
+
+import io.netty.channel.ChannelHandler;
+import io.netty.channel.ChannelInitializer;
+import io.netty.channel.ChannelPipeline;
+import io.netty.channel.EventLoopGroup;
+import io.netty.channel.socket.SocketChannel;
+import io.netty.handler.codec.http.HttpObjectAggregator;
+import io.netty.handler.codec.rtsp.RtspDecoder;
+import io.netty.handler.codec.rtsp.RtspEncoder;
+import io.netty.util.concurrent.EventExecutorGroup;
 
 /**
  * Factory for AirTunes/RAOP RTSP channels
  */
-public class RaopRtspPipelineFactory implements ChannelPipelineFactory
+public class RaopRtspPipelineFactory extends ChannelInitializer<SocketChannel>
 {
 	private final byte[] hardwareAddressBytes;
-	private final ExecutionHandler channelExecutionHandler;
-	private final ExecutorService executorService;
-	private final SimpleChannelUpstreamHandler channel;
+	private final EventExecutorGroup channelExecutorGroup;
+	private final EventLoopGroup rtpEventLoopGroup;
+	private final ChannelHandler channel;
 	private final IPlayingInformation playingInformation;
 
-	public RaopRtspPipelineFactory(byte[] hardwareAddressBytes, ExecutionHandler channelExecutionHandler, ExecutorService executorService, SimpleChannelUpstreamHandler channel, IPlayingInformation playingInformation)
+	public RaopRtspPipelineFactory(byte[] hardwareAddressBytes, EventExecutorGroup channelExecutorGroup, EventLoopGroup rtpEventLoopGroup, ChannelHandler channel, IPlayingInformation playingInformation)
 	{
 		this.hardwareAddressBytes = hardwareAddressBytes;
-		this.channelExecutionHandler = channelExecutionHandler;
-		this.executorService = executorService;
+		this.channelExecutorGroup = channelExecutorGroup;
+		this.rtpEventLoopGroup = rtpEventLoopGroup;
 		this.channel = channel;
 		this.playingInformation = playingInformation;
 	}
 
 	@Override
-	public ChannelPipeline getPipeline() throws Exception
+	protected void initChannel(SocketChannel ch) throws Exception
 	{
 		final int maxRequestSize = 65536;
-		ChannelPipeline pipeline = Channels.pipeline();
+		ChannelPipeline pipeline = ch.pipeline();
 
-		pipeline.addLast("executionHandler", channelExecutionHandler);
 		pipeline.addLast("closeOnShutdownHandler", channel);
-		pipeline.addLast("exceptionLogger", new ExceptionLoggingHandler());
-		pipeline.addLast("decoder", new RtspRequestDecoder(4096, 8192, maxRequestSize * 2));
-		pipeline.addLast("aggregator", new HttpChunkAggregator(maxRequestSize));
-		pipeline.addLast("encoder", new RtspResponseEncoder());
-		pipeline.addLast("logger", new RtspLoggingHandler());
-		pipeline.addLast("errorResponse", new RtspErrorResponseHandler());
-		pipeline.addLast("challengeResponse", new RaopRtspChallengeResponseHandler(this.hardwareAddressBytes));
-		pipeline.addLast("header", new RaopRtspHeaderHandler());
-		pipeline.addLast("options", new RaopRtspOptionsHandler());
-		pipeline.addLast("audio", new RaopAudioHandler(executorService, channelExecutionHandler, playingInformation));
-		pipeline.addLast("unsupportedResponse", new RtspUnsupportedResponseHandler());
-
-		return pipeline;
+		pipeline.addLast("decoder", new RtspDecoder(4096, 8192, maxRequestSize * 2));
+		pipeline.addLast("aggregator", new HttpObjectAggregator(maxRequestSize));
+		pipeline.addLast("encoder", new RtspEncoder());
+		pipeline.addLast(channelExecutorGroup, "logger", new RtspLoggingHandler());
+		pipeline.addLast(channelExecutorGroup, "challengeResponse", new RaopRtspChallengeResponseHandler(this.hardwareAddressBytes));
+		pipeline.addLast(channelExecutorGroup, "header", new RaopRtspHeaderHandler());
+		pipeline.addLast(channelExecutorGroup, "options", new RaopRtspOptionsHandler());
+		pipeline.addLast(channelExecutorGroup, "audio", new RaopAudioHandler(rtpEventLoopGroup, channelExecutorGroup, playingInformation));
+		pipeline.addLast(channelExecutorGroup, "unsupportedResponse", new RtspUnsupportedResponseHandler());
+		/* Exceptions travel towards the tail of the pipeline */
+		pipeline.addLast(channelExecutorGroup, "exceptionLogger", new ExceptionLoggingHandler());
+		pipeline.addLast(channelExecutorGroup, "errorResponse", new RtspErrorResponseHandler());
 	}
 
 }

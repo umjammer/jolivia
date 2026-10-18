@@ -71,7 +71,7 @@ public abstract class UShortChunk extends AbstractChunk implements ShortChunk
 		if (value < MIN_VALUE || value > MAX_VALUE)
 		{
             if (logger.isLoggable(Level.ERROR))
-                logger.log(Level.ERROR, "Value is outside of unsigned short range: {}", value);
+                logger.log(Level.ERROR, "Value is outside of unsigned short range: {0}", value);
 		}
 		return value;
 	}

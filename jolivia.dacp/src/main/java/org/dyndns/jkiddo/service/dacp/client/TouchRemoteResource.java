@@ -20,20 +20,20 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.inject.Inject;
-import javax.inject.Named;
-import javax.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+import jakarta.inject.Singleton;
 import javax.jmdns.JmDNS;
 import javax.jmdns.NetworkTopologyEvent;
 import javax.jmdns.ServiceEvent;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import javax.ws.rs.GET;
-import javax.ws.rs.Path;
-import javax.ws.rs.QueryParam;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.Response.Status;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response.Status;
 
 import org.dyndns.jkiddo.IDiscoverer;
 import org.dyndns.jkiddo.dmcp.chunks.media.DeviceName;
@@ -47,7 +47,6 @@ import org.dyndns.jkiddo.service.dmap.Util;
 import org.dyndns.jkiddo.zeroconf.IZeroconfManager;
 import java.lang.System.Logger;
 
-import com.sun.jersey.core.spi.factory.ResponseBuilderImpl;
 
 @Singleton
 public class TouchRemoteResource extends MDNSResource implements ITouchRemoteResource, IDiscoverer
@@ -108,11 +107,11 @@ public class TouchRemoteResource extends MDNSResource implements ITouchRemoteRes
 			pc.add(new DeviceName("Jolivia’s iPhone"));
 			pc.add(new DeviceType("iPhone"));
 
-			return new ResponseBuilderImpl().entity(DmapUtil.serialize(pc, false)).status(Status.OK).build();
+			return Response.ok().entity(DmapUtil.serialize(pc, false)).status(Status.OK).build();
 		}
 
 		// TODO Response is not verified to be correct in iTunes regi - it is however better than nothing.
-		return new ResponseBuilderImpl().status(Status.UNAUTHORIZED).build();
+		return Response.ok().status(Status.UNAUTHORIZED).build();
 	}
 
 	@Override
@@ -150,7 +149,7 @@ public class TouchRemoteResource extends MDNSResource implements ITouchRemoteRes
 	@Override
 	public void serviceRemoved(ServiceEvent event)
 	{
-        logger.log(Level.INFO, "REMOVE: {}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
+        logger.log(Level.INFO, "REMOVE: {0}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
 		try
 		{
 			String code = database.findCode(event.getInfo().getName());
@@ -176,7 +175,7 @@ public class TouchRemoteResource extends MDNSResource implements ITouchRemoteRes
 	{
 		JmDNS mdns = event.getDNS();
 		InetAddress address = event.getInetAddress();
-        logger.log(Level.INFO, "Registered PairedRemoteDiscoverer @ {}", address.getHostAddress());
+        logger.log(Level.INFO, "Registered PairedRemoteDiscoverer @ {0}", address.getHostAddress());
 		mdns.addServiceListener(ITouchAbleServerResource.TOUCH_ABLE_SERVER, this);
 	}
 

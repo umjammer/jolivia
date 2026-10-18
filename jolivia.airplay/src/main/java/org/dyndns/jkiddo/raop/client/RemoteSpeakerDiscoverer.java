@@ -14,8 +14,8 @@ import java.net.InetAddress;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import javax.jmdns.JmDNS;
 import javax.jmdns.JmmDNS;
 import javax.jmdns.NetworkTopologyEvent;
@@ -25,6 +25,7 @@ import org.dyndns.jkiddo.IDiscoverer;
 import org.dyndns.jkiddo.raop.ISpeakerListener;
 import org.dyndns.jkiddo.raop.client.model.Device;
 import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 
 @Singleton
 public class RemoteSpeakerDiscoverer implements IDiscoverer
@@ -47,13 +48,13 @@ public class RemoteSpeakerDiscoverer implements IDiscoverer
 	@Override
 	public void serviceAdded(ServiceEvent event)
 	{
-        logger.log(Level.INFO, "ADD: {}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
+        logger.log(Level.INFO, "ADD: {0}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
 	}
 
 	@Override
 	public void serviceRemoved(ServiceEvent event)
 	{
-        logger.log(Level.DEBUG, "REMOVE: {}", event.getName());
+        logger.log(Level.DEBUG, "REMOVE: {0}", event.getName());
 		this.speakerListener.removeAvailableSpeaker(event.getInfo().getServer(), event.getInfo().getPort());
 	}
 
@@ -61,7 +62,7 @@ public class RemoteSpeakerDiscoverer implements IDiscoverer
 	@Override
 	public void serviceResolved(ServiceEvent event)
 	{
-        logger.log(Level.INFO, "ADD: {}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
+        logger.log(Level.INFO, "ADD: {0}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
 		speakerListener.registerAvailableSpeaker(DeviceConnectionService.getConnection(new Device(event.getName(), event.getInfo().getInetAddress(), event.getInfo().getPort())));
 	}
 
@@ -70,7 +71,7 @@ public class RemoteSpeakerDiscoverer implements IDiscoverer
 	{
 		JmDNS mdns = event.getDNS();
 		InetAddress address = event.getInetAddress();
-        logger.log(Level.INFO, "Registered RemoteSpeakerDiscoverer @ {}", address.getHostAddress());
+        logger.log(Level.INFO, "Registered RemoteSpeakerDiscoverer @ {0}", address.getHostAddress());
 		mdns.addServiceListener(ISpeakerListener.RAOP_TYPE, this);
 		interfaces.put(mdns, address);
 	}

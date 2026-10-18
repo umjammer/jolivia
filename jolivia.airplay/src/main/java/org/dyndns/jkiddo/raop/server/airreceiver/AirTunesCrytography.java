@@ -22,6 +22,7 @@ import java.lang.System.Logger.Level;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.security.GeneralSecurityException;
 import java.security.KeyFactory;
 import java.security.Provider;
 import java.security.interfaces.RSAPrivateKey;
@@ -97,6 +98,16 @@ public final class AirTunesCrytography
 
 	public static Cipher getCipher(String transformation)
 	{
+		try
+		{
+			/* The provider's jar is signed, so the regular API works. The reflective way below is denied by recent JVMs */
+			return Cipher.getInstance(transformation, Provider);
+		}
+		catch(GeneralSecurityException | SecurityException e)
+		{
+			logger.log(Level.DEBUG, "Cipher.getInstance() failed for " + transformation + ", falling back to reflection", e);
+		}
+
 		try
 		{
 			/* Split the transformation into algorithm, mode and padding */

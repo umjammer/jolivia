@@ -25,7 +25,7 @@ import org.dyndns.jkiddo.dmp.chunks.media.ItemName;
 import org.dyndns.jkiddo.dmp.chunks.media.ListingItem;
 import org.dyndns.jkiddo.dmp.model.Container;
 import org.dyndns.jkiddo.dmp.model.Database;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class DacpTestBed
 {

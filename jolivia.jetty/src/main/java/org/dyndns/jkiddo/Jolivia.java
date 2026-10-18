@@ -42,21 +42,23 @@ import org.dyndns.jkiddo.raop.ISpeakerListener;
 import org.dyndns.jkiddo.raop.server.IPlayingInformation;
 import org.dyndns.jkiddo.service.daap.client.IClientSessionListener;
 import org.dyndns.jkiddo.service.daap.client.Session;
+import org.eclipse.jetty.ee11.servlet.DefaultServlet;
+import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee11.servlet.security.ConstraintMapping;
+import org.eclipse.jetty.ee11.servlet.security.ConstraintSecurityHandler;
 import org.eclipse.jetty.security.Authenticator;
-import org.eclipse.jetty.security.ConstraintMapping;
-import org.eclipse.jetty.security.ConstraintSecurityHandler;
+import org.eclipse.jetty.security.Constraint;
 import org.eclipse.jetty.security.HashLoginService;
 import org.eclipse.jetty.security.SecurityHandler;
+import org.eclipse.jetty.security.UserStore;
 import org.eclipse.jetty.security.authentication.BasicAuthenticator;
 import org.eclipse.jetty.security.authentication.DigestAuthenticator;
 import org.eclipse.jetty.server.Connector;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
-import org.eclipse.jetty.servlet.DefaultServlet;
-import org.eclipse.jetty.servlet.ServletContextHandler;
-import org.eclipse.jetty.util.security.Constraint;
 import org.eclipse.jetty.util.security.Credential;
 import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 
 import com.google.common.base.Preconditions;
 import com.google.inject.servlet.GuiceFilter;
@@ -243,7 +245,7 @@ public class Jolivia {
 
 		Preconditions.checkArgument(!(builder.pairingCode > 9999 || builder.pairingCode < 0),
 				"Pairingcode must be expressed within 4 ciphers");
-        logger.log(Level.INFO, "Starting {} on port {}", builder.name, builder.port);
+        logger.log(Level.INFO, "Starting {0} on port {1}", builder.name, builder.port);
 		server = new Server(builder.port);
 
 		ServerConnector dmapConnector = new ServerConnector(server, new DmapConnectionFactory());
@@ -251,7 +253,8 @@ public class Jolivia {
 		server.setConnectors(new Connector[] { dmapConnector });
 
 		// Guice
-		ServletContextHandler sch = new ServletContextHandler(server, "/");
+		ServletContextHandler sch = new ServletContextHandler("/");
+		server.setHandler(sch);
 		joliviaServer = new JoliviaServer(builder.port, builder.airplayPort, builder.pairingCode, builder.name,
 				builder.clientSessionListener, builder.speakerListener, builder.imageStoreReader,
 				builder.musicStoreReader, builder.iplayingInformation, builder.security, builder.appleUsername,
@@ -274,7 +277,7 @@ public class Jolivia {
 					getSecurityHandler(username, password, DmapUtil.DAAP_REALM, new DigestAuthenticator()));
 		sch.addServlet(DefaultServlet.class, "/");
 
-        logger.log(Level.INFO, "{} started", builder.name);
+        logger.log(Level.INFO, "{0} started", builder.name);
 	}
 
 	public void start() throws Exception {
@@ -293,17 +296,17 @@ public class Jolivia {
 	private SecurityHandler getSecurityHandler(String username, String password, String realm,
                                                Authenticator authenticator) {
 
-		HashLoginService loginService = new HashLoginService();
-		loginService.putUser(username, Credential.getCredential(password), new String[] { "user" });
-		loginService.setName(realm);
+		UserStore userStore = new UserStore();
+		userStore.addUser(username, Credential.getCredential(password), new String[] { "user" });
+		HashLoginService loginService = new HashLoginService(realm);
+		loginService.setUserStore(userStore);
 
-		Constraint globalConstraint = new Constraint();
+		Constraint.Builder globalConstraintBuilder = new Constraint.Builder();
 		if (BasicAuthenticator.class.equals(authenticator.getClass()))
-			globalConstraint.setName(Constraint.__BASIC_AUTH);
+			globalConstraintBuilder.name(Authenticator.BASIC_AUTH);
 		if (DigestAuthenticator.class.equals(authenticator.getClass()))
-			globalConstraint.setName(Constraint.__DIGEST_AUTH);
-		globalConstraint.setRoles(new String[] { "user" });
-		globalConstraint.setAuthenticate(true);
+			globalConstraintBuilder.name(Authenticator.DIGEST_AUTH);
+		Constraint globalConstraint = globalConstraintBuilder.roles("user").build();
 
 		ConstraintMapping globalConstraintMapping = new ConstraintMapping();
 		globalConstraintMapping.setConstraint(globalConstraint);
@@ -324,11 +327,8 @@ public class Jolivia {
 	}
 
 	private static ConstraintMapping createRelaxation(String pathSpec) {
-		Constraint relaxation = new Constraint();
-		relaxation.setName(Constraint.ANY_ROLE);
-		relaxation.setAuthenticate(false);
 		ConstraintMapping constraintMapping = new ConstraintMapping();
-		constraintMapping.setConstraint(relaxation);
+		constraintMapping.setConstraint(Constraint.ALLOWED);
 		constraintMapping.setPathSpec(pathSpec);
 		return constraintMapping;
 	}

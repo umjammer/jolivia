@@ -113,7 +113,7 @@ public abstract class VersionChunk extends AbstractChunk
 		if (value < MIN_VALUE || value > MAX_VALUE)
 		{
             if (logger.isLoggable(Level.ERROR))
-                logger.log(Level.ERROR, "Value is outside of Version range: {}", value);
+                logger.log(Level.ERROR, "Value is outside of Version range: {0}", value);
 		}
 		return value;
 	}

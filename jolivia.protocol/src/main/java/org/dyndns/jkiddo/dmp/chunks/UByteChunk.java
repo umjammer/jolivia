@@ -71,7 +71,7 @@ public abstract class UByteChunk extends AbstractChunk implements ByteChunk
 		if (value < MIN_VALUE || value > MAX_VALUE)
 		{
             if (logger.isLoggable(Level.ERROR))
-                logger.log(Level.ERROR, "Value is outside of unsigned byte range: {}", value);
+                logger.log(Level.ERROR, "Value is outside of unsigned byte range: {0}", value);
 		}
 		return value;
 	}

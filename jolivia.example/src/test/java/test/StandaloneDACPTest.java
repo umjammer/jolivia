@@ -20,18 +20,17 @@ import org.dyndns.jkiddo.service.dmap.CustomByteArrayProvider;
 import org.dyndns.jkiddo.service.dmap.Util;
 import org.dyndns.jkiddo.zeroconf.IZeroconfManager;
 import org.dyndns.jkiddo.zeroconf.ZeroconfManagerImpl;
+import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee11.servlet.ServletHolder;
 import org.eclipse.jetty.server.Connector;
 import org.eclipse.jetty.server.Server;
-import org.eclipse.jetty.servlet.DefaultServlet;
-import org.eclipse.jetty.servlet.ServletContextHandler;
+import org.glassfish.jersey.server.ResourceConfig;
+import org.glassfish.jersey.servlet.ServletContainer;
 
+import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.name.Names;
-import com.google.inject.servlet.GuiceFilter;
-import com.google.inject.servlet.GuiceServletContextListener;
-import com.sun.jersey.guice.JerseyServletModule;
-import com.sun.jersey.guice.spi.container.servlet.GuiceContainer;
 
 public class StandaloneDACPTest {
 
@@ -59,9 +58,9 @@ public class StandaloneDACPTest {
 			}
 		};
 		
-		Injector injector = Guice.createInjector(new JerseyServletModule(){
+		Injector injector = Guice.createInjector(new AbstractModule(){
 			@Override
-			protected void configureServlets()
+			protected void configure()
 			{
 				bind(String.class).annotatedWith(Names.named(Util.APPLICATION_NAME)).toInstance(name);
 				bind(Integer.class).annotatedWith(Names.named(TouchRemoteResource.DACP_CLIENT_PAIRING_CODE)).toInstance(pairingCode);
@@ -81,24 +80,18 @@ public class StandaloneDACPTest {
 				bind(SomeJerseyServlet.class).asEagerSingleton();
 				
 				bind(CustomByteArrayProvider.class);
-				filter("*").through(ProxyFilter.class);
-				serve("/*").with(GuiceContainer.class);
 			}
 		});
 		
 		Server server = new Server(hostingPort);
 		Connector dmapConnector = new DmapConnector(server);
 		server.setConnectors(new Connector[] { dmapConnector });
-		ServletContextHandler sch = new ServletContextHandler(server, "/");
-		sch.addEventListener(new GuiceServletContextListener() {
-			
-			@Override
-			protected Injector getInjector() {
-				return injector;
-			}
-		});
-		sch.addFilter(GuiceFilter.class, "/*", EnumSet.of(DispatcherType.REQUEST));
-		sch.addServlet(DefaultServlet.class, "/");
+		ServletContextHandler sch = new ServletContextHandler("/");
+		server.setHandler(sch);
+		sch.addFilter(ProxyFilter.class, "/*", EnumSet.of(DispatcherType.REQUEST));
+		sch.addServlet(new ServletHolder(new ServletContainer(new ResourceConfig()
+				.register(injector.getInstance(SomeJerseyServlet.class))
+				.register(injector.getInstance(CustomByteArrayProvider.class)))), "/*");
 		server.start();
 		System.out.println();
 	}

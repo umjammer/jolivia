@@ -164,7 +164,7 @@ public class AudioOutputQueue implements AudioClock
 							/* Unmute line in case it was muted previously */
 							if(lineMuted)
 							{
-								logger.log(Level.INFO, "Audio data available, un-muting line");
+								LOGGER.log(Level.INFO, "Audio data available, un-muting line");
 
 								lineMuted = false;
 								applyGain();
@@ -421,7 +421,7 @@ public class AudioOutputQueue implements AudioClock
 		DataLine.Info lineInfo = new DataLine.Info(SourceDataLine.class, m_format, desiredBufferSize);
 		m_line = (SourceDataLine) AudioSystem.getLine(lineInfo);
 		m_line.open(m_format, desiredBufferSize);
-		logger.log(Level.INFO, "Audio output line created and openend. Requested buffer of " + desiredBufferSize / m_bytesPerFrame + " frames, got " + m_line.getBufferSize() / m_bytesPerFrame + " frames");
+		LOGGER.log(Level.INFO, "Audio output line created and openend. Requested buffer of " + desiredBufferSize / m_bytesPerFrame + " frames, got " + m_line.getBufferSize() / m_bytesPerFrame + " frames");
 
 		/*
 		 * Start enqueuer thread and wait for the line to start. The wait guarantees that the AudioClock functions return sensible values right after construction

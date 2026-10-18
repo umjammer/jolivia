@@ -1,6 +1,6 @@
 package org.dyndns.jkiddo;
 
-import javax.inject.Singleton;
+import jakarta.inject.Singleton;
 
 import org.dyndns.jkiddo.raop.ISpeakerListener;
 import org.dyndns.jkiddo.raop.client.model.DeviceConnection;

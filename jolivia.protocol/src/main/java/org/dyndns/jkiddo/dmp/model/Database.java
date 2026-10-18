@@ -46,7 +46,7 @@ public class Database
 	@DatabaseField(foreign = true, foreignAutoRefresh = true, foreignAutoCreate = true)
 	private Library library;
 
-	@DatabaseField(columnName = "dmap.itemname")
+	@DatabaseField(columnName = "dmap_itemname")
 	private String name;
 
 	@DatabaseField

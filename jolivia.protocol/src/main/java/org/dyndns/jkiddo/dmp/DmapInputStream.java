@@ -255,7 +255,7 @@ public class DmapInputStream extends BufferedInputStream
 			// ")");
 
             if (logger.isLoggable(Level.WARNING))
-                logger.log(Level.WARNING, "Expected a chunk with length {} but got {} ({}) {}", expected, length, chunk.getContentCodeString(), chunk.getClass());
+                logger.log(Level.WARNING, "Expected a chunk with length {0} but got {1} ({2}) {3}", expected, length, chunk.getContentCodeString(), chunk.getClass());
 		}
 	}
 }

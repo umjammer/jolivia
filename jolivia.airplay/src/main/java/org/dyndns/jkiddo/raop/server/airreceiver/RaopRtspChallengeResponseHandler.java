@@ -23,16 +23,16 @@ import java.nio.ByteBuffer;
 
 import javax.crypto.Cipher;
 
-import org.jboss.netty.channel.ChannelHandlerContext;
-import org.jboss.netty.channel.MessageEvent;
-import org.jboss.netty.channel.SimpleChannelHandler;
-import org.jboss.netty.handler.codec.http.HttpRequest;
-import org.jboss.netty.handler.codec.http.HttpResponse;
+import io.netty.channel.ChannelDuplexHandler;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelPromise;
+import io.netty.handler.codec.http.HttpRequest;
+import io.netty.handler.codec.http.HttpResponse;
 
 /**
  * Adds an {@code Apple-Response} header to a response if the request contain an {@code Apple-Request} header.
  */
-public class RaopRtspChallengeResponseHandler extends SimpleChannelHandler
+public class RaopRtspChallengeResponseHandler extends ChannelDuplexHandler
 {
 	private static final String HeaderChallenge = "Apple-Challenge";
 	private static final String HeaderSignature = "Apple-Response";
@@ -51,9 +51,9 @@ public class RaopRtspChallengeResponseHandler extends SimpleChannelHandler
 	}
 
 	@Override
-	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
+	public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception
 	{
-		if(evt.getMessage() instanceof HttpRequest req)
+		if(msg instanceof HttpRequest req)
 		{
 
             synchronized(this)
@@ -71,7 +71,7 @@ public class RaopRtspChallengeResponseHandler extends SimpleChannelHandler
 					 * Remember challenge and local address. Both are required to compute the response
 					 */
 					m_challenge = challenge;
-					m_localAddress = ((InetSocketAddress) ctx.getChannel().getLocalAddress()).getAddress();
+					m_localAddress = ((InetSocketAddress) ctx.channel().localAddress()).getAddress();
 				}
 				else
 				{
@@ -82,17 +82,15 @@ public class RaopRtspChallengeResponseHandler extends SimpleChannelHandler
 			}
 		}
 
-		super.messageReceived(ctx, evt);
+		super.channelRead(ctx, msg);
 	}
 
 	@Override
-	public void writeRequested(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
+	public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception
 	{
-		HttpResponse resp = (HttpResponse) evt.getMessage();
-
 		synchronized(this)
 		{
-			if(m_challenge != null)
+			if(msg instanceof HttpResponse resp && m_challenge != null)
 			{
 				try
 				{
@@ -112,7 +110,7 @@ public class RaopRtspChallengeResponseHandler extends SimpleChannelHandler
 			}
 		}
 
-		super.writeRequested(ctx, evt);
+		super.write(ctx, msg, promise);
 	}
 
 	private byte[] getSignature()

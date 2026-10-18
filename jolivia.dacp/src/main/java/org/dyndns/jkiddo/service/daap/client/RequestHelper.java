@@ -162,7 +162,7 @@ public final class RequestHelper
 	 */
 	private static byte[] request(String remoteUrl, boolean keepalive) throws Exception
 	{
-		logger.log(Level.DEBUG, "started request(remote={})", remoteUrl);
+		logger.log(Level.DEBUG, "started request(remote={0})", remoteUrl);
 
 		byte[] buffer = new byte[1024];
 

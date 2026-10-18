@@ -8,8 +8,8 @@ import java.net.SocketTimeoutException;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.inject.Inject;
-import javax.inject.Named;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
 import javax.jmdns.JmDNS;
 import javax.jmdns.NetworkTopologyEvent;
 import javax.jmdns.ServiceEvent;
@@ -50,18 +50,18 @@ public class UnpairedRemoteCrawler implements IDiscoverer {
 
 	@Override
 	public void serviceAdded(ServiceEvent event) {
-        logger.log(Level.INFO, "ADD: {}", event.getDNS().getServiceInfo(event.getType(),
+        logger.log(Level.INFO, "ADD: {0}", event.getDNS().getServiceInfo(event.getType(),
                 event.getName()));
 	}
 
 	@Override
 	public void serviceRemoved(ServiceEvent event) {
-        logger.log(Level.DEBUG, "REMOVE: {}", event.getName());
+        logger.log(Level.DEBUG, "REMOVE: {0}", event.getName());
 	}
 
 	@Override
 	public void serviceResolved(ServiceEvent event) {
-        logger.log(Level.INFO, "ADD: {}", event.getDNS().getServiceInfo(event.getType(),
+        logger.log(Level.INFO, "ADD: {0}", event.getDNS().getServiceInfo(event.getType(),
                 event.getName()));
 
 		try {
@@ -95,7 +95,7 @@ public class UnpairedRemoteCrawler implements IDiscoverer {
 	public void inetAddressAdded(NetworkTopologyEvent event) {
 		JmDNS mdns = event.getDNS();
 		InetAddress address = event.getInetAddress();
-        logger.log(Level.INFO, "Registered PairedRemoteDiscoverer @ {}", address.getHostAddress());
+        logger.log(Level.INFO, "Registered PairedRemoteDiscoverer @ {0}", address.getHostAddress());
 		mdns.addServiceListener(ITouchRemoteResource.TOUCH_REMOTE_CLIENT, this);
 		interfaces.put(mdns, address);
 	}

@@ -17,35 +17,36 @@
 
 package org.dyndns.jkiddo.raop.server.airreceiver;
 
+import java.util.List;
 import java.util.logging.Logger;
 
-import org.jboss.netty.buffer.*;
-import org.jboss.netty.channel.*;
-import org.jboss.netty.handler.codec.oneone.OneToOneDecoder;
+import io.netty.buffer.Unpooled;
+import io.netty.channel.ChannelHandler.Sharable;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.socket.DatagramPacket;
+import io.netty.handler.codec.MessageToMessageDecoder;
 
 /**
  * Decodes incoming packets, emitting instances of {@link RaopRtpPacket}
  */
-public class RaopRtpDecodeHandler extends OneToOneDecoder
+@Sharable
+public class RaopRtpDecodeHandler extends MessageToMessageDecoder<DatagramPacket>
 {
 	private static final Logger LOGGER = Logger.getLogger(RaopRtpDecodeHandler.class.getName());
 
 	@Override
-	protected Object decode(ChannelHandlerContext ctx, Channel channel, Object msg) throws Exception
+	protected void decode(ChannelHandlerContext ctx, DatagramPacket msg, List<Object> out) throws Exception
 	{
-		if(msg instanceof ChannelBuffer buffer)
+		/*
+		 * The packets rely on the buffer's capacity being the packet's length, and the received buffer is released after decoding, so copy it
+		 */
+		try
 		{
-
-            try
-			{
-				return RaopRtpPacket.decode(buffer);
-			}
-			catch(InvalidPacketException e1)
-			{
-				LOGGER.warning(e1.getMessage());
-				return buffer;
-			}
+			out.add(RaopRtpPacket.decode(Unpooled.copiedBuffer(msg.content())));
 		}
-		return msg;
+		catch(InvalidPacketException e1)
+		{
+			LOGGER.warning(e1.getMessage());
+		}
 	}
 }

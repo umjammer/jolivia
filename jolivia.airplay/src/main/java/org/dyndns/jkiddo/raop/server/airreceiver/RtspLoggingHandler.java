@@ -22,43 +22,42 @@ import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import org.jboss.netty.channel.ChannelHandlerContext;
-import org.jboss.netty.channel.ChannelStateEvent;
-import org.jboss.netty.channel.MessageEvent;
-import org.jboss.netty.channel.SimpleChannelHandler;
-import org.jboss.netty.handler.codec.http.HttpRequest;
-import org.jboss.netty.handler.codec.http.HttpResponse;
+import io.netty.channel.ChannelDuplexHandler;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelPromise;
+import io.netty.handler.codec.http.FullHttpRequest;
+import io.netty.handler.codec.http.HttpRequest;
+import io.netty.handler.codec.http.HttpResponse;
 
 /**
  * Logs RTSP requests and responses.
  */
-public class RtspLoggingHandler extends SimpleChannelHandler
+public class RtspLoggingHandler extends ChannelDuplexHandler
 {
 	private static final Logger LOGGER = Logger.getLogger(RtspLoggingHandler.class.getName());
 
 	@Override
-	public void channelConnected(ChannelHandlerContext ctx, ChannelStateEvent e) throws Exception
+	public void channelActive(ChannelHandlerContext ctx) throws Exception
 	{
-		logger.log(Level.INFO, "Client " + e.getChannel().getRemoteAddress() + " connected on " + e.getChannel().getLocalAddress());
+		LOGGER.log(Level.INFO, "Client " + ctx.channel().remoteAddress() + " connected on " + ctx.channel().localAddress());
+		super.channelActive(ctx);
 	}
 
 	@Override
-	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
+	public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception
 	{
 		try
 		{
-			HttpRequest req = (HttpRequest) evt.getMessage();
-
 			Level level = Level.FINE;
-			if(LOGGER.isLoggable(level))
+			if(msg instanceof HttpRequest req && LOGGER.isLoggable(level))
 			{
-				String content = req.getContent().toString(Charset.defaultCharset());
+				String content = req instanceof FullHttpRequest full ? full.content().toString(Charset.defaultCharset()) : "";
 
 				StringBuilder s = new StringBuilder();
 				s.append(">");
-				s.append(req.getMethod());
+				s.append(req.method());
 				s.append(" ");
-				s.append(req.getUri());
+				s.append(req.uri());
 				s.append("\n");
 				for(Map.Entry<String, String> header : req.headers())
 				{
@@ -74,25 +73,23 @@ public class RtspLoggingHandler extends SimpleChannelHandler
 		}
 		catch(Exception e)
 		{
-			logger.log(Level.ERROR, e.getMessage(), e);
+			LOGGER.log(Level.SEVERE, e.getMessage(), e);
 		}
 
-		super.messageReceived(ctx, evt);
+		super.channelRead(ctx, msg);
 	}
 
 	@Override
-	public void writeRequested(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
+	public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception
 	{
-		HttpResponse resp = (HttpResponse) evt.getMessage();
-
 		Level level = Level.FINE;
-		if(LOGGER.isLoggable(level))
+		if(msg instanceof HttpResponse resp && LOGGER.isLoggable(level))
 		{
 			StringBuilder s = new StringBuilder();
 			s.append("<");
-			s.append(resp.getStatus().getCode());
+			s.append(resp.status().code());
 			s.append(" ");
-			s.append(resp.getStatus().getReasonPhrase());
+			s.append(resp.status().reasonPhrase());
 			s.append("\n");
 			for(Map.Entry<String, String> header : resp.headers())
 			{
@@ -105,6 +102,6 @@ public class RtspLoggingHandler extends SimpleChannelHandler
 			LOGGER.log(Level.FINE, s.toString());
 		}
 
-		super.writeRequested(ctx, evt);
+		super.write(ctx, msg, promise);
 	}
 }

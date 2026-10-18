@@ -45,13 +45,13 @@ public class Container
 	@DatabaseField(foreign = true, foreignAutoRefresh = true, foreignAutoCreate = true)
 	private Database database;
 
-	@DatabaseField(generatedId = true, columnName = "dmap.itemid")
+	@DatabaseField(generatedId = true, columnName = "dmap_itemid")
 	private long itemId;
 
-	@DatabaseField(columnName = "daap.baseplaylist")
+	@DatabaseField(columnName = "daap_baseplaylist")
 	private int audioBasePlayList;
 
-	@DatabaseField(columnName = "dmap.itemname")
+	@DatabaseField(columnName = "dmap_itemname")
 	private String itemName;
 
 	public Container()

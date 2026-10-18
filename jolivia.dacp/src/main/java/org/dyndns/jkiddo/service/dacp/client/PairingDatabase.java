@@ -13,15 +13,16 @@ package org.dyndns.jkiddo.service.dacp.client;
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
 
-import javax.inject.Inject;
-import javax.inject.Named;
-import javax.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+import jakarta.inject.Singleton;
 
 import org.dyndns.jkiddo.service.dmap.Util;
-import org.skife.jdbi.v2.DBI;
-import org.skife.jdbi.v2.sqlobject.Bind;
-import org.skife.jdbi.v2.sqlobject.SqlQuery;
-import org.skife.jdbi.v2.sqlobject.SqlUpdate;
+import org.jdbi.v3.core.Jdbi;
+import org.jdbi.v3.sqlobject.SqlObjectPlugin;
+import org.jdbi.v3.sqlobject.customizer.Bind;
+import org.jdbi.v3.sqlobject.statement.SqlQuery;
+import org.jdbi.v3.sqlobject.statement.SqlUpdate;
 
 import com.google.common.base.Preconditions;
 
@@ -33,7 +34,7 @@ public class PairingDatabase implements IPairingDatabase
 	private final String serviceguid = Util.toHex(new StringBuilder("Jolivia!").reverse().toString().getBytes(StandardCharsets.UTF_8));
 	private final String randomPairCode = Util.toHex("Jolivia!".getBytes(StandardCharsets.UTF_8));
 
-	private final DBI dbi;
+	private final Jdbi dbi;
 	private final PairingDatabaseCommands dbHandler;
 
 	private final static String TABLE_PAIR = "pairing";
@@ -46,7 +47,7 @@ public class PairingDatabase implements IPairingDatabase
 	public PairingDatabase(@Named(NAME_OF_DB) String name) throws UnsupportedEncodingException, ClassNotFoundException
 	{
 		Class.forName("org.sqlite.JDBC");
-		dbi = new DBI("jdbc:sqlite:" + name);
+		dbi = Jdbi.create("jdbc:sqlite:" + name).installPlugin(new SqlObjectPlugin());
 		dbHandler = dbi.open().attach(PairingDatabaseCommands.class);
 		dbHandler.createTable();
 

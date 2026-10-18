@@ -17,16 +17,16 @@
 
 package org.dyndns.jkiddo.raop.server.airreceiver;
 
-import org.jboss.netty.channel.ChannelHandlerContext;
-import org.jboss.netty.channel.MessageEvent;
-import org.jboss.netty.channel.SimpleChannelHandler;
-import org.jboss.netty.handler.codec.http.HttpRequest;
-import org.jboss.netty.handler.codec.http.HttpResponse;
+import io.netty.channel.ChannelDuplexHandler;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelPromise;
+import io.netty.handler.codec.http.HttpRequest;
+import io.netty.handler.codec.http.HttpResponse;
 
 /**
  * Adds a few default headers to every RTSP response
  */
-public class RaopRtspHeaderHandler extends SimpleChannelHandler
+public class RaopRtspHeaderHandler extends ChannelDuplexHandler
 {
 	private static final String HeaderCSeq = "CSeq";
 
@@ -40,39 +40,41 @@ public class RaopRtspHeaderHandler extends SimpleChannelHandler
 	private String m_cseq;
 
 	@Override
-	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
+	public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception
 	{
-		HttpRequest req = (HttpRequest) evt.getMessage();
-
-		synchronized(this)
+		if(msg instanceof HttpRequest req)
 		{
-			if(req.headers().contains(HeaderCSeq))
+			synchronized(this)
 			{
-				m_cseq = req.headers().get(HeaderCSeq);
-			}
-			else
-			{
-				throw new ProtocolException("No CSeq header");
+				if(req.headers().contains(HeaderCSeq))
+				{
+					m_cseq = req.headers().get(HeaderCSeq);
+				}
+				else
+				{
+					throw new ProtocolException("No CSeq header");
+				}
 			}
 		}
 
-		super.messageReceived(ctx, evt);
+		super.channelRead(ctx, msg);
 	}
 
 	@Override
-	public void writeRequested(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
+	public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception
 	{
-		HttpResponse resp = (HttpResponse) evt.getMessage();
-
-		synchronized(this)
+		if(msg instanceof HttpResponse resp)
 		{
-			if(m_cseq != null)
-				resp.headers().set(HeaderCSeq, m_cseq);
+			synchronized(this)
+			{
+				if(m_cseq != null)
+					resp.headers().set(HeaderCSeq, m_cseq);
 
-			resp.headers().set(HeaderAudioJackStatus, HeaderAudioJackStatusDefault);
-			// resp.setHeader(HeaderAudioLatency, Long.toString(HeaderAudioLatencyFrames));
+				resp.headers().set(HeaderAudioJackStatus, HeaderAudioJackStatusDefault);
+				// resp.setHeader(HeaderAudioLatency, Long.toString(HeaderAudioLatencyFrames));
+			}
 		}
 
-		super.writeRequested(ctx, evt);
+		super.write(ctx, msg, promise);
 	}
 }

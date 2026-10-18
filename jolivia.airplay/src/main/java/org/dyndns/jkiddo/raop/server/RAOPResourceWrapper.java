@@ -4,26 +4,30 @@ import java.io.IOException;
 import java.net.Inet4Address;
 import java.net.InetSocketAddress;
 import java.util.Map;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
-import javax.inject.Inject;
-import javax.inject.Named;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
 
 import org.dyndns.jkiddo.raop.ISpeakerListener;
 import org.dyndns.jkiddo.raop.server.airreceiver.RaopRtspPipelineFactory;
 import org.dyndns.jkiddo.service.dmap.MDNSResource;
 import org.dyndns.jkiddo.service.dmap.Util;
 import org.dyndns.jkiddo.zeroconf.IZeroconfManager;
-import org.jboss.netty.bootstrap.ServerBootstrap;
-import org.jboss.netty.channel.ChannelHandlerContext;
-import org.jboss.netty.channel.ChannelStateEvent;
-import org.jboss.netty.channel.SimpleChannelUpstreamHandler;
-import org.jboss.netty.channel.group.ChannelGroup;
-import org.jboss.netty.channel.group.DefaultChannelGroup;
-import org.jboss.netty.channel.socket.nio.NioServerSocketChannelFactory;
-import org.jboss.netty.handler.execution.ExecutionHandler;
-import org.jboss.netty.handler.execution.OrderedMemoryAwareThreadPoolExecutor;
+
+import io.netty.bootstrap.ServerBootstrap;
+import io.netty.channel.ChannelHandler.Sharable;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInboundHandlerAdapter;
+import io.netty.channel.ChannelOption;
+import io.netty.channel.EventLoopGroup;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
+import io.netty.channel.group.ChannelGroup;
+import io.netty.channel.group.DefaultChannelGroup;
+import io.netty.channel.nio.NioIoHandler;
+import io.netty.channel.socket.nio.NioServerSocketChannel;
+import io.netty.util.concurrent.DefaultEventExecutorGroup;
+import io.netty.util.concurrent.EventExecutorGroup;
+import io.netty.util.concurrent.GlobalEventExecutor;
 
 import com.google.common.collect.Maps;
 
@@ -31,9 +35,9 @@ public class RAOPResourceWrapper extends MDNSResource
 {
 	public static final String RAOP_PORT_NAME = "RAOP_PORT_NAME";
 
-	private final ExecutorService executorService = Executors.newCachedThreadPool();
-	private final ChannelGroup allChannels = new DefaultChannelGroup();
-	private final ExecutionHandler channelExecutionHandler = new ExecutionHandler(new OrderedMemoryAwareThreadPoolExecutor(4, 0, 0));
+	private final EventLoopGroup eventLoopGroup = new MultiThreadIoEventLoopGroup(NioIoHandler.newFactory());
+	private final ChannelGroup allChannels = new DefaultChannelGroup(GlobalEventExecutor.INSTANCE);
+	private final EventExecutorGroup channelExecutorGroup = new DefaultEventExecutorGroup(4);
 
 	private final byte[] hardwareAddressBytes = Util.getHardwareAddress();
 	private final String hardwareAddressString = Util.toHexString(Util.getHardwareAddress());
@@ -52,21 +56,25 @@ public class RAOPResourceWrapper extends MDNSResource
 		this.name = applicationName;
 		this.register();
 		
-		SimpleChannelUpstreamHandler channel = new SimpleChannelUpstreamHandler() {
-			@Override
-			public void channelOpen(ChannelHandlerContext ctx, ChannelStateEvent e) throws Exception
-			{
-				allChannels.add(e.getChannel());
-				super.channelOpen(ctx, e);
-			}
-		};
+		ChannelInboundHandlerAdapter channel = new CloseOnShutdownHandler();
 
-		airTunesRtspBootstrap = new ServerBootstrap(new NioServerSocketChannelFactory(executorService, executorService));
-		airTunesRtspBootstrap.setPipelineFactory(new RaopRtspPipelineFactory(hardwareAddressBytes, channelExecutionHandler, executorService, channel, playingInformation));
-		airTunesRtspBootstrap.setOption("reuseAddress", true);
-		airTunesRtspBootstrap.setOption("child.tcpNoDelay", true);
-		airTunesRtspBootstrap.setOption("child.keepAlive", true);
-		allChannels.add(airTunesRtspBootstrap.bind(new InetSocketAddress(Inet4Address.getByName("0.0.0.0"), this.port)));
+		airTunesRtspBootstrap = new ServerBootstrap().group(eventLoopGroup).channel(NioServerSocketChannel.class);
+		airTunesRtspBootstrap.childHandler(new RaopRtspPipelineFactory(hardwareAddressBytes, channelExecutorGroup, eventLoopGroup, channel, playingInformation));
+		airTunesRtspBootstrap.option(ChannelOption.SO_REUSEADDR, true);
+		airTunesRtspBootstrap.childOption(ChannelOption.TCP_NODELAY, true);
+		airTunesRtspBootstrap.childOption(ChannelOption.SO_KEEPALIVE, true);
+		allChannels.add(airTunesRtspBootstrap.bind(new InetSocketAddress(Inet4Address.getByName("0.0.0.0"), this.port)).syncUninterruptibly().channel());
+	}
+
+	@Sharable
+	private class CloseOnShutdownHandler extends ChannelInboundHandlerAdapter
+	{
+		@Override
+		public void channelActive(ChannelHandlerContext ctx) throws Exception
+		{
+			allChannels.add(ctx.channel());
+			super.channelActive(ctx);
+		}
 	}
 
 	// http://nto.github.io/AirPlay.html
@@ -119,9 +127,8 @@ public class RAOPResourceWrapper extends MDNSResource
 	public void deRegister()
 	{
 		super.deRegister();
-		airTunesRtspBootstrap.shutdown();
 		allChannels.close().awaitUninterruptibly();
-		executorService.shutdown();
-		channelExecutionHandler.releaseExternalResources();
+		eventLoopGroup.shutdownGracefully();
+		channelExecutorGroup.shutdownGracefully();
 	}
 }

@@ -21,9 +21,8 @@
 
 	<dependencies>
 		<dependency>
-			<groupId>javax.inject</groupId>
-			<artifactId>javax.inject</artifactId>
-			<version>1</version>
+			<groupId>jakarta.inject</groupId>
+			<artifactId>jakarta.inject-api</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>jakarta.servlet</groupId>
@@ -32,8 +31,8 @@
 		</dependency>
 		<dependency>
 			<groupId>org.jdbi</groupId>
-			<artifactId>jdbi</artifactId>
-			<version>2.78</version>
+			<artifactId>jdbi3-sqlobject</artifactId>
+			<version>3.55.0</version>
 		</dependency>
 		<dependency>
 			<groupId>org.xerial</groupId>

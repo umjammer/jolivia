@@ -19,26 +19,27 @@ package org.dyndns.jkiddo.raop.server.airreceiver;
 
 import java.util.logging.Logger;
 
-import org.jboss.netty.channel.*;
-import org.jboss.netty.handler.codec.http.*;
-import org.jboss.netty.handler.codec.rtsp.RtspResponseStatuses;
-import org.jboss.netty.handler.codec.rtsp.RtspVersions;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.SimpleChannelInboundHandler;
+import io.netty.handler.codec.http.DefaultFullHttpResponse;
+import io.netty.handler.codec.http.HttpRequest;
+import io.netty.handler.codec.http.HttpResponse;
+import io.netty.handler.codec.rtsp.RtspResponseStatuses;
+import io.netty.handler.codec.rtsp.RtspVersions;
 
 /**
  * Sends a METHOD NOT VALID response if no other channel handler takes responsibility for a RTSP message.
  */
-public class RtspUnsupportedResponseHandler extends SimpleChannelUpstreamHandler
+public class RtspUnsupportedResponseHandler extends SimpleChannelInboundHandler<HttpRequest>
 {
 	private static final Logger LOGGER = Logger.getLogger(RtspUnsupportedResponseHandler.class.getName());
 
 	@Override
-	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
+	protected void channelRead0(ChannelHandlerContext ctx, HttpRequest req) throws Exception
 	{
-		HttpRequest req = (HttpRequest) evt.getMessage();
+		LOGGER.warning("Method " + req.method() + " is not supported");
 
-		LOGGER.warning("Method " + req.getMethod() + " is not supported");
-
-		HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.METHOD_NOT_VALID);
-		ctx.getChannel().write(response);
+		HttpResponse response = new DefaultFullHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.METHOD_NOT_VALID);
+		ctx.channel().writeAndFlush(response);
 	}
 }

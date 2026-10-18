@@ -37,6 +37,7 @@ import org.dyndns.jkiddo.zeroconf.IZeroconfManager;
 import org.dyndns.jkiddo.zeroconf.ZeroconfManagerImpl;
 import org.h2.tools.Server;
 import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableSet;
@@ -46,8 +47,13 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.name.Names;
 import com.google.inject.servlet.GuiceServletContextListener;
-import com.sun.jersey.guice.JerseyServletModule;
-import com.sun.jersey.guice.spi.container.servlet.GuiceContainer;
+import com.google.inject.servlet.ServletModule;
+
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+
+import org.glassfish.jersey.server.ResourceConfig;
+import org.glassfish.jersey.servlet.ServletContainer;
 
 public class JoliviaServer extends GuiceServletContextListener
 {
@@ -81,7 +87,7 @@ public class JoliviaServer extends GuiceServletContextListener
 		System.setProperty("java.net.preferIPv6Addresses", "false");
 		h2server = Server.createWebServer("-webPort", "9123", "-webAllowOthers");
 		h2server.start();
-        logger.log(Level.INFO, "h2 web server started on port http://{}:9123/", InetAddress.getLocalHost().getHostName());
+        logger.log(Level.INFO, "h2 web server started on port http://{0}:9123/", InetAddress.getLocalHost().getHostName());
 		logger.log(Level.INFO, "log in with empty username and password");
 		logger.log(Level.INFO, databaseUrl);
 
@@ -154,18 +160,34 @@ public class JoliviaServer extends GuiceServletContextListener
 			}
 		}, 
 		new RAOPModule(iplayingInformation, airplayPort), 
-		new JerseyServletModule() {
+		new ServletModule() {
 
 			@Override
 			protected void configureServlets()
 			{
 				bind(CustomByteArrayProvider.class);
-				filter("*").through(ProxyFilter.class);
-				serve("/*").with(GuiceContainer.class);
+				filter("/*").through(ProxyFilter.class);
+				serve("/*").with(JerseyContainer.class);
 			}
 		});
 		return injector;
 	}
+	/**
+	 * Jersey servlet serving the JAX-RS resources and providers managed by Guice
+	 */
+	@Singleton
+	static class JerseyContainer extends ServletContainer
+	{
+		@Inject
+		JerseyContainer(Injector injector)
+		{
+			super(new ResourceConfig()
+					.register(injector.getInstance(DMAPInterface.class))
+					.register(injector.getInstance(JoliviaExceptionMapper.class))
+					.register(injector.getInstance(CustomByteArrayProvider.class)));
+		}
+	}
+
 	@Override
 	public void contextDestroyed(ServletContextEvent servletContextEvent)
 	{

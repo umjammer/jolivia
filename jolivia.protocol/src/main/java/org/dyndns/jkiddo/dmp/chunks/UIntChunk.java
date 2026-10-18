@@ -86,7 +86,7 @@ public abstract class UIntChunk extends AbstractChunk implements IntChunk
 	{
 		if (value < MIN_VALUE || value > MAX_VALUE)
 		{
-            logger.log(Level.ERROR, "Value is outside of unsigned int range: {}", value);
+            logger.log(Level.ERROR, "Value is outside of unsigned int range: {0}", value);
 		}
 		return value;
 	}

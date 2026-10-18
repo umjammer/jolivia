@@ -11,10 +11,8 @@
 package org.dyndns.jkiddo.logic.desk;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
 import java.util.Calendar;
 import java.util.Collection;
@@ -22,6 +20,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.apache.tika.exception.TikaException;
+import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.metadata.TikaCoreProperties;
 import org.apache.tika.metadata.XMPDM;
@@ -63,6 +62,7 @@ import org.dyndns.jkiddo.dmp.chunks.media.PersistentId;
 import org.dyndns.jkiddo.dmp.model.MediaItem;
 import org.dyndns.jkiddo.logic.interfaces.IMusicStoreReader;
 import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import org.xml.sax.SAXException;
 
 import com.google.common.base.Strings;
@@ -124,7 +124,7 @@ public class DeskMusicStoreReader implements IMusicStoreReader
 				}
 			}
 			else
-                logger.log(Level.DEBUG, "Symlink'ish ... {}", f.getAbsolutePath());
+                logger.log(Level.DEBUG, "Symlink''ish ... {0}", f.getAbsolutePath());
 		}
 		else if(isMusic(f))
 		{
@@ -136,8 +136,10 @@ public class DeskMusicStoreReader implements IMusicStoreReader
 	{
 		BodyContentHandler handler = new BodyContentHandler();
 		Metadata metadata = new Metadata();
-		InputStream content = new FileInputStream(file);
-		parser.parse(content, handler, metadata, new ParseContext());
+		try(TikaInputStream content = TikaInputStream.get(file.toPath()))
+		{
+			parser.parse(content, handler, metadata, new ParseContext());
+		}
 
 		MediaItem song = new MediaItem();
 		song.setItemName(metadata.get(TikaCoreProperties.TITLE));

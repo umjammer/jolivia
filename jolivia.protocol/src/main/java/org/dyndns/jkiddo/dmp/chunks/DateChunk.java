@@ -78,7 +78,7 @@ public abstract class DateChunk extends AbstractChunk
 
 		{
              if (logger.isLoggable(Level.ERROR))
-                 logger.log(Level.ERROR, "Value is outside of Date range: {}", value);
+                 logger.log(Level.ERROR, "Value is outside of Date range: {0}", value);
 		}
 		return value;
 	}

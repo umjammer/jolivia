@@ -29,10 +29,10 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.Inflater;
 import java.util.zip.InflaterInputStream;
 
-import javax.ws.rs.core.HttpHeaders;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.Response.ResponseBuilder;
+import jakarta.ws.rs.core.HttpHeaders;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response.ResponseBuilder;
 
 import org.dyndns.jkiddo.NotImplementedException;
 import org.dyndns.jkiddo.dmp.chunks.Chunk;
@@ -43,7 +43,6 @@ import com.dd.plist.NSDictionary;
 import com.dd.plist.NSNumber;
 import com.dd.plist.NSString;
 import com.dd.plist.PropertyListParser;
-import com.sun.jersey.core.spi.factory.ResponseBuilderImpl;
 
 public class Util
 {
@@ -61,7 +60,7 @@ public class Util
 
 	public static Response buildAudioResponse(byte[] buffer, long position, String dmapKey, String dmapServiceName)
 	{
-		ResponseBuilder response = new ResponseBuilderImpl().header("Accept-Ranges", "bytes").header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, APPLICATION_X_DMAP_TAGGED).header("Connection", "close");
+		ResponseBuilder response = Response.ok().header("Accept-Ranges", "bytes").header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, APPLICATION_X_DMAP_TAGGED).header("Connection", "close");
 
 		if(position == 0)
 		{
@@ -81,7 +80,7 @@ public class Util
 	public static Response buildBinaryResponse(byte[] buffer, String dmapKey, String dmapServiceName)
 	{
 		
-		ResponseBuilder response = new ResponseBuilderImpl().header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_OCTET_STREAM).header(HttpHeaders.CONTENT_ENCODING, "gzip");
+		ResponseBuilder response = Response.ok().header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_OCTET_STREAM).header(HttpHeaders.CONTENT_ENCODING, "gzip");
 		response.status(Response.Status.OK);
 		response.entity(buffer);
 		response.header(HttpHeaders.CONTENT_LENGTH, Long.toString(buffer.length));
@@ -90,7 +89,7 @@ public class Util
 
 	private static ResponseBuilder buildResponse(String dmapKey, String dmapServiceName)
 	{
-		return new ResponseBuilderImpl().header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, APPLICATION_X_DMAP_TAGGED).header("Connection", "Keep-Alive").status(Response.Status.OK);
+		return Response.ok().header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, APPLICATION_X_DMAP_TAGGED).header("Connection", "Keep-Alive").status(Response.Status.OK);
 	}
 
 	enum SecurityType
@@ -100,7 +99,7 @@ public class Util
 
 	public static Response buildAuthenticationResponse(String dmapKey, String dmapServiceName, SecurityType sm) throws NoSuchAlgorithmException, UnsupportedEncodingException
 	{
-		ResponseBuilder builder = new ResponseBuilderImpl().header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, MediaType.TEXT_HTML).header(HttpHeaders.CONTENT_LENGTH, "0").header("Connection", "Keep-Alive").status(Response.Status.UNAUTHORIZED);
+		ResponseBuilder builder = Response.ok().header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, MediaType.TEXT_HTML).header(HttpHeaders.CONTENT_LENGTH, "0").header("Connection", "Keep-Alive").status(Response.Status.UNAUTHORIZED);
 
 		switch(sm)
 		{
@@ -199,7 +198,7 @@ public class Util
 					byte[] ifaceMacAddress = iface.getHardwareAddress();
 					if((ifaceMacAddress != null) && (ifaceMacAddress.length == 6) && !isBlockedHardwareAddress(ifaceMacAddress))
 					{
-                        logger.log(Level.INFO, "Hardware address is {} ({})", toHexString(ifaceMacAddress), iface.getDisplayName());
+                        logger.log(Level.INFO, "Hardware address is {0} ({1})", toHexString(ifaceMacAddress), iface.getDisplayName());
 						return Arrays.copyOfRange(ifaceMacAddress, 0, 6);
 					}
 				}
@@ -218,7 +217,7 @@ public class Util
 		try
 		{
 			byte[] hostAddress = Arrays.copyOfRange(InetAddress.getLocalHost().getAddress(), 0, 6);
-            logger.log(Level.INFO, "Hardware address is {} (IP address)", toHexString(hostAddress));
+            logger.log(Level.INFO, "Hardware address is {0} (IP address)", toHexString(hostAddress));
 			return hostAddress;
 		}
 		catch(Throwable e)

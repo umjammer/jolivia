@@ -10,10 +10,6 @@ import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
 import org.dyndns.jkiddo.raop.client.command.PlayCommand;
 import org.dyndns.jkiddo.raop.client.command.RateCommand;
 import org.dyndns.jkiddo.raop.client.command.ScrubCommand;
@@ -21,8 +17,14 @@ import org.dyndns.jkiddo.raop.client.command.StopCommand;
 import org.dyndns.jkiddo.raop.client.model.Device;
 import org.dyndns.jkiddo.raop.client.model.DeviceConnection;
 import org.dyndns.jkiddo.raop.client.model.DeviceResponse;
+import org.eclipse.jetty.http.HttpHeader;
+import org.eclipse.jetty.http.HttpStatus;
+import org.eclipse.jetty.io.Content;
+import org.eclipse.jetty.server.Handler;
 import org.eclipse.jetty.server.Request;
-import org.eclipse.jetty.server.handler.AbstractHandler;
+import org.eclipse.jetty.server.Response;
+import org.eclipse.jetty.util.Callback;
+import org.eclipse.jetty.util.Fields;
 
 import com.google.gson.Gson;
 
@@ -31,7 +33,7 @@ import com.google.gson.Gson;
  * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-public class JettyCommandService extends AbstractHandler
+public class JettyCommandService extends Handler.Abstract
 {
 	private static final Logger LOGGER = Logger.getLogger(JettyCommandService.class.getName());
 
@@ -58,51 +60,53 @@ public class JettyCommandService extends AbstractHandler
 		}
 	}
 
-	private void sendOKResponse(Request baseRequest, HttpServletResponse response) throws IOException
-	{
-		response.setStatus(HttpServletResponse.SC_OK);
-		baseRequest.setHandled(true);
-		Map<String, Object> responseMap = new HashMap<>();
-		responseMap.put("responseCode", "OK");
-		response.getWriter().println(new Gson().toJson(responseMap));
-	}
-
-	private void sendErrorResponse(int statusCode, String errorMessage, Request baseRequest, HttpServletResponse response) throws IOException
+	private static void sendJson(int statusCode, Map<String, Object> responseMap, Response response, Callback callback)
 	{
 		response.setStatus(statusCode);
-		baseRequest.setHandled(true);
+		Content.Sink.write(response, true, new Gson().toJson(responseMap) + System.lineSeparator(), callback);
+	}
+
+	private static void sendOKResponse(Response response, Callback callback)
+	{
+		Map<String, Object> responseMap = new HashMap<>();
+		responseMap.put("responseCode", "OK");
+		sendJson(HttpStatus.OK_200, responseMap, response, callback);
+	}
+
+	private static void sendErrorResponse(int statusCode, String errorMessage, Response response, Callback callback)
+	{
 		Map<String, Object> responseMap = new HashMap<>();
 		responseMap.put("responseCode", "ERROR");
 		responseMap.put("errorMessage", errorMessage);
-		response.getWriter().println(new Gson().toJson(responseMap));
+		sendJson(statusCode, responseMap, response, callback);
 	}
 
 	@Override
-	public void handle(String target, Request baseRequest, HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException
+	public boolean handle(Request request, Response response, Callback callback) throws Exception
 	{
-		if("/ci".equals(request.getRequestURI()))
+		if(!"/ci".equals(Request.getPathInContext(request)))
+			return false;
+
+		try
 		{
-			try
-			{
-				handleCommandRequest(baseRequest, request, response);
-			}
-			catch(RuntimeException e)
-			{
-				LOGGER.log(Level.SEVERE, e.getMessage(), e);
-			}
+			handleCommandRequest(Request.extractQueryParameters(request), response, callback);
 		}
+		catch(RuntimeException | IOException e)
+		{
+			LOGGER.log(Level.SEVERE, e.getMessage(), e);
+			sendErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR_500, e.getMessage(), response, callback);
+		}
+		return true;
 	}
 
-	private void handleCommandRequest(Request baseRequest, HttpServletRequest request, HttpServletResponse response) throws IOException
+	private void handleCommandRequest(Fields request, Response response, Callback callback) throws IOException
 	{
-		response.setContentType("application/json;charset=utf-8");
+		response.getHeaders().put(HttpHeader.CONTENT_TYPE, "application/json;charset=utf-8");
 
-		switch(Integer.parseInt(request.getParameter("t")))
+		switch(Integer.parseInt(request.getValue("t")))
 		{
 			case 1: // List devices
 			{
-				response.setStatus(HttpServletResponse.SC_OK);
-				baseRequest.setHandled(true);
 
 				List<Map<String, Object>> deviceList = new ArrayList<>();
 				for(Device device : deviceMap.values())
@@ -116,19 +120,19 @@ public class JettyCommandService extends AbstractHandler
 				Map<String, Object> responseMap = new HashMap<>();
 				responseMap.put("responseCode", "OK");
 				responseMap.put("devices", deviceList);
-				response.getWriter().println(new Gson().toJson(responseMap));
+				sendJson(HttpStatus.OK_200, responseMap, response, callback);
 			}
 				break;
 			case 2: // Start stream
 			{
-				String deviceId = request.getParameter("d");
-				String streamURL = request.getParameter("s");
+				String deviceId = request.getValue("d");
+				String streamURL = request.getValue("s");
 
 				Device device = deviceMap.get(deviceId);
 				if(device == null)
 				{
 					LOGGER.log(Level.SEVERE, "Device ID is not valid: " + deviceId);
-					sendErrorResponse(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Device ID is not valid: " + deviceId, baseRequest, response);
+					sendErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR_500, "Device ID is not valid: " + deviceId, response, callback);
 				}
 				else
 				{
@@ -138,18 +142,18 @@ public class JettyCommandService extends AbstractHandler
 
 					if(deviceResponse.getResponseCode() == 200)
 					{
-						sendOKResponse(baseRequest, response);
+						sendOKResponse(response, callback);
 					}
 					else
 					{
-						sendErrorResponse(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, deviceResponse.getResponseMessage(), baseRequest, response);
+						sendErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR_500, deviceResponse.getResponseMessage(), response, callback);
 					}
 				}
 			}
 				break;
 			case 3: // Stop stream
 			{
-				String deviceId = request.getParameter("d");
+				String deviceId = request.getValue("d");
 
 				Device device = deviceMap.get(deviceId);
 				DeviceConnection deviceConnection = DeviceConnectionService.getConnection(device);
@@ -158,17 +162,17 @@ public class JettyCommandService extends AbstractHandler
 
 				if(deviceResponse.getResponseCode() == 200)
 				{
-					sendOKResponse(baseRequest, response);
+					sendOKResponse(response, callback);
 				}
 				else
 				{
-					sendErrorResponse(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, deviceResponse.getResponseMessage(), baseRequest, response);
+					sendErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR_500, deviceResponse.getResponseMessage(), response, callback);
 				}
 			}
 				break;
 			case 4: // Get current content play state
 			{
-				String deviceId = request.getParameter("d");
+				String deviceId = request.getValue("d");
 
 				Device device = deviceMap.get(deviceId);
 				DeviceConnection deviceConnection = DeviceConnectionService.getConnection(device);
@@ -177,35 +181,33 @@ public class JettyCommandService extends AbstractHandler
 
 				if(deviceResponse.getResponseCode() == 200)
 				{
-					response.setStatus(HttpServletResponse.SC_OK);
-					baseRequest.setHandled(true);
 					Map<String, Object> responseMap = new HashMap<>();
 					responseMap.put("responseCode", "OK");
 					responseMap.put("duration", deviceResponse.getContentParameterMap().get("duration"));
 					responseMap.put("position", deviceResponse.getContentParameterMap().get("position"));
-					response.getWriter().println(new Gson().toJson(responseMap));
+					sendJson(HttpStatus.OK_200, responseMap, response, callback);
 				}
 				else
 				{
 					LOGGER.log(Level.INFO, "Error response: code=" + deviceResponse.getResponseCode() + " message=" + deviceResponse.getResponseMessage());
-					sendErrorResponse(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, deviceResponse.getResponseMessage(), baseRequest, response);
+					sendErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR_500, deviceResponse.getResponseMessage(), response, callback);
 				}
 			}
 				break;
 			case 5: // Change the rate of playback
 			{
-				String deviceId = request.getParameter("d");
+				String deviceId = request.getValue("d");
 				double rate = 0.0;
 				boolean rateParsed = false;
 				try
 				{
-					rate = Double.parseDouble(request.getParameter("r"));
+					rate = Double.parseDouble(request.getValue("r"));
 					rateParsed = true;
 				}
 				catch(NumberFormatException e)
 				{
-					LOGGER.log(Level.INFO, "Could not parse rate parameter: " + request.getParameter("r"));
-					sendErrorResponse(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Rate is not valid.", baseRequest, response);
+					LOGGER.log(Level.INFO, "Could not parse rate parameter: " + request.getValue("r"));
+					sendErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR_500, "Rate is not valid.", response, callback);
 				}
 
 				if(rateParsed)
@@ -217,30 +219,30 @@ public class JettyCommandService extends AbstractHandler
 
 					if(deviceResponse.getResponseCode() == 200)
 					{
-						sendOKResponse(baseRequest, response);
+						sendOKResponse(response, callback);
 					}
 					else
 					{
-						sendErrorResponse(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, deviceResponse.getResponseMessage(), baseRequest, response);
+						sendErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR_500, deviceResponse.getResponseMessage(), response, callback);
 					}
 				}
 			}
 				break;
 			case 6: // Scrub to the given location in the stream
 			{
-				String deviceId = request.getParameter("d");
+				String deviceId = request.getValue("d");
 
 				boolean scrubToParsed = false;
 				double scrubTo = 0.0;
 				try
 				{
-					scrubTo = Double.parseDouble(request.getParameter("p"));
+					scrubTo = Double.parseDouble(request.getValue("p"));
 					scrubToParsed = true;
 				}
 				catch(NumberFormatException e)
 				{
-					LOGGER.log(Level.INFO, "Could not parse position parameter: " + request.getParameter("p"));
-					sendErrorResponse(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Position is not valid.", baseRequest, response);
+					LOGGER.log(Level.INFO, "Could not parse position parameter: " + request.getValue("p"));
+					sendErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR_500, "Position is not valid.", response, callback);
 				}
 
 				if(scrubToParsed)
@@ -252,26 +254,24 @@ public class JettyCommandService extends AbstractHandler
 
 					if(deviceResponse.getResponseCode() == 200)
 					{
-						response.setStatus(HttpServletResponse.SC_OK);
-						baseRequest.setHandled(true);
 						Map<String, Object> responseMap = new HashMap<>();
 						responseMap.put("responseCode", "OK");
 						responseMap.put("duration", deviceResponse.getContentParameterMap().get("duration"));
 						responseMap.put("position", deviceResponse.getContentParameterMap().get("position"));
-						response.getWriter().println(new Gson().toJson(responseMap));
+						sendJson(HttpStatus.OK_200, responseMap, response, callback);
 					}
 					else
 					{
 						LOGGER.log(Level.INFO, "Error response: code=" + deviceResponse.getResponseCode() + " message=" + deviceResponse.getResponseMessage());
-						sendErrorResponse(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, deviceResponse.getResponseMessage(), baseRequest, response);
+						sendErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR_500, deviceResponse.getResponseMessage(), response, callback);
 					}
 				}
 			}
 				break;
 			default:
 			{
-				logger.log(Level.INFO, "Command not understood: " + request.getParameter("t"));
-				sendErrorResponse(HttpServletResponse.SC_NOT_ACCEPTABLE, "Command not understood.", baseRequest, response);
+				LOGGER.log(Level.INFO, "Command not understood: " + request.getValue("t"));
+				sendErrorResponse(HttpStatus.NOT_ACCEPTABLE_406, "Command not understood.", response, callback);
 			}
 		}
 	}

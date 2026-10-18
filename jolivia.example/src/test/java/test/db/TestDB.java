@@ -8,9 +8,9 @@ import org.dyndns.jkiddo.dmp.model.Database;
 import org.dyndns.jkiddo.dmp.model.Library;
 import org.dyndns.jkiddo.dmp.model.MediaItem;
 import org.h2.tools.Server;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import com.j256.ormlite.dao.Dao;
 import com.j256.ormlite.dao.DaoManager;
@@ -26,7 +26,7 @@ public class TestDB
 	private Dao<MediaItem, Integer> mediaItemDao;
 	private JdbcConnectionSource connectionSource;
 
-	@Before
+	@BeforeEach
 	public void before() throws SQLException
 	{
 		final String databaseUrl = "jdbc:h2:mem:test";
@@ -43,7 +43,7 @@ public class TestDB
 		TableUtils.createTable(connectionSource, MediaItem.class);
 	}
 
-	@After
+	@AfterEach
 	public void after() throws SQLException
 	{
 		try {

@@ -28,7 +28,8 @@ import org.dyndns.jkiddo.raop.server.audio.SampleByteFormat;
 import org.dyndns.jkiddo.raop.server.audio.SampleDimensions;
 import org.dyndns.jkiddo.raop.server.audio.SampleOffset;
 import org.dyndns.jkiddo.raop.server.audio.SampleRange;
-import org.junit.*;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 public class TestSampleBuffer {
 	@Test
@@ -76,8 +77,8 @@ public class TestSampleBuffer {
 		
 		for(int c=0; c < sampleDimensions.channels; ++c) {
 			for(int s=0; s < sampleDimensions.samples; ++s) {
-				Assert.assertEquals("[" + c + "," + s + "]", values[c][s], sampleBufferFromBytes.getSample(c,s), 1e-8);
-				Assert.assertEquals("[" + c + "," + s + "]", values[c][s], sampleBufferFromInts.getSample(c,s), 1e-8);
+				Assertions.assertEquals(values[c][s], sampleBufferFromBytes.getSample(c,s), 1e-8, "[" + c + "," + s + "]");
+				Assertions.assertEquals(values[c][s], sampleBufferFromInts.getSample(c,s), 1e-8, "[" + c + "," + s + "]");
 			}
 		}
 		
@@ -89,8 +90,8 @@ public class TestSampleBuffer {
 			byteFormat
 		);
 		
-		Assert.assertEquals(bytesWrapped.capacity(), byteBuffer.capacity());
-		Assert.assertEquals(0, byteBuffer.compareTo(bytesWrapped));
+		Assertions.assertEquals(bytesWrapped.capacity(), byteBuffer.capacity());
+		Assertions.assertEquals(0, byteBuffer.compareTo(bytesWrapped));
 	}	
 	
 	@Test
@@ -138,8 +139,8 @@ public class TestSampleBuffer {
 
 		for(int c=0; c < sampleDimensions.channels; ++c) {
 			for(int s=0; s < sampleDimensions.samples; ++s) {
-				Assert.assertEquals("[" + c + "," + s + "]", values[c][s], sampleBufferFromBytes.getSample(c,s), 1e-8);
-				Assert.assertEquals("[" + c + "," + s + "]", values[c][s], sampleBufferFromInts.getSample(c,s), 1e-8);
+				Assertions.assertEquals(values[c][s], sampleBufferFromBytes.getSample(c,s), 1e-8, "[" + c + "," + s + "]");
+				Assertions.assertEquals(values[c][s], sampleBufferFromInts.getSample(c,s), 1e-8, "[" + c + "," + s + "]");
 			}
 		}
 		
@@ -151,7 +152,7 @@ public class TestSampleBuffer {
 			byteFormat
 		);
 		
-		Assert.assertEquals(bytesWrapped.capacity(), byteBuffer.capacity());
-		Assert.assertEquals(0, byteBuffer.compareTo(bytesWrapped));
+		Assertions.assertEquals(bytesWrapped.capacity(), byteBuffer.capacity());
+		Assertions.assertEquals(0, byteBuffer.compareTo(bytesWrapped));
 	}
 }

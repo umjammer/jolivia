@@ -22,15 +22,17 @@ import java.util.logging.*;
 
 import javax.sound.sampled.AudioFormat;
 
-import org.jboss.netty.channel.*;
-import org.jboss.netty.handler.codec.oneone.OneToOneDecoder;
+import io.netty.channel.ChannelHandler.Sharable;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInboundHandlerAdapter;
 
 import com.beatofthedrum.alacdecoder.*;
 
 /**
  * Decodes the ALAC audio data in incoming audio packets to big endian unsigned PCM. Also serves as an {@link AudioStreamInformationProvider} This class assumes that ALAC requires no inter-packet state - it doesn't make any effort to feed the packets to ALAC in the correct order.
  */
-public class RaopRtpAudioAlacDecodeHandler extends OneToOneDecoder implements AudioStreamInformationProvider
+@Sharable
+public class RaopRtpAudioAlacDecodeHandler extends ChannelInboundHandlerAdapter implements AudioStreamInformationProvider
 {
 	private static final Logger LOGGER = Logger.getLogger(RaopRtpAudioAlacDecodeHandler.class.getName());
 
@@ -101,11 +103,16 @@ public class RaopRtpAudioAlacDecodeHandler extends OneToOneDecoder implements Au
 		m_alacFile.setinfo_86 = Integer.parseInt(formatOptions[FormatOption86]);
 		m_alacFile.setinfo_8a_rate = sampleRate;
 
-		logger.log(Level.INFO, "Created ALAC decode for options " + Arrays.toString(formatOptions));
+		LOGGER.log(Level.INFO, "Created ALAC decode for options " + Arrays.toString(formatOptions));
 	}
 
 	@Override
-	protected synchronized Object decode(ChannelHandlerContext ctx, Channel channel, Object msg) throws Exception
+	public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception
+	{
+		ctx.fireChannelRead(decode(msg));
+	}
+
+	private synchronized Object decode(Object msg) throws Exception
 	{
 		if(!(msg instanceof RaopRtpPacket.Audio alacPacket))
 			return msg;

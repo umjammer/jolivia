@@ -39,28 +39,28 @@ public class MediaItem
 	@DatabaseField(canBeNull = false)
 	private String externalIdentifer;
 
-	@DatabaseField(generatedId = true, columnName = "dmap.itemid")
+	@DatabaseField(generatedId = true, columnName = "dmap_itemid")
 	private int itemId;
 
-	@DatabaseField(columnName = "dmap.itemkind", canBeNull = false)
+	@DatabaseField(columnName = "dmap_itemkind", canBeNull = false)
 	private int itemKind;
 
-	@DatabaseField(columnName = "daap.songalbum")
+	@DatabaseField(columnName = "daap_songalbum")
 	private String songAlbum;
 
-	@DatabaseField(columnName = "daap.songartist")
+	@DatabaseField(columnName = "daap_songartist")
 	private String songArtist;
 
-	@DatabaseField(columnName = "dmap.itemname")
+	@DatabaseField(columnName = "dmap_itemname")
 	private String itemName;
 
-	@DatabaseField(columnName = "daap.songformat")
+	@DatabaseField(columnName = "daap_songformat")
 	private String mediaFormat;
 
-	@DatabaseField(columnName = "daap.songsamplerate")
+	@DatabaseField(columnName = "daap_songsamplerate")
 	private int songSampleRate;
 
-	@DatabaseField(columnName = "daap.songtime")
+	@DatabaseField(columnName = "daap_songtime")
 	private int songTime;
 
 	@DatabaseField(foreign = true, foreignAutoRefresh = true, foreignAutoCreate = true, canBeNull = false)

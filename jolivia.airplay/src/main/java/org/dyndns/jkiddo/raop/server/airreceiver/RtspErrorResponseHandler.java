@@ -17,33 +17,28 @@
 
 package org.dyndns.jkiddo.raop.server.airreceiver;
 
-import org.jboss.netty.channel.*;
-import org.jboss.netty.handler.codec.http.*;
-import org.jboss.netty.handler.codec.rtsp.*;
+import io.netty.channel.ChannelFutureListener;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInboundHandlerAdapter;
+import io.netty.handler.codec.http.DefaultFullHttpResponse;
+import io.netty.handler.codec.http.HttpResponse;
+import io.netty.handler.codec.rtsp.RtspResponseStatuses;
+import io.netty.handler.codec.rtsp.RtspVersions;
 
 /**
  * Sends an RTSP error response if one of the channel handlers throws an exception.
+ * <p>
+ * Must be placed at the end of the pipeline, since exceptions travel towards the pipeline's tail.
  */
-public class RtspErrorResponseHandler extends SimpleChannelHandler
+public class RtspErrorResponseHandler extends ChannelInboundHandlerAdapter
 {
 	/**
-	 * Prevents an infinite loop that otherwise occurs if write()ing the exception response itself triggers an exception (which we will then attempt to write(), triggering the same exception, ...) We avoid that loop by dropping all exception events after the first one.
+	 * Only the first exception is answered, the connection is closed afterwards anyway.
 	 */
 	private boolean m_messageTriggeredException;
 
 	@Override
-	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
-	{
-		synchronized(this)
-		{
-			m_messageTriggeredException = false;
-		}
-
-		super.messageReceived(ctx, evt);
-	}
-
-	@Override
-	public void exceptionCaught(ChannelHandlerContext ctx, ExceptionEvent evt) throws Exception
+	public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception
 	{
 		synchronized(this)
 		{
@@ -52,10 +47,10 @@ public class RtspErrorResponseHandler extends SimpleChannelHandler
 			m_messageTriggeredException = true;
 		}
 
-		if(ctx.getChannel().isConnected())
+		if(ctx.channel().isActive())
 		{
-			HttpResponse response = new DefaultHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.INTERNAL_SERVER_ERROR);
-			ctx.getChannel().write(response).addListener(ChannelFutureListener.CLOSE);
+			HttpResponse response = new DefaultFullHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.INTERNAL_SERVER_ERROR);
+			ctx.channel().writeAndFlush(response).addListener(ChannelFutureListener.CLOSE);
 		}
 	}
 }

@@ -17,7 +17,7 @@
 
 package org.dyndns.jkiddo.raop.server.airreceiver;
 
-import org.jboss.netty.buffer.ChannelBuffer;
+import io.netty.buffer.ByteBuf;
 
 /**
  * Base class for the various RTP packet types of RAOP/AirTunes
@@ -30,12 +30,12 @@ public abstract class RaopRtpPacket extends RtpPacket
 		setVersion((byte) 2);
 	}
 
-	protected RaopRtpPacket(ChannelBuffer buffer, int minimumSize) throws ProtocolException
+	protected RaopRtpPacket(ByteBuf buffer, int minimumSize) throws ProtocolException
 	{
 		super(buffer, minimumSize);
 	}
 
-	protected RaopRtpPacket(ChannelBuffer buffer)
+	protected RaopRtpPacket(ByteBuf buffer)
 	{
 		super(buffer);
 	}
@@ -49,7 +49,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 	 *            the start index
 	 * @return the integer, as long to preserve the original sign
 	 */
-	public static long getBeUInt(ChannelBuffer buffer, int index)
+	public static long getBeUInt(ByteBuf buffer, int index)
 	{
 		return((buffer.getByte(index + 0) & 0xffL) << 24) | ((buffer.getByte(index + 1) & 0xffL) << 16) | ((buffer.getByte(index + 2) & 0xffL) << 8) | ((buffer.getByte(index + 3) & 0xffL) << 0);
 	}
@@ -64,7 +64,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 	 * @param value
 	 *            the integer, as long to preserve the original sign
 	 */
-	public static void setBeUInt(ChannelBuffer buffer, int index, long value)
+	public static void setBeUInt(ByteBuf buffer, int index, long value)
 	{
 		assert (value & ~0xffffffffL) == 0;
 		buffer.setByte(index + 0, (int) ((value & 0xff000000L) >> 24));
@@ -82,7 +82,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 	 *            the start index
 	 * @return the short, as int to preserve the original sign
 	 */
-	public static int getBeUInt16(ChannelBuffer buffer, int index)
+	public static int getBeUInt16(ByteBuf buffer, int index)
 	{
 		return (int) (((buffer.getByte(index + 0) & 0xffL) << 8) | ((buffer.getByte(index + 1) & 0xffL) << 0));
 	}
@@ -97,7 +97,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 	 * @param value
 	 *            the short, as int to preserve the original sign
 	 */
-	public static void setBeUInt16(ChannelBuffer buffer, int index, int value)
+	public static void setBeUInt16(ByteBuf buffer, int index, int value)
 	{
 		assert (value & ~0xffffL) == 0;
 		buffer.setByte(index + 0, (int) ((value & 0xff00L) >> 8));
@@ -111,9 +111,9 @@ public abstract class RaopRtpPacket extends RtpPacket
 	{
 		public static final int Length = 8;
 
-		private final ChannelBuffer m_buffer;
+		private final ByteBuf m_buffer;
 
-		private NtpTime(ChannelBuffer buffer)
+		private NtpTime(ByteBuf buffer)
 		{
 			assert buffer.capacity() == Length;
 			m_buffer = buffer;
@@ -165,7 +165,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			setSequence(7);
 		}
 
-		protected Timing(ChannelBuffer buffer, int minimumSize) throws ProtocolException
+		protected Timing(ByteBuf buffer, int minimumSize) throws ProtocolException
 		{
 			super(buffer, minimumSize);
 		}
@@ -235,7 +235,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			setPayloadType(PayloadType);
 		}
 
-		private TimingRequest(ChannelBuffer buffer) throws ProtocolException
+		private TimingRequest(ByteBuf buffer) throws ProtocolException
 		{
 			super(buffer, Length);
 		}
@@ -257,7 +257,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			setPayloadType(PayloadType);
 		}
 
-		private TimingResponse(ChannelBuffer buffer) throws ProtocolException
+		private TimingResponse(ByteBuf buffer) throws ProtocolException
 		{
 			super(buffer, Length);
 		}
@@ -279,7 +279,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			setPayloadType(PayloadType);
 		}
 
-		private Sync(ChannelBuffer buffer) throws ProtocolException
+		private Sync(ByteBuf buffer) throws ProtocolException
 		{
 			super(buffer, Length);
 		}
@@ -376,7 +376,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			setSequence(1);
 		}
 
-		private RetransmitRequest(ChannelBuffer buffer) throws ProtocolException
+		private RetransmitRequest(ByteBuf buffer) throws ProtocolException
 		{
 			super(buffer, Length);
 		}
@@ -449,7 +449,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			super(length);
 		}
 
-		protected Audio(ChannelBuffer buffer, int minimumSize) throws ProtocolException
+		protected Audio(ByteBuf buffer, int minimumSize) throws ProtocolException
 		{
 			super(buffer, minimumSize);
 		}
@@ -480,11 +480,11 @@ public abstract class RaopRtpPacket extends RtpPacket
 		abstract public void setSSrc(long sSrc);
 
 		/**
-		 * ChannelBuffer containing the audio data
+		 * ByteBuf containing the audio data
 		 * 
 		 * @return channel buffer containing audio data
 		 */
-		abstract public ChannelBuffer getPayload();
+		abstract public ByteBuf getPayload();
 	}
 
 	/**
@@ -505,7 +505,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			setPayloadType(PayloadType);
 		}
 
-		private AudioTransmit(ChannelBuffer buffer) throws ProtocolException
+		private AudioTransmit(ByteBuf buffer) throws ProtocolException
 		{
 			super(buffer, Length);
 		}
@@ -535,7 +535,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 		}
 
 		@Override
-		public ChannelBuffer getPayload()
+		public ByteBuf getPayload()
 		{
 			return getBuffer().slice(Length, getLength() - Length);
 		}
@@ -578,7 +578,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 			setPayloadType(PayloadType);
 		}
 
-		private AudioRetransmit(ChannelBuffer buffer) throws ProtocolException
+		private AudioRetransmit(ByteBuf buffer) throws ProtocolException
 		{
 			super(buffer, Length);
 		}
@@ -640,7 +640,7 @@ public abstract class RaopRtpPacket extends RtpPacket
 		}
 
 		@Override
-		public ChannelBuffer getPayload()
+		public ByteBuf getPayload()
 		{
 			return getBuffer().slice(Length, getLength() - Length);
 		}
@@ -672,15 +672,15 @@ public abstract class RaopRtpPacket extends RtpPacket
 	}
 
 	/**
-	 * Creates an RTP packet from a {@link ChannelBuffer}, using the sub-class of {@link RaopRtpPacket} indicated by the packet's {@link #getPayloadType()}
+	 * Creates an RTP packet from a {@link ByteBuf}, using the sub-class of {@link RaopRtpPacket} indicated by the packet's {@link #getPayloadType()}
 	 * 
 	 * @param buffer
-	 *            ChannelBuffer containing the packet
+	 *            ByteBuf containing the packet
 	 * @return Instance of one of the sub-classes of {@link RaopRtpPacket}
 	 * @throws ProtocolException
 	 *             if the packet is invalid.
 	 */
-	public static RaopRtpPacket decode(ChannelBuffer buffer) throws ProtocolException
+	public static RaopRtpPacket decode(ByteBuf buffer) throws ProtocolException
 	{
 		RtpPacket rtpPacket = new RtpPacket(buffer, Length);
 

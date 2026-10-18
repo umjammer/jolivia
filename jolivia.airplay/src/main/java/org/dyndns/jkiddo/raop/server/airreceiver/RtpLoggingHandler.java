@@ -20,43 +20,43 @@ package org.dyndns.jkiddo.raop.server.airreceiver;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import org.jboss.netty.channel.ChannelHandlerContext;
-import org.jboss.netty.channel.MessageEvent;
-import org.jboss.netty.channel.SimpleChannelHandler;
+import io.netty.channel.ChannelDuplexHandler;
+import io.netty.channel.ChannelHandler.Sharable;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelPromise;
 
 /**
  * Logs incoming and outgoing RTP packets
  */
-public class RtpLoggingHandler extends SimpleChannelHandler
+@Sharable
+public class RtpLoggingHandler extends ChannelDuplexHandler
 {
 	private static final Logger LOGGER = Logger.getLogger(RtpLoggingHandler.class.getName());
 
 	@Override
-	public void messageReceived(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
+	public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception
 	{
-		if(evt.getMessage() instanceof RtpPacket packet)
+		if(msg instanceof RtpPacket packet)
 		{
-
             Level level = getPacketLevel(packet);
 			if(LOGGER.isLoggable(level))
-				LOGGER.log(level, evt.getRemoteAddress() + "> " + packet.toString());
+				LOGGER.log(level, ctx.channel().remoteAddress() + "> " + packet);
 		}
 
-		super.messageReceived(ctx, evt);
+		super.channelRead(ctx, msg);
 	}
 
 	@Override
-	public void writeRequested(ChannelHandlerContext ctx, MessageEvent evt) throws Exception
+	public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception
 	{
-		if(evt.getMessage() instanceof RtpPacket packet)
+		if(msg instanceof RtpPacket packet)
 		{
-
             Level level = getPacketLevel(packet);
 			if(LOGGER.isLoggable(level))
-				LOGGER.log(level, evt.getRemoteAddress() + "< " + packet.toString());
+				LOGGER.log(level, ctx.channel().remoteAddress() + "< " + packet);
 		}
 
-		super.writeRequested(ctx, evt);
+		super.write(ctx, msg, promise);
 	}
 
 	private Level getPacketLevel(RtpPacket packet)
