@@ -13,10 +13,10 @@ name: "CodeQL"
 
 on:
   push:
-    branches: [ vavi ]
+    branches: [ develop ]
   pull_request:
     # The branches below must be a subset of the branches above
-    branches: [ vavi ]
+    branches: [ develop ]
 #  schedule:
 #    - cron: '19 18 * * 0'
 

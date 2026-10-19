@@ -1,7 +1,7 @@
 [![Releases](https://jitpack.io/v/umjammer/jolivia.svg)](https://jitpack.io/#umjammer/jolivia)
 [![Java CI](https://github.com/umjammer/jolivia/actions/workflows/maven.yml/badge.svg)](https://github.com/umjammer/jolivia/actions/workflows/maven.yml)
 [![CodeQL](https://github.com/umjammer/jolivia/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/umjammer/jolivia/actions/workflows/codeql-analysis.yml)
-![Java](https://img.shields.io/badge/Java-8-b07219)
+![Java](https://img.shields.io/badge/Java-25-b07219)
 
 # Jolivia
 
