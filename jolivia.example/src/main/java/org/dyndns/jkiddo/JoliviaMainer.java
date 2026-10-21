@@ -15,7 +15,7 @@ import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.net.UnknownHostException;
 
-import org.dyndns.jkiddo.logic.desk.GoogleStoreReader;
+import org.dyndns.jkiddo.logic.desk.YouTubeMusicStoreReader;
 import org.dyndns.jkiddo.logic.interfaces.IMusicStoreReader;
 
 
@@ -33,11 +33,12 @@ public final class JoliviaMainer {
 
         try {
 //            IMusicStoreReader reader = new DeskMusicStoreReader();
-            IMusicStoreReader reader = new GoogleStoreReader(args[0], args[1], args[2]);
-            new Jolivia.JoliviaBuilder().name("Google Play Music Library")
+//            IMusicStoreReader reader = new GoogleStoreReader(args[0], args[1], args[2]);
+            IMusicStoreReader reader = new YouTubeMusicStoreReader();
+            new Jolivia.JoliviaBuilder().name("YouTube Music Library")
 //					.homeSharing("someuser", "somepass")
 //					.security(PasswordMethod.NO_PASSWORD, SecurityScheme.BASIC)
-                    .port(4000).pairingCode(2337).musicStoreReader(reader)
+                    .port(4000).airplayPort(5001).pairingCode(2337).musicStoreReader(reader)
                     .build().start();
 
         } catch (Exception e) {
