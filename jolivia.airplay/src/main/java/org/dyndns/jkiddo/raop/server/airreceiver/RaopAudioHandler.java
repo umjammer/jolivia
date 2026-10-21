@@ -132,6 +132,7 @@ public class RaopAudioHandler extends ChannelInboundHandlerAdapter {
     // private static Pattern s_pattern_sdp_a = Pattern.compile("^([a-z]+):(.*)$");
     // Added min-latency and max-latency tollerence
     private static final Pattern s_pattern_sdp_a = Pattern.compile("^([a-z]+.?[a-z]+):(.*)$");
+
     /**
      * SDP {@code a} attribute {@code rtpmap}. Format is <br>
      * {@code <format> <encoding>} for RAOP/AirTunes instead of {@code <format> <encoding>/<clock rate>}.

@@ -132,7 +132,7 @@ public class Util {
     public static String toHex(byte[] code) {
         StringBuilder sb = new StringBuilder();
         for (byte b : code) {
-            sb.append(String.format("%02x", b & 0xff));
+            sb.append("%02x".formatted(b & 0xff));
         }
         return sb.toString().toUpperCase();
     }

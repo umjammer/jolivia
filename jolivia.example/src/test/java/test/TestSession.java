@@ -34,6 +34,6 @@ public class TestSession extends Session {
 
     @SuppressWarnings("unchecked")
     public <T> T fire2() throws Exception {
-        return RequestHelper.requestParsed(String.format("%s/databases/%d/groups?meta=dmap.itemname,dmap.itemid,dmap.persistentid,daap.songartist,daap.groupalbumcount,daap.songartistid&type=music&group-type=artists&sort=album&include-sort-headers=1&query=('daap.songartist!:'+('com.apple.itunes.extended-media-kind:1','com.apple.itunes.extended-media-kind:32','com.apple.itunes.xid'))&session-id=%s", getRequestBase(), getDatabase().getItemId(), getSessionId()), false);
+        return RequestHelper.requestParsed("%s/databases/%d/groups?meta=dmap.itemname,dmap.itemid,dmap.persistentid,daap.songartist,daap.groupalbumcount,daap.songartistid&type=music&group-type=artists&sort=album&include-sort-headers=1&query=('daap.songartist!:'+('com.apple.itunes.extended-media-kind:1','com.apple.itunes.extended-media-kind:32','com.apple.itunes.xid'))&session-id=%s".formatted(getRequestBase(), getDatabase().getItemId(), getSessionId()), false);
     }
 }

@@ -32,14 +32,14 @@ import io.netty.channel.ChannelPromise;
 @Sharable
 public class RtpLoggingHandler extends ChannelDuplexHandler {
 
-    private static final Logger LOGGER = Logger.getLogger(RtpLoggingHandler.class.getName());
+    private static final Logger logger = Logger.getLogger(RtpLoggingHandler.class.getName());
 
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
         if (msg instanceof RtpPacket packet) {
             Level level = getPacketLevel(packet);
-            if (LOGGER.isLoggable(level))
-                LOGGER.log(level, ctx.channel().remoteAddress() + "> " + packet);
+            if (logger.isLoggable(level))
+                logger.log(level, ctx.channel().remoteAddress() + "> " + packet);
         }
 
         super.channelRead(ctx, msg);
@@ -49,8 +49,8 @@ public class RtpLoggingHandler extends ChannelDuplexHandler {
     public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
         if (msg instanceof RtpPacket packet) {
             Level level = getPacketLevel(packet);
-            if (LOGGER.isLoggable(level))
-                LOGGER.log(level, ctx.channel().remoteAddress() + "< " + packet);
+            if (logger.isLoggable(level))
+                logger.log(level, ctx.channel().remoteAddress() + "< " + packet);
         }
 
         super.write(ctx, msg, promise);

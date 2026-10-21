@@ -11,6 +11,7 @@
 
 package org.dyndns.jkiddo.service.daap.client;
 
+
 public interface IClientSessionListener {
 
     void registerNewSession(Session session) throws Exception;

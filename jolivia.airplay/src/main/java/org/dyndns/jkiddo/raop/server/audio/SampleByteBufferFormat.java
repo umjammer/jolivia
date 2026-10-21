@@ -25,7 +25,8 @@ import javax.sound.sampled.AudioFormat;
 /**
  * Described to format of a byte-based sample buffer (usually a {@link ByteBuffer}).
  * <p>
- * Used as a factory for {SampleIndexedAccessor} instances which provide access to the buffer's samples as float values indexed by their channel and sample index.
+ * Used as a factory for {SampleIndexedAccessor} instances which provide access to the buffer's samples
+ * as float values indexed by their channel and sample index.
  */
 public final class SampleByteBufferFormat {
 

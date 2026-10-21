@@ -10,5 +10,4 @@ public interface IPlayingInformation {
     void notify(BufferedImage image);
 
     void notify(ListingItem chunk);
-
 }

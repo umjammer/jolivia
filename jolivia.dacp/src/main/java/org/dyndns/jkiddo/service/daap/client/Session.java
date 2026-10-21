@@ -196,7 +196,7 @@ public class Session {
 //        Iterable<ListingItem> items = allPlaylists.getListing().getListingItems();
 //        for (ListingItem item : items) {
 //            Container playlist = new Container(item.getSpecificChunk(ItemName.class).getValue(), 0, item.getSpecificChunk(ItemId.class).getUnsignedValue(), item.getSpecificChunk(ItemCount.class).getUnsignedValue());
-//            logger.log(Level.DEBUG, String.format("found radio genre=%s", playlist.getName()));
+//            logger.log(Level.DEBUG, "found radio genre=%s".formatted(playlist.getName()));
 //            rd.addPlaylist(playlist);
 //        }
         return rd;
@@ -225,27 +225,27 @@ public class Session {
     }
 
     private ItemsContainer getContainerDetails(int databaseId, int containerId) throws Exception {
-        return RequestHelper.requestParsed(String.format("%s/databases/%d/containers/%d/items?session-id=%s&type=music&meta=dmap.itemkind,dmap.itemid,dmap.containeritemid" + homeSharingGid, this.getRequestBase(), databaseId, containerId, sessionId));
+        return RequestHelper.requestParsed(("%s/databases/%d/containers/%d/items?session-id=%s&type=music&meta=dmap.itemkind,dmap.itemid,dmap.containeritemid" + homeSharingGid).formatted(this.getRequestBase(), databaseId, containerId, sessionId));
     }
 
     protected DatabaseContainerns getDatabaseContainerList(int databaseId) throws Exception {
-        return RequestHelper.requestParsed(String.format("%s/databases/%d/containers?session-id=%s&meta=dmap.itemid,dmap.itemname,dmap.persistentid,dmap.parentcontainerid,com.apple.itunes.is-podcast-playlist,com.apple.itunes.special-playlist,com.apple.itunes.smart-playlist,dmap.haschildcontainers,com.apple.itunes.saved-genius" + homeSharingGid, this.getRequestBase(), databaseId, this.sessionId));
+        return RequestHelper.requestParsed(("%s/databases/%d/containers?session-id=%s&meta=dmap.itemid,dmap.itemname,dmap.persistentid,dmap.parentcontainerid,com.apple.itunes.is-podcast-playlist,com.apple.itunes.special-playlist,com.apple.itunes.smart-playlist,dmap.haschildcontainers,com.apple.itunes.saved-genius" + homeSharingGid).formatted(this.getRequestBase(), databaseId, this.sessionId));
     }
 
     protected ServerDatabases getServerDatabases() throws Exception {
-        return RequestHelper.requestParsed(String.format("%s/databases?session-id=%s" + homeSharingGid, this.getRequestBase(), this.sessionId));
+        return RequestHelper.requestParsed("%s/databases?session-id=%s" + homeSharingGid.formatted(this.getRequestBase(), this.sessionId));
     }
 
     private LoginResponse doLoginWithHomeSharingGid(String gid) throws Exception {
-        return RequestHelper.requestParsed(String.format("%s/login?hasFP=1&hsgid=%s", this.getRequestBase(), gid));
+        return RequestHelper.requestParsed("%s/login?hasFP=1&hsgid=%s".formatted(this.getRequestBase(), gid));
     }
 
     protected LoginResponse doLogin(String pairingGuid) throws Exception {
-        return RequestHelper.requestParsed(String.format("%s/login?pairing-guid=0x%s", this.getRequestBase(), pairingGuid));
+        return RequestHelper.requestParsed("%s/login?pairing-guid=0x%s".formatted(this.getRequestBase(), pairingGuid));
     }
 
     protected String getRequestBase() {
-        return String.format("http://%s:%d", host, port);
+        return "http://%s:%d".formatted(host, port);
     }
 
     /**
@@ -254,23 +254,23 @@ public class Session {
      * @throws Exception
      */
     public void logout() throws Exception {
-        RequestHelper.dispatch(String.format("%s/logout?session-id=%s", this.getRequestBase(), this.sessionId));
+        RequestHelper.dispatch("%s/logout?session-id=%s".formatted(this.getRequestBase(), this.sessionId));
     }
 
     public ServerInfoResponse getServerInfo() throws Exception {
-        return RequestHelper.requestParsed(String.format("%s/server-info", this.getRequestBase()));
+        return RequestHelper.requestParsed("%s/server-info".formatted(this.getRequestBase()));
     }
 
     public DataControlInt getControlInt() throws Exception {
         if ("".equals(homeSharingGid))
-            return RequestHelper.requestParsed(String.format("%s/ctrl-int", this.getRequestBase()));
+            return RequestHelper.requestParsed("%s/ctrl-int".formatted(this.getRequestBase()));
         else
-            return RequestHelper.requestParsed(String.format("%s/ctrl-int?" + homeSharingGid.subSequence(1, homeSharingGid.length()), this.getRequestBase()));
+            return RequestHelper.requestParsed(("%s/ctrl-int?" + homeSharingGid.subSequence(1, homeSharingGid.length())).formatted(this.getRequestBase()));
     }
 
     /** Query the media server about the content codes it handles */
     public ContentCodesResponse getContentCodes() throws Exception {
-        return RequestHelper.requestParsed(String.format("%s/content-codes?session-id=%s" + homeSharingGid, this.getRequestBase(), this.sessionId));
+        return RequestHelper.requestParsed(("%s/content-codes?session-id=%s" + homeSharingGid).formatted(this.getRequestBase(), this.sessionId));
     }
 
     /**
@@ -286,32 +286,32 @@ public class Session {
         // until something happens
         // GET /update?revision-number=1&daap-no-disconnect=1&session-id=1250589827
 
-        UpdateResponse state = RequestHelper.requestParsed(String.format("%s/update?revision-number=%d&daap-no-disconnect=1&session-id=%s" + homeSharingGid, this.getRequestBase(), revision, sessionId), true);
+        UpdateResponse state = RequestHelper.requestParsed(("%s/update?revision-number=%d&daap-no-disconnect=1&session-id=%s" + homeSharingGid).formatted(this.getRequestBase(), revision, sessionId), true);
         revision = state.getServerRevision().getUnsignedValue();
         return state;
     }
 
     public UpdateResponse updateServerRevision() throws Exception {
-        UpdateResponse state = RequestHelper.requestParsed(String.format("%s/update?session-id=%s&revision-number=%s&delta=0" + homeSharingGid, this.getRequestBase(), sessionId, revision), true);
+        UpdateResponse state = RequestHelper.requestParsed(("%s/update?session-id=%s&revision-number=%s&delta=0" + homeSharingGid).formatted(this.getRequestBase(), sessionId, revision), true);
         revision = state.getServerRevision().getUnsignedValue();
         return state;
     }
 
     private void verifyHomeShare(String hspid) throws Exception {
-        RequestHelper.requestParsed(String.format("%s/home-share-verify?hspid=" + hspid + "&session-id=%s" + homeSharingGid, this.getRequestBase(), this.sessionId));
+        RequestHelper.requestParsed(("%s/home-share-verify?hspid=" + hspid + "&session-id=%s" + homeSharingGid).formatted(this.getRequestBase(), this.sessionId));
     }
 
     private void fp_setup_first() throws Exception {
         byte[] value = new byte[] {2, 0, 2, (byte) 187};
         byte[] nr = {1};
         ArrayList<byte[]> bytes = Lists.newArrayList("FPLYd".getBytes(StandardCharsets.UTF_8), new byte[] {1}, nr, new byte[] {0, 0, 0, 0}, new byte[] {(byte) value.length}, value);
-        cert = RequestHelper.requestPost(String.format("%s/fp-setup?session-id=%s" + homeSharingGid, this.getRequestBase(), this.sessionId), concatenateByteArrays(bytes));
+        cert = RequestHelper.requestPost(("%s/fp-setup?session-id=%s" + homeSharingGid).formatted(this.getRequestBase(), this.sessionId), concatenateByteArrays(bytes));
         System.out.println(Util.toHex(cert));
         return;
     }
 
     private void fp_setup_second() throws Exception {
-        RequestHelper.requestPost(String.format("%s/fp-setup?session-id=%s" + homeSharingGid, this.getRequestBase(), this.sessionId), cert);
+        RequestHelper.requestPost(("%s/fp-setup?session-id=%s" + homeSharingGid).formatted(this.getRequestBase(), this.sessionId), cert);
 
     }
 

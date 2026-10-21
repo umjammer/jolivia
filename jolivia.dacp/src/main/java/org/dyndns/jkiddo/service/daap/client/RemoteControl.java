@@ -80,23 +80,23 @@ public class RemoteControl {
         // using the next revision-number will make itunes keepalive
         // until something happens
         // http://192.168.254.128:3689/ctrl-int/1/playstatusupdate?revision-number=1&session-id=1034286700
-        return RequestHelper.requestParsed(String.format("%s/ctrl-int/1/playstatusupdate?revision-number=%d&session-id=%s", session.getRequestBase(), session.getRevision(), session.getSessionId()), true);
+        return RequestHelper.requestParsed("%s/ctrl-int/1/playstatusupdate?revision-number=%d&session-id=%s".formatted(session.getRequestBase(), session.getRevision(), session.getSessionId()), true);
     }
 
     public PlayingStatus getPlayStatusUpdate() throws Exception {
         // using revision-number=1 will make sure we return
         // instantly
         // http://192.168.254.128:3689/ctrl-int/1/playstatusupdate?revision-number=1&session-id=1034286700
-        return RequestHelper.requestParsed(String.format("%s/ctrl-int/1/playstatusupdate?revision-number=%d&session-id=%s", session.getRequestBase(), 1, session.getSessionId()));
+        return RequestHelper.requestParsed("%s/ctrl-int/1/playstatusupdate?revision-number=%d&session-id=%s".formatted(session.getRequestBase(), 1, session.getSessionId()));
     }
 
     public byte[] fetchCover(int imageWidth, int imageHeight) throws Exception {
         // http://192.168.254.128:3689/ctrl-int/1/nowplayingartwork?mw=320&mh=320&session-id=1940361390
-        return RequestHelper.requestBitmap(String.format("%s/ctrl-int/1/nowplayingartwork?mw=" + imageWidth + "&mh=" + imageHeight + "&session-id=%s", session.getRequestBase(), session.getSessionId()));
+        return RequestHelper.requestBitmap("%s/ctrl-int/1/nowplayingartwork?mw=" + imageWidth + "&mh=" + imageHeight + "&session-id=%s".formatted(session.getRequestBase(), session.getSessionId()));
     }
 
     public long getMasterVolume() throws Exception {
-        PropertyResponse unknown = RequestHelper.requestParsed(String.format("%s/ctrl-int/1/getproperty?properties=dmcp.volume&session-id=%s", session.getRequestBase(), session.getSessionId()));
+        PropertyResponse unknown = RequestHelper.requestParsed("%s/ctrl-int/1/getproperty?properties=dmcp.volume&session-id=%s".formatted(session.getRequestBase(), session.getSessionId()));
         return unknown.getMasterVolume().getUnsignedValue();
     }
 
@@ -109,7 +109,7 @@ public class RemoteControl {
     public Collection<Speaker> getSpeakers() throws Exception {
         List<Speaker> speakers = Lists.newArrayList();
 
-        SpeakerList speakerList = RequestHelper.requestParsed(String.format("%s/ctrl-int/1/getspeakers?session-id=%s", session.getRequestBase(), session.getSessionId()));
+        SpeakerList speakerList = RequestHelper.requestParsed("%s/ctrl-int/1/getspeakers?session-id=%s".formatted(session.getRequestBase(), session.getSessionId()));
         for (Dictionary dictonary : speakerList.getDictionaries()) {
             Speaker speaker = new Speaker();
             String name = dictonary.getSpecificChunk(ItemName.class).getValue();
@@ -153,7 +153,7 @@ public class RemoteControl {
             }
         }
 
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/setspeakers?speaker-id=%s&session-id=%s", session.getRequestBase(), idsString, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/setspeakers?speaker-id=%s&session-id=%s".formatted(session.getRequestBase(), idsString, session.getSessionId()));
     }
 
     /**
@@ -203,7 +203,7 @@ public class RemoteControl {
      * @throws Exception
      */
     private void setAbsoluteVolume(byte[] speakerId, int absoluteVolume) throws Exception {
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/setproperty?dmcp.volume=%d&include-speaker-id=%s" + "&session-id=%s", session.getRequestBase(), absoluteVolume, speakerId, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/setproperty?dmcp.volume=%d&include-speaker-id=%s" + "&session-id=%s".formatted(session.getRequestBase(), absoluteVolume, speakerId, session.getSessionId()));
     }
 
     /**
@@ -214,13 +214,13 @@ public class RemoteControl {
      * @throws Exception
      */
     private void setRelativeVolume(byte[] speakerId, int relativeVolume) throws Exception {
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/setproperty?speaker-id=%s&dmcp.volume=%d" + "&session-id=%s", session.getRequestBase(), speakerId, relativeVolume, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/setproperty?speaker-id=%s&dmcp.volume=%d" + "&session-id=%s".formatted(session.getRequestBase(), speakerId, relativeVolume, session.getSessionId()));
     }
 
     public PlayingStatus getNowPlaying(String albumid) throws Exception {
         // Try Wilco (Alex W)'s nowplaying extension /ctrl-int/1/items
         try {
-            return RequestHelper.requestParsed(String.format("%s/ctrl-int/1/items?session-id=%s&meta=dmap.itemname,dmap.itemid,daap.songartist,daap.songalbum,daap.songalbum,daap.songtime,daap.songuserrating,daap.songtracknumber&type=music&sort=album&query='daap.songalbumid:%s'", session.getRequestBase(), session.getSessionId(), albumid), false);
+            return RequestHelper.requestParsed("%s/ctrl-int/1/items?session-id=%s&meta=dmap.itemname,dmap.itemid,daap.songartist,daap.songalbum,daap.songalbum,daap.songtime,daap.songuserrating,daap.songtracknumber&type=music&sort=album&query='daap.songalbumid:%s'".formatted(session.getRequestBase(), session.getSessionId(), albumid), false);
         } catch (IOException e) {
             logger.log(Level.DEBUG, e.getMessage(), e);
             return getNowPlaying();
@@ -236,22 +236,22 @@ public class RemoteControl {
 
     public void pause() throws Exception {
         // http://192.168.254.128:3689/ctrl-int/1/pause?session-id=130883770
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/pause?session-id=%s", session.getRequestBase(), session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/pause?session-id=%s".formatted(session.getRequestBase(), session.getSessionId()));
     }
 
     public void play() throws Exception {
         // http://192.168.254.128:3689/ctrl-int/1/playpause?session-id=130883770
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/playpause?session-id=%s", session.getRequestBase(), session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/playpause?session-id=%s".formatted(session.getRequestBase(), session.getSessionId()));
     }
 
     public void next() throws Exception {
         // http://192.168.254.128:3689/ctrl-int/1/nextitem?session-id=130883770
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/nextitem?session-id=%s", session.getRequestBase(), session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/nextitem?session-id=%s".formatted(session.getRequestBase(), session.getSessionId()));
     }
 
     public void previous() throws Exception {
         // http://192.168.254.128:3689/ctrl-int/1/previtem?session-id=130883770
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/previtem?session-id=%s", session.getRequestBase(), session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/previtem?session-id=%s".formatted(session.getRequestBase(), session.getSessionId()));
     }
 
     public void setVolume(long volume) throws Exception {
@@ -259,23 +259,23 @@ public class RemoteControl {
             logger.log(Level.DEBUG, "Volume should be in the range 0 to 100");
         }
         // http://192.168.254.128:3689/ctrl-int/1/setproperty?dmcp.volume=100.000000&session-id=130883770
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/setproperty?dmcp.volume=%s&session-id=%s", session.getRequestBase(), volume, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/setproperty?dmcp.volume=%s&session-id=%s".formatted(session.getRequestBase(), volume, session.getSessionId()));
     }
 
     public void setProgress(int progressSeconds) throws Exception {
         // http://192.168.254.128:3689/ctrl-int/1/setproperty?dacp.playingtime=82784&session-id=130883770
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/setproperty?dacp.playingtime=%d&session-id=%s", session.getRequestBase(), progressSeconds * 1000, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/setproperty?dacp.playingtime=%d&session-id=%s".formatted(session.getRequestBase(), progressSeconds * 1000, session.getSessionId()));
     }
 
     public void setShuffle(int shuffleMode) throws Exception {
         // /ctrl-int/1/setproperty?dacp.shufflestate=1&session-id=1873217009
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/setproperty?dacp.shufflestate=%d&session-id=%s", session.getRequestBase(), shuffleMode, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/setproperty?dacp.shufflestate=%d&session-id=%s".formatted(session.getRequestBase(), shuffleMode, session.getSessionId()));
     }
 
     public void setRepeat(int repeatMode) throws Exception {
         // /ctrl-int/1/setproperty?dacp.repeatstate=2&session-id=1873217009
         // HTTP/1.1
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/setproperty?dacp.repeatstate=%d&session-id=%s", session.getRequestBase(), repeatMode, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/setproperty?dacp.repeatstate=%d&session-id=%s".formatted(session.getRequestBase(), repeatMode, session.getSessionId()));
     }
 
     /**
@@ -287,7 +287,7 @@ public class RemoteControl {
      * @throws Exception
      */
     public void setRating(long rating, long trackId) throws Exception {
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/setproperty?dacp.userrating=%d&song-spec='dmap.itemid:%d'&session-id=%s", session.getRequestBase(), rating, trackId, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/setproperty?dacp.userrating=%d&song-spec='dmap.itemid:%d'&session-id=%s".formatted(session.getRequestBase(), rating, trackId, session.getSessionId()));
     }
 
     /**
@@ -296,7 +296,7 @@ public class RemoteControl {
      * @throws Exception
      */
     private void clearCue() throws Exception {
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/cue?command=clear&session-id=%s", session.getRequestBase(), session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/cue?command=clear&session-id=%s".formatted(session.getRequestBase(), session.getSessionId()));
     }
 
     public void playAlbum(long albumId, int tracknum) throws Exception {
@@ -310,11 +310,11 @@ public class RemoteControl {
         // (zero based index into playlist)
 
         clearCue();
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/cue?command=play&query='daap.songalbumid:%s'&index=%d&sort=album&session-id=%s", session.getRequestBase(), albumId, tracknum, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/cue?command=play&query='daap.songalbumid:%s'&index=%d&sort=album&session-id=%s".formatted(session.getRequestBase(), albumId, tracknum, session.getSessionId()));
     }
 
     public void queueAlbum(long albumId) throws Exception {
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/cue?command=add&query='daap.songalbumid:%s'&session-id=%s", session.getRequestBase(), albumId, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/cue?command=add&query='daap.songalbumid:%s'&session-id=%s".formatted(session.getRequestBase(), albumId, session.getSessionId()));
     }
 
     public void playArtist(String artist, int index) throws Exception {
@@ -326,57 +326,57 @@ public class RemoteControl {
         int encodedIndex = index;
 
         clearCue();
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/cue?command=play&query='daap.songartist:%s'&index=%d&sort=album&session-id=%s", session.getRequestBase(), encodedArtist, encodedIndex, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/cue?command=play&query='daap.songartist:%s'&index=%d&sort=album&session-id=%s".formatted(session.getRequestBase(), encodedArtist, encodedIndex, session.getSessionId()));
     }
 
     public void queueArtist(String artist) throws Exception {
         String encodedArtist = RequestHelper.escapeUrlString(artist);
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/cue?command=add&query='daap.songartist:%s'&session-id=%s", session.getRequestBase(), encodedArtist, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/cue?command=add&query='daap.songartist:%s'&session-id=%s".formatted(session.getRequestBase(), encodedArtist, session.getSessionId()));
     }
 
     public void queueTrack(long trackId) throws Exception {
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/cue?command=add&query='dmap.itemid:%s'&session-id=%s", session.getRequestBase(), trackId, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/cue?command=add&query='dmap.itemid:%s'&session-id=%s".formatted(session.getRequestBase(), trackId, session.getSessionId()));
     }
 
     public void playTrack(long trackId) throws Exception {
         clearCue();
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/cue?command=play&query='dmap.itemid:%s'&session-id=%s", session.getRequestBase(), trackId, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/cue?command=play&query='dmap.itemid:%s'&session-id=%s".formatted(session.getRequestBase(), trackId, session.getSessionId()));
     }
 
     public void playSearch(String search, int index) throws Exception {
         // /ctrl-int/1/cue?command=play&query=(('com.apple.itunes.mediakind:1','com.apple.itunes.mediakind:4','com.apple.itunes.mediakind:8')+'dmap.itemname:*F*')&index=4&sort=name&session-id=1550976127
         String encodedSearch = RequestHelper.escapeUrlString(search);
         clearCue();
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/cue?command=play&query=(('com.apple.itunes.mediakind:1','com.apple.itunes.mediakind:4','com.apple.itunes.mediakind:8')+('dmap.itemname:*%s*','daap.songartist:*%s*','daap.songalbum:*%s*'))&type=music&sort=name&index=%d&session-id=%s", session.getRequestBase(), encodedSearch, encodedSearch, encodedSearch, index, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/cue?command=play&query=(('com.apple.itunes.mediakind:1','com.apple.itunes.mediakind:4','com.apple.itunes.mediakind:8')+('dmap.itemname:*%s*','daap.songartist:*%s*','daap.songalbum:*%s*'))&type=music&sort=name&index=%d&session-id=%s".formatted(session.getRequestBase(), encodedSearch, encodedSearch, encodedSearch, index, session.getSessionId()));
     }
 
     public void playPlaylist(String playlistPersistentId, String containerItemId) throws Exception {
         // /ctrl-int/1/playspec?database-spec='dmap.persistentid:0x9031099074C14E05'&container-spec='dmap.persistentid:0xA1E1854E0B9A1B'&container-item-spec='dmap.containeritemid:0x1b47'&session-id=7491138
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/playspec?database-spec='dmap.persistentid:0x%s'&container-spec='dmap.persistentid:0x%s'&container-item-spec='dmap.containeritemid:0x%s'&session-id=%s", session.getRequestBase(), session.getDatabase().getPersistentId(), playlistPersistentId, containerItemId, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/playspec?database-spec='dmap.persistentid:0x%s'&container-spec='dmap.persistentid:0x%s'&container-item-spec='dmap.containeritemid:0x%s'&session-id=%s".formatted(session.getRequestBase(), session.getDatabase().getPersistentId(), playlistPersistentId, containerItemId, session.getSessionId()));
     }
 
     public void playIndex(String albumid, int tracknum) throws Exception {
         try {
-            RequestHelper.dispatch(String.format("%s/ctrl-int/1/cue?command=play&index=%d&sort=album&session-id=%s", session.getRequestBase(), tracknum, session.getSessionId()));
+            RequestHelper.dispatch("%s/ctrl-int/1/cue?command=play&index=%d&sort=album&session-id=%s".formatted(session.getRequestBase(), tracknum, session.getSessionId()));
             // on iTunes this generates a 501 Not Implemented response
         } catch (Exception e) {
             if (albumid != null && !albumid.isEmpty()) {
                 // Fall back to choosing from the current album if there is
                 // one
                 clearCue();
-                RequestHelper.dispatch(String.format("%s/ctrl-int/1/cue?command=play&query='daap.songalbumid:%s'&index=%d&sort=album&session-id=%s", session.getRequestBase(), albumid, tracknum, session.getSessionId()));
+                RequestHelper.dispatch("%s/ctrl-int/1/cue?command=play&query='daap.songalbumid:%s'&index=%d&sort=album&session-id=%s".formatted(session.getRequestBase(), albumid, tracknum, session.getSessionId()));
             }
         }
     }
 
     public void setVisualiser(boolean enabled) throws Exception {
         // GET /ctrl-int/1/setproperty?dacp.visualizer=1&session-id=283658916
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/setproperty?dacp.visualizer=%d&session-id=%s", session.getRequestBase(), enabled ? 1 : 0, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/setproperty?dacp.visualizer=%d&session-id=%s".formatted(session.getRequestBase(), enabled ? 1 : 0, session.getSessionId()));
     }
 
     public void setFullscreen(boolean enabled) throws Exception {
         // GET /ctrl-int/1/setproperty?dacp.fullscreen=1&session-id=283658916
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/setproperty?dacp.fullscreen=%d&session-id=%s", session.getRequestBase(), enabled ? 1 : 0, session.getSessionId()));
+        RequestHelper.dispatch("%s/ctrl-int/1/setproperty?dacp.fullscreen=%d&session-id=%s".formatted(session.getRequestBase(), enabled ? 1 : 0, session.getSessionId()));
     }
 
     public void playRadio(long genreId, long itemId) throws Exception {
@@ -386,14 +386,14 @@ public class RemoteControl {
     public void playSpec(long databaseId, long containerId, long itemId) throws Exception {
         // GET
         // /ctrl-int/1/playspec?database-spec='dmap.itemid:0x6073'&container-spec='dmap.itemid:0x607B'&item-spec='dmap.itemid:0x7cbe'&session-id=345827905
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/playspec?" + "database-spec='dmap.itemid:0x%x'" + "&container-spec='dmap.itemid:0x%x'" + "&item-spec='dmap.itemid:0x%x'" + "&session-id=%s", session.getRequestBase(), databaseId, containerId, itemId, session.getSessionId()));
+        RequestHelper.dispatch(("%s/ctrl-int/1/playspec?" + "database-spec='dmap.itemid:0x%x'" + "&container-spec='dmap.itemid:0x%x'" + "&item-spec='dmap.itemid:0x%x'" + "&session-id=%s").formatted(session.getRequestBase(), databaseId, containerId, itemId, session.getSessionId()));
     }
 
     public void playQueueEdit(long itemID, long playlistId) throws Exception {
-        RequestHelper.dispatch(String.format("%s/ctrl-int/1/playqueue-edit?command=add&query='dmap.itemid:" + itemID + "'&queuefilter=playlist:" + playlistId + "&sort=name&mode=1&session-id=%s", session.getRequestBase(), session.getSessionId()));
+        RequestHelper.dispatch(("%s/ctrl-int/1/playqueue-edit?command=add&query='dmap.itemid:" + itemID + "'&queuefilter=playlist:" + playlistId + "&sort=name&mode=1&session-id=%s").formatted(session.getRequestBase(), session.getSessionId()));
     }
 
     public PlayQueueContentsResponse playQueue(long span) throws Exception {
-        return RequestHelper.requestParsed(String.format("%s/ctrl-int/1/playqueue-contents?span=" + span + "&session-id=%s", session.getRequestBase(), session.getSessionId()));
+        return RequestHelper.requestParsed(("%s/ctrl-int/1/playqueue-contents?span=" + span + "&session-id=%s").formatted(session.getRequestBase(), session.getSessionId()));
     }
 }

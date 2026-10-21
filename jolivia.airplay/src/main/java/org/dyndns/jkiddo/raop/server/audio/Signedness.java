@@ -17,6 +17,7 @@
 
 package org.dyndns.jkiddo.raop.server.audio;
 
+
 public enum Signedness {
     Signed {
         @Override

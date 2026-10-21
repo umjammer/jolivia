@@ -17,10 +17,12 @@
 
 package org.dyndns.jkiddo.raop.server.audio;
 
+
 /**
  * Describes the layout of the samples in a buffer.
  * <p>
- * Serves as a factory for {@link SampleIndexer} instances which provide methods to convert separate channel and sample indices into a combined sample index.
+ * Serves as a factory for {@link SampleIndexer} instances which provide methods to convert separate
+ * channel and sample indices into a combined sample index.
  */
 public enum SampleBufferLayout {
     Interleaved {
@@ -78,7 +80,8 @@ public enum SampleBufferLayout {
     };
 
     /**
-     * Returns a {@link SampleIndexer} which indices the sample in the given {@code indexedRange} inside a buffer with the given {@code bufferDimensions}.
+     * Returns a {@link SampleIndexer} which indices the sample in the given {@code indexedRange} inside
+     * a buffer with the given {@code bufferDimensions}.
      *
      * @param bufferDimensions The buffer's dimensions
      * @param indexedRange     The range to index
@@ -97,7 +100,8 @@ public enum SampleBufferLayout {
     }
 
     /**
-     * Returns a {@link SampleIndexer} which indices the sample inside a buffer with the given {@code bufferDimensions} starting at {@code offset}
+     * Returns a {@link SampleIndexer} which indices the sample inside a buffer with the
+     * given {@code bufferDimensions} starting at {@code offset}
      *
      * @param dims   The buffer's dimensions
      * @param offset The offset at which the indices start

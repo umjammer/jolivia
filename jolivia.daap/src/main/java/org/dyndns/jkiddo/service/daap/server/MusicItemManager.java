@@ -72,12 +72,21 @@ public class MusicItemManager implements IItemManager {
     private final ImmutableCollection<IDmapProtocolDefinition.DmapChunkDefinition> containerAnnotations = findDbStructureFields(Container.class);
     private final ImmutableCollection<IDmapProtocolDefinition.DmapChunkDefinition> mediaItemAnnotations = findDbStructureFields(MediaItem.class);
 
-    private final ImmutableMap<Class<?>, ImmutableCollection<IDmapProtocolDefinition.DmapChunkDefinition>> definitionsTable = new ImmutableMap.Builder<Class<?>, ImmutableCollection<IDmapProtocolDefinition.DmapChunkDefinition>>().put(Library.class, libraryAnnotations).put(Database.class, databaseAnnotations).put(Container.class, containerAnnotations).put(MediaItem.class, mediaItemAnnotations).build();
+    private final ImmutableMap<Class<?>, ImmutableCollection<IDmapProtocolDefinition.DmapChunkDefinition>> definitionsTable =
+            new ImmutableMap.Builder<Class<?>, ImmutableCollection<IDmapProtocolDefinition.DmapChunkDefinition>>()
+                    .put(Library.class, libraryAnnotations)
+                    .put(Database.class, databaseAnnotations)
+                    .put(Container.class, containerAnnotations)
+                    .put(MediaItem.class, mediaItemAnnotations).build();
 
     private final Table<Integer, String, Class<? extends AbstractChunk>> annotatedtable;
 
     @Inject
-    public MusicItemManager(@Named(Util.APPLICATION_NAME) String applicationName, IMusicStoreReader reader, PasswordMethod pm, ConnectionSource connectionSource, Table<Integer, String, Class<? extends AbstractChunk>> annotatedtable) throws Exception {
+    public MusicItemManager(@Named(Util.APPLICATION_NAME) String applicationName,
+                            IMusicStoreReader reader,
+                            PasswordMethod pm,
+                            ConnectionSource connectionSource,
+                            Table<Integer, String, Class<? extends AbstractChunk>> annotatedtable) throws Exception {
         this.connectionSource = connectionSource;
 
         clearAll();
@@ -194,16 +203,18 @@ public class MusicItemManager implements IItemManager {
         } else
             throw new RuntimeException("Multiple libraries is currently not supported");
     }
-    /*
-     * @Override public Database getDatabase(long databaseId) throws SQLException { return databaseDao.queryForId((int) databaseId); }
-     */
+
+//    @Override
+//    public Database getDatabase(long databaseId) throws SQLException {
+//        return databaseDao.queryForId((int) databaseId);
+//    }
 
     @Override
     public byte[] getItemAsByteArray(long databaseId, long itemId) {
         try {
             MediaItem song = mediaItemDao.queryBuilder().where().eq("database_id", databaseId).and().idEq((int) itemId).queryForFirst();
             return DmapUtil.uriTobuffer(reader.getTune(song.getExternalIdentifer()));
-            // return DmapUtil.uriTobuffer(reader.getTune(itemToIMusicItem.get(song)));
+            //return DmapUtil.uriTobuffer(reader.getTune(itemToIMusicItem.get(song)));
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -231,10 +242,10 @@ public class MusicItemManager implements IItemManager {
 
                     // The following 'if-else' statements handles references
                     if (value instanceof Database) {
-                        // chunk.setObjectValue(((Database) value).getItemId());
+                        //chunk.setObjectValue(((Database) value).getItemId());
                     }
                     if (value instanceof Container) {
-                        // chunk.setObjectValue(((Container) value).getItemId());
+                        //chunk.setObjectValue(((Container) value).getItemId());
                     } else {
                         chunk.setObjectValue(value);
                     }

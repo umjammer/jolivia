@@ -131,7 +131,7 @@ public class TouchRemoteResource extends MDNSResource implements ITouchRemoteRes
         ByteArrayOutputStream os = new ByteArrayOutputStream();
         os.write(databaseCode.getBytes(StandardCharsets.UTF_8));
 
-        byte[] codeAsBytes = String.format("%04d", actualCode).getBytes(StandardCharsets.UTF_8);
+        byte[] codeAsBytes = "%04d".formatted(actualCode).getBytes(StandardCharsets.UTF_8);
         for (byte codeAsByte : codeAsBytes) {
             os.write(codeAsByte);
             os.write(0);

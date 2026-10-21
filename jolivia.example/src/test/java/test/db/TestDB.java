@@ -81,9 +81,24 @@ public class TestDB {
     }
 
     @Test
-    public void testAddingMediaItems() throws SQLException {/*
-     * ChunkFactory fac = new ChunkFactory(); Set<Class<?>> dskjfhkjsh = new Reflections("test").getTypesAnnotatedWith(DMAPAnnotation.class); new ItemName(); String name = randomString(); Library library = new Library(name); Database database = new Database(library); MediaItem mediaItem = new MediaItem(); database.setMasterPlaylist(new Container()); // persist the account object to the database libraryDao.create(library); databaseDao.create(database); mediaItemDao.create(mediaItem); libraryDao.refresh(library); databaseDao.refresh(database); Database db = databaseDao.queryForAll().iterator().next(); db.addMediaItem(mediaItem); mediaItemDao.queryBuilder().selectColumns("").query(); Collection<MediaItem> items = library.getDatabase(1).getMasterPlaylist().getMediaItems(); String s
-     * ="dmap.itemid,dmap.itemname,dmap.itemkind,dmap.persistentid,daap.songalbum";
-     */
+    public void testAddingMediaItems() throws SQLException {
+//        ChunkFactory fac = new ChunkFactory();
+//        Set<Class<?>> dskjfhkjsh = new Reflections("test").getTypesAnnotatedWith(DMAPAnnotation.class);
+//        new ItemName();
+//        String name = randomString();
+//        Library library = new Library(name);
+//        Database database = new Database(library);
+//        MediaItem mediaItem = new MediaItem();
+//        database.setMasterPlaylist(new Container()); // persist the account object to the database
+//        libraryDao.create(library);
+//        databaseDao.create(database);
+//        mediaItemDao.create(mediaItem);
+//        libraryDao.refresh(library);
+//        databaseDao.refresh(database);
+//        Database db = databaseDao.queryForAll().iterator().next();
+//        db.addMediaItem(mediaItem);
+//        mediaItemDao.queryBuilder().selectColumns("").query();
+//        Collection<MediaItem> items = library.getDatabase(1).getMasterPlaylist().getMediaItems();
+//        String s = "dmap.itemid,dmap.itemname,dmap.itemkind,dmap.persistentid,daap.songalbum";
     }
 }

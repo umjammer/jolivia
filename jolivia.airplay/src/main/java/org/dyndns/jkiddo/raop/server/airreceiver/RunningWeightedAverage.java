@@ -17,6 +17,7 @@
 
 package org.dyndns.jkiddo.raop.server.airreceiver;
 
+
 public class RunningWeightedAverage {
 
     public final int m_length;

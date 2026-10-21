@@ -17,7 +17,7 @@
 
 package org.dyndns.jkiddo.raop.server.airreceiver;
 
-@SuppressWarnings("serial")
+
 public class InvalidPacketException extends ProtocolException {
 
     public InvalidPacketException(String message) {

@@ -17,6 +17,7 @@
 
 package org.dyndns.jkiddo.raop.server.audio;
 
+
 public class SampleRange {
 
     public final SampleOffset offset;

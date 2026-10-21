@@ -53,6 +53,7 @@ import svarzee.gps.gpsoauth.AuthToken;
 import svarzee.gps.gpsoauth.Gpsoauth.TokenRequestFailed;
 
 
+@Deprecated
 public class GoogleStoreReader implements IMusicStoreReader {
 
     private final GPlayMusic gm;

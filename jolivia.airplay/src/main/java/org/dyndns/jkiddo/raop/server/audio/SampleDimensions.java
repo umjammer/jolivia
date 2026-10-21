@@ -17,6 +17,7 @@
 
 package org.dyndns.jkiddo.raop.server.audio;
 
+
 public final class SampleDimensions {
 
     public final int channels;

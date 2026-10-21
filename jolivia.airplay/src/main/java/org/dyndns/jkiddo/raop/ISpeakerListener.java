@@ -10,5 +10,4 @@ public interface ISpeakerListener {
     void removeAvailableSpeaker(String server, int port);
 
     void registerAvailableSpeaker(DeviceConnection device);
-
 }

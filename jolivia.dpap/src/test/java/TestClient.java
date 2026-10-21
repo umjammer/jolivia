@@ -49,7 +49,7 @@ public class TestClient {
 
             // http://192.168.254.128:3689/login?pairing-guid=0x0000000000000001
             logger.log(Level.DEBUG, "trying login for host={0}", host);
-            LoginResponse loginResponse = RequestHelper.requestParsed(String.format("%s/login", this.getRequestBase()));
+            LoginResponse loginResponse = RequestHelper.requestParsed("%s/login".formatted(this.getRequestBase()));
 
             sessionId = loginResponse.getSessionId().getValue();
 
@@ -58,7 +58,7 @@ public class TestClient {
             // Update revision at once. As the initial call, this does not block but simply updates the revision.
 
             // http://192.168.254.128:3689/databases?session-id=1301749047
-            ServerDatabases serverDatabases = RequestHelper.requestParsed(String.format("%s/databases?session-id=%s", this.getRequestBase(), this.sessionId));
+            ServerDatabases serverDatabases = RequestHelper.requestParsed("%s/databases?session-id=%s".formatted(this.getRequestBase(), this.sessionId));
 
             // Local database
             {
@@ -70,7 +70,7 @@ public class TestClient {
                 localDatabase.getSpecificChunk(PersistentId.class).getUnsignedValue().longValue();
 
                 // fetch playlists to find the overall magic "Music" playlist
-                DatabaseContainerns allPlaylists = RequestHelper.requestParsed(String.format("%s/databases/%d/containers?session-id=%s&meta=dmap.itemname,dmap.itemcount,dmap.itemid,dmap.persistentid,daap.baseplaylist,com.apple.itunes.special-playlist,com.apple.itunes.smart-playlist,com.apple.itunes.saved-genius,dmap.parentcontainerid,dmap.editcommandssupported", this.getRequestBase(), itemId, this.sessionId));
+                DatabaseContainerns allPlaylists = RequestHelper.requestParsed("%s/databases/%d/containers?session-id=%s&meta=dmap.itemname,dmap.itemcount,dmap.itemid,dmap.persistentid,daap.baseplaylist,com.apple.itunes.special-playlist,com.apple.itunes.smart-playlist,com.apple.itunes.saved-genius,dmap.parentcontainerid,dmap.editcommandssupported".formatted(this.getRequestBase(), itemId, this.sessionId));
 
                 allPlaylists.getListing().getSingleListingItemContainingClass(BaseContainer.class);
 
@@ -82,7 +82,7 @@ public class TestClient {
         }
 
         protected String getRequestBase() {
-            return String.format("http://%s:%d", host, port);
+            return "http://%s:%d".formatted(host, port);
         }
 
         /**
@@ -91,22 +91,22 @@ public class TestClient {
          * @throws Exception
          */
         public void logout() throws Exception {
-            RequestHelper.dispatch(String.format("%s/logout?session-id=%s", this.getRequestBase(), this.sessionId));
+            RequestHelper.dispatch("%s/logout?session-id=%s".formatted(this.getRequestBase(), this.sessionId));
         }
 
         public ServerInfoResponse getServerInfo() throws Exception {
-            ServerInfoResponse serverInfoResponse = RequestHelper.requestParsed(String.format("%s/server-info", this.getRequestBase()));
+            ServerInfoResponse serverInfoResponse = RequestHelper.requestParsed("%s/server-info".formatted(this.getRequestBase()));
             return serverInfoResponse;
         }
 
         public DataControlInt getControlInt() throws Exception {
-            DataControlInt serverInfoResponse = RequestHelper.requestParsed(String.format("%s/ctrl-int", this.getRequestBase()));
+            DataControlInt serverInfoResponse = RequestHelper.requestParsed("%s/ctrl-int".formatted(this.getRequestBase()));
             return serverInfoResponse;
         }
 
         // Query the media server about the content codes it handles
         public ContentCodesResponse getContentCodes() throws Exception {
-            return RequestHelper.requestParsed(String.format("%s/content-codes?session-id=%s", this.getRequestBase(), this.sessionId));
+            return RequestHelper.requestParsed("%s/content-codes?session-id=%s".formatted(this.getRequestBase(), this.sessionId));
         }
     }
 }

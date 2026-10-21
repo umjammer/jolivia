@@ -35,11 +35,11 @@ import io.netty.handler.codec.http.HttpResponse;
  */
 public class RtspLoggingHandler extends ChannelDuplexHandler {
 
-    private static final Logger LOGGER = Logger.getLogger(RtspLoggingHandler.class.getName());
+    private static final Logger logger = Logger.getLogger(RtspLoggingHandler.class.getName());
 
     @Override
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
-        LOGGER.log(Level.INFO, "Client " + ctx.channel().remoteAddress() + " connected on " + ctx.channel().localAddress());
+        logger.log(Level.INFO, "Client " + ctx.channel().remoteAddress() + " connected on " + ctx.channel().localAddress());
         super.channelActive(ctx);
     }
 
@@ -47,7 +47,7 @@ public class RtspLoggingHandler extends ChannelDuplexHandler {
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
         try {
             Level level = Level.FINE;
-            if (msg instanceof HttpRequest req && LOGGER.isLoggable(level)) {
+            if (msg instanceof HttpRequest req && logger.isLoggable(level)) {
                 String content = req instanceof FullHttpRequest full ? full.content().toString(Charset.defaultCharset()) : "";
 
                 StringBuilder s = new StringBuilder();
@@ -64,10 +64,10 @@ public class RtspLoggingHandler extends ChannelDuplexHandler {
                     s.append("\n");
                 }
                 s.append(content);
-                LOGGER.log(Level.FINE, s.toString());
+                logger.log(Level.FINE, s.toString());
             }
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, e.getMessage(), e);
+            logger.log(Level.SEVERE, e.getMessage(), e);
         }
 
         super.channelRead(ctx, msg);
@@ -76,7 +76,7 @@ public class RtspLoggingHandler extends ChannelDuplexHandler {
     @Override
     public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
         Level level = Level.FINE;
-        if (msg instanceof HttpResponse resp && LOGGER.isLoggable(level)) {
+        if (msg instanceof HttpResponse resp && logger.isLoggable(level)) {
             StringBuilder s = new StringBuilder();
             s.append("<");
             s.append(resp.status().code());
@@ -90,7 +90,7 @@ public class RtspLoggingHandler extends ChannelDuplexHandler {
                 s.append(header.getValue());
                 s.append("\n");
             }
-            LOGGER.log(Level.FINE, s.toString());
+            logger.log(Level.FINE, s.toString());
         }
 
         super.write(ctx, msg, promise);

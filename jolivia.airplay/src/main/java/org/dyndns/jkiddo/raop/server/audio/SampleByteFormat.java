@@ -25,7 +25,8 @@ import javax.sound.sampled.AudioFormat;
 /**
  * Described the byte format of individual samples
  * <p>
- * Used as a factory for {SampleAccessor} instances which provide access to the buffer's samples as float values indexed by their absolute position inside the buffer.
+ * Used as a factory for {SampleAccessor} instances which provide access to the buffer's samples
+ * as float values indexed by their absolute position inside the buffer.
  */
 public enum SampleByteFormat {
     UnsignedInteger16(2) {

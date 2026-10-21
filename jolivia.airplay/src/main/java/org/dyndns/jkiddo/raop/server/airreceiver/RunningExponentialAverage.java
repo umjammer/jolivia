@@ -22,7 +22,7 @@ package org.dyndns.jkiddo.raop.server.airreceiver;
  */
 public class RunningExponentialAverage {
 
-    public double m_value = Double.NaN;
+    public double m_value;
 
     /**
      * Create an exponential average without an initial value

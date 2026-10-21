@@ -1,6 +1,4 @@
-package org.dyndns.jkiddo.raop.server.AirReceiver;
 /*
- *
  * AirReceiver is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -15,6 +13,7 @@ package org.dyndns.jkiddo.raop.server.AirReceiver;
  * along with AirReceiver.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+package org.dyndns.jkiddo.raop.server.AirReceiver;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;

@@ -17,10 +17,13 @@
 
 package org.dyndns.jkiddo.raop.server.audio;
 
+
 /**
  * Provides access to samples in a buffer via their absolute position in the buffer.
  * <p>
- * The caller is required to know the layout of the samples, since the methods in this interface don't allow specifying the channel and sample index separately. For this reason, it is usually preferable to use a {@link SampleIndexedAccessor} instance instead.
+ * The caller is required to know the layout of the samples, since the methods in this interface don't allow
+ * specifying the channel and sample index separately. For this reason, it is usually preferable to use
+ * a {@link SampleIndexedAccessor} instance instead.
  *
  * @see {@link SampleIndexedAccessor}
  */

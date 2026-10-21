@@ -32,6 +32,4 @@ public class SomeJerseyServlet implements ITouchRemoteResource {
     public Response pair(@Context HttpServletRequest httpServletRequest, @Context HttpServletResponse httpServletResponse, @QueryParam("pairingcode") String pairingcode, @QueryParam("servicename") String servicename) throws IOException {
         return this.touchRemoteResource.pair(httpServletRequest, httpServletResponse, pairingcode, servicename);
     }
-
-
 }

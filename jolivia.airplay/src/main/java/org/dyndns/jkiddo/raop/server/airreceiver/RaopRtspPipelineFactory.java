@@ -67,5 +67,4 @@ public class RaopRtspPipelineFactory extends ChannelInitializer<SocketChannel> {
         pipeline.addLast(channelExecutorGroup, "exceptionLogger", new ExceptionLoggingHandler());
         pipeline.addLast(channelExecutorGroup, "errorResponse", new RtspErrorResponseHandler());
     }
-
 }

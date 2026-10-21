@@ -45,14 +45,14 @@ public class TestImage {
     //@Test
     public void testSession() throws Exception {
         // -----------------------------------------------------------------------------------------------------
-        ServerInfoResponse serverInfoResponse = RequestHelper.requestParsed(String.format("%s/server-info", this.getRequestBase()));
+        ServerInfoResponse serverInfoResponse = RequestHelper.requestParsed("%s/server-info".formatted(this.getRequestBase()));
 
-        LoginResponse loginResponse = RequestHelper.requestParsed(String.format("%s/login", this.getRequestBase()));
+        LoginResponse loginResponse = RequestHelper.requestParsed("%s/login".formatted(this.getRequestBase()));
 
         sessionId = loginResponse.getSessionId().getValue();
 
         // http://192.168.254.128:3689/databases?session-id=1301749047
-        ServerDatabases serverDatabases = RequestHelper.requestParsed(String.format("%s/databases?session-id=%s", this.getRequestBase(), this.sessionId));
+        ServerDatabases serverDatabases = RequestHelper.requestParsed("%s/databases?session-id=%s".formatted(this.getRequestBase(), this.sessionId));
 
         // For now, the LocalDatabase is sufficient
         ListingItem localDatabase = serverDatabases.getListing().getListingItems().iterator().next();
@@ -60,10 +60,10 @@ public class TestImage {
         String databaseName = localDatabase.getSpecificChunk(ItemName.class).getValue();
         int databaseId = localDatabase.getSpecificChunk(ItemId.class).getValue();
 
-        DatabaseContainerns containers = RequestHelper.requestParsed(String.format("%s/databases/%d/containers?session-id=%s", this.getRequestBase(), databaseId, this.sessionId));
+        DatabaseContainerns containers = RequestHelper.requestParsed("%s/databases/%d/containers?session-id=%s".formatted(this.getRequestBase(), databaseId, this.sessionId));
         int containerId = containers.getListing().getSingleListingItemContainingClass(BaseContainer.class).getSpecificChunk(ItemId.class).getValue();
         // fetch playlists to find the overall magic "Music" playlist
-        ItemsContainer items = RequestHelper.requestParsed(String.format("%s/databases/%d/containers/%d/items?session-id=%s&meta=dpap.aspectratio,dmap.itemid,dmap.itemname,dpap.imagefilename,dpap.imagefilesize,dpap.creationdate,dpap.imagepixelwidth,dpap.imagepixelheight,dpap.imageformat,dpap.imagerating,dpap.imagecomments,dpap.imagelargefilesize&type=photo", this.getRequestBase(), databaseId, containerId, this.sessionId));
+        ItemsContainer items = RequestHelper.requestParsed("%s/databases/%d/containers/%d/items?session-id=%s&meta=dpap.aspectratio,dmap.itemid,dmap.itemname,dpap.imagefilename,dpap.imagefilesize,dpap.creationdate,dpap.imagepixelwidth,dpap.imagepixelheight,dpap.imageformat,dpap.imagerating,dpap.imagecomments,dpap.imagelargefilesize&type=photo".formatted(this.getRequestBase(), databaseId, containerId, this.sessionId));
         // -----------------------------------------------------------------------------------------------------
 
         Collection<String> itemIds = Collections2.transform(Lists.newArrayList(items.getListing().getListingItems()), new Function<ListingItem, String>() {
@@ -80,7 +80,7 @@ public class TestImage {
         String queryIds = Joiner.on(",").join(itemIds);
 
         // Get thumbs
-        DatabaseItems queriedItem = RequestHelper.requestParsed(String.format("%s/databases/%d/items?session-id=%s&meta=dpap.thumb,dmap.itemid,dpap.filedata&query=(" + queryIds + ")", this.getRequestBase(), databaseId, this.sessionId));
+        DatabaseItems queriedItem = RequestHelper.requestParsed(("%s/databases/%d/items?session-id=%s&meta=dpap.thumb,dmap.itemid,dpap.filedata&query=(" + queryIds + ")").formatted(this.getRequestBase(), databaseId, this.sessionId));
         for (ListingItem li : queriedItem.getListing().getListingItems()) {
             BufferedImage image = ImageIO.read(new ByteArrayInputStream(li.getSpecificChunk(FileData.class).getValue()));
             JFrame frame = new JFrame();
@@ -92,7 +92,7 @@ public class TestImage {
 
         // Get hires
         for (String id : itemIds) {
-            DatabaseItems hiresItems = RequestHelper.requestParsed(String.format("%s/databases/%d/items?session-id=%s&meta=dpap.hires,dmap.itemid,dpap.filedata&query=(" + id + ")", this.getRequestBase(), databaseId, this.sessionId));
+            DatabaseItems hiresItems = RequestHelper.requestParsed(("%s/databases/%d/items?session-id=%s&meta=dpap.hires,dmap.itemid,dpap.filedata&query=(" + id + ")").formatted(this.getRequestBase(), databaseId, this.sessionId));
             for (ListingItem li : hiresItems.getListing().getListingItems()) {
                 BufferedImage image = ImageIO.read(new ByteArrayInputStream(li.getSpecificChunk(FileData.class).getValue()));
                 JFrame frame = new JFrame();
@@ -106,6 +106,6 @@ public class TestImage {
     }
 
     private String getRequestBase() {
-        return String.format("http://%s:%d", host, port);
+        return "http://%s:%d".formatted(host, port);
     }
 }

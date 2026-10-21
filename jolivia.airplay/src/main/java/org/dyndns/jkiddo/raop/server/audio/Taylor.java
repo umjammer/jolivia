@@ -1,5 +1,6 @@
 package org.dyndns.jkiddo.raop.server.audio;
 
+
 public final class Taylor {
 
     public static final Coefficients SincCoefficients = power -> {

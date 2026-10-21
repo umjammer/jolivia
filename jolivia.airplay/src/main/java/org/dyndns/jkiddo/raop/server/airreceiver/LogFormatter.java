@@ -56,13 +56,12 @@ public class LogFormatter extends Formatter {
                 stackTrace = stringWriter.toString();
             }
 
-            s.append(String.format("%n"));
+            s.append("%n");
             s.append(stackTrace);
         }
 
-        s.append(String.format("%n"));
+        s.append("%n");
 
         return s.toString();
     }
-
 }

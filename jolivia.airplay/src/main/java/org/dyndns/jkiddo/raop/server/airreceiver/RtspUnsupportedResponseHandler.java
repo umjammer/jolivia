@@ -33,11 +33,11 @@ import io.netty.handler.codec.rtsp.RtspVersions;
  */
 public class RtspUnsupportedResponseHandler extends SimpleChannelInboundHandler<HttpRequest> {
 
-    private static final Logger LOGGER = Logger.getLogger(RtspUnsupportedResponseHandler.class.getName());
+    private static final Logger logger = Logger.getLogger(RtspUnsupportedResponseHandler.class.getName());
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, HttpRequest req) throws Exception {
-        LOGGER.warning("Method " + req.method() + " is not supported");
+        logger.warning("Method " + req.method() + " is not supported");
 
         HttpResponse response = new DefaultFullHttpResponse(RtspVersions.RTSP_1_0, RtspResponseStatuses.METHOD_NOT_VALID);
         ctx.channel().writeAndFlush(response);

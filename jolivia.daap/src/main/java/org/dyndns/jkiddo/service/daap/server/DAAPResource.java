@@ -62,7 +62,7 @@ import org.dyndns.jkiddo.zeroconf.IZeroconfManager;
 
 
 @Consumes(MediaType.WILDCARD)
-// @Produces(MediaType.WILDCARD)
+//@Produces(MediaType.WILDCARD)
 public class DAAPResource extends DMAPResource<IItemManager> implements IMusicLibrary {
 
     private static final Logger logger = System.getLogger(DAAPResource.class.getName());
