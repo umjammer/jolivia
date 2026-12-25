@@ -5,7 +5,8 @@ import java.lang.System.Logger;
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.StringTokenizer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.Iterables;
@@ -191,28 +192,42 @@ public class DAAPResource extends DMAPResource<IItemManager> implements IMusicLi
                          @HeaderParam("Range") String rangeHeader) throws IOException {
         byte[] array = itemManager.getItemAsByteArray(databaseId, itemId);
 
-        long[] range = getRange(rangeHeader, 0, array.length);
+        long[] range = getRange(rangeHeader, array.length);
+        if (range == null) {
+            return Response.status(Response.Status.REQUESTED_RANGE_NOT_SATISFIABLE)
+                    .header("Content-Range", "bytes */" + array.length)
+                    .entity(new byte[0]).type(MediaType.APPLICATION_OCTET_STREAM).build(); // w/o entity, replaced by an error page
+        }
         int pos = (int) range[0];
         int end = (int) range[1];
 
-        return Util.buildAudioResponse(Arrays.copyOfRange(array, pos, end), pos, getDMAPKey(), name);
+        return Util.buildAudioResponse(Arrays.copyOfRange(array, pos, end), pos, array.length, getDMAPKey(), name);
     }
 
-    static private long[] getRange(String rangeHeader, long position, long end) {
-        if (!Strings.isNullOrEmpty(rangeHeader)) {
-            StringTokenizer token = new StringTokenizer(rangeHeader, "=");
-            String key = token.nextToken().trim();
+    private static final Pattern RANGE = Pattern.compile("\\s*bytes\\s*=\\s*(\\d{0,18})\\s*-\\s*(\\d{0,18})\\s*");
 
-            if (!("bytes").equals(key)) {
-                throw new NullPointerException("Format of range header is unknown");
-            }
-            StringTokenizer rangesToken = new StringTokenizer(token.nextToken(), "-");
-            position = Long.parseLong(rangesToken.nextToken().trim());
-            if (rangesToken.hasMoreTokens())
-                end = Long.parseLong(rangesToken.nextToken().trim());
+    /**
+     * an unknown, malformed or multiple range is ignored (the whole is returned), see RFC 9110 14.2.
+     *
+     * @return {start (inclusive), end (exclusive)}, null when the range is not satisfiable
+     */
+    static long[] getRange(String rangeHeader, long length) {
+        long[] whole = {0, length};
+        if (Strings.isNullOrEmpty(rangeHeader)) return whole;
+        Matcher matcher = RANGE.matcher(rangeHeader);
+        if (!matcher.matches()) return whole;
+        String first = matcher.group(1);
+        String last = matcher.group(2);
+        if (first.isEmpty()) { // the last n bytes
+            if (last.isEmpty()) return whole;
+            long suffix = Long.parseLong(last);
+            return suffix == 0 || length == 0 ? null : new long[] {Math.max(0, length - suffix), length};
         }
-
-        return new long[] {position, end};
+        long start = Long.parseLong(first);
+        // the last position of the header is inclusive
+        long end = last.isEmpty() ? length : Math.min(length, Long.parseLong(last) + 1);
+        if (!last.isEmpty() && Long.parseLong(last) < start) return whole;
+        return start >= length ? null : new long[] {start, end};
     }
 
     @Override

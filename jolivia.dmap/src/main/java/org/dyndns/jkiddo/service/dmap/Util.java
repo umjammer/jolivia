@@ -57,16 +57,20 @@ public class Util {
         return buildResponse(dmapKey, dmapServiceName).entity(binaryChunk).header(HttpHeaders.CONTENT_LENGTH, String.valueOf(binaryChunk.length)).build();// .header("Content-Encoding", "gzip").build();
     }
 
-    public static Response buildAudioResponse(byte[] buffer, long position, String dmapKey, String dmapServiceName) {
+    /**
+     * @param buffer the bytes to send, already cut out of the whole
+     * @param position the position of the buffer in the whole
+     * @param total the length of the whole
+     */
+    public static Response buildAudioResponse(byte[] buffer, long position, long total, String dmapKey, String dmapServiceName) {
         ResponseBuilder response = Response.ok().header("Accept-Ranges", "bytes").header(HttpHeaders.DATE, DmapUtil.now()).header(dmapKey, dmapServiceName).header(HttpHeaders.CONTENT_TYPE, APPLICATION_X_DMAP_TAGGED).header("Connection", "close");
 
-        if (position == 0) {
+        response.header(HttpHeaders.CONTENT_LENGTH, Long.toString(buffer.length));
+        if (buffer.length == total) {
             response.status(Response.Status.OK);
-            response.header(HttpHeaders.CONTENT_LENGTH, Long.toString(buffer.length));
         } else {
             response.status(PARTIAL_CONTENT);
-            response.header(HttpHeaders.CONTENT_LENGTH, Long.toString(buffer.length - position));
-            response.header("Content-Range", "bytes " + position + "-" + (buffer.length - 1) + "/" + buffer.length);
+            response.header("Content-Range", "bytes " + position + "-" + (position + buffer.length - 1) + "/" + total);
         }
         response.entity(buffer);
         return response.build();
