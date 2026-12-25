@@ -1,8 +1,6 @@
 package org.dyndns.jkiddo.logic.desk;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.net.URI;
@@ -72,12 +70,7 @@ import vavi.net.auth.cookie.chrome.mac.MacChromeCookie;
  * which are needed to list the songs uploaded to YouTube Music (formerly Google Play Music).
  * authentication is done by the cookies of the Chrome browser logged in to music.youtube.com.
  * <p>
- * the stream url of a song is resolved by <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>.
- * <p>
- * system properties
- * <ul>
- *  <li>{@code ytmusic.ytdlp} ... yt-dlp command path, default is "yt-dlp"</li>
- * </ul>
+ * the stream url of a song needs yt-dlp and deno to be installed, see {@link YouTubePlayerCipher}.
  */
 public class YouTubeMusicStoreReader implements IMusicStoreReader {
 
@@ -92,6 +85,7 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
     record Song(String entityId, String videoId, String title, String artist, String album, long durationMillis) {}
 
     private final HttpClient client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+    private final YouTubePlayerCipher cipher = new YouTubePlayerCipher(client, ORIGIN, USER_AGENT);
     private final String cookie;
     private final String sapisid;
     private final List<Song> songs;
@@ -323,43 +317,48 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
         }).collect(Collectors.toList());
     }
 
-    /**
-     * the tune identifier is a video id.
-     * the "player" endpoint returns urls which need the "n" parameter to be deciphered by the player javascript,
-     * so yt-dlp is used.
-     */
+    /** the tune identifier is a video id. */
     @Override
     public URI getTune(String videoId) throws Exception {
-        URI uri = getStreamUrlByYtDlp(videoId);
-        logger.log(Level.DEBUG, "stream: " + videoId + ": " + uri);
-        return uri;
-    }
-
-    private static final Pattern CLEN = Pattern.compile("[?&]clen=(\\d+)");
-
-    private static URI getStreamUrlByYtDlp(String videoId) throws IOException, InterruptedException {
-        String ytdlp = System.getProperty("ytmusic.ytdlp", "yt-dlp");
-        Process process = new ProcessBuilder(ytdlp,
-                "--cookies-from-browser", "chrome",
-                "-f", "bestaudio[ext=m4a]/bestaudio",
-                "-g", ORIGIN + "/watch?v=" + videoId)
-                .redirectError(ProcessBuilder.Redirect.INHERIT)
-                .start();
-        String url;
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-            url = reader.readLine();
+        JSONObject body = new JSONObject()
+                .put("videoId", videoId)
+                .put("playbackContext", new JSONObject()
+                        .put("contentPlaybackContext", new JSONObject()
+                                .put("signatureTimestamp", cipher.getSignatureTimestamp())));
+        JSONObject response = sendRequest("player", body, "");
+        JSONObject status = response.optJSONObject("playabilityStatus", new JSONObject());
+        if (!"OK".equals(status.optString("status"))) {
+            throw new IOException(videoId + " is not playable: " + status.optString("status") + " " + status.optString("reason"));
         }
-        int exit = process.waitFor();
-        if (exit != 0 || url == null || url.isBlank()) {
-            throw new IOException("yt-dlp failed for " + videoId + ": exit " + exit);
+        String url = selectAudioUrl(response.optJSONObject("streamingData", new JSONObject()).optJSONArray("adaptiveFormats"));
+        if (url == null) {
+            throw new IOException("no audio stream: " + videoId);
         }
-        url = url.trim();
+        url = cipher.solve(url);
         // a plain GET is throttled to the playback speed, a "range" parameter isn't (same as yt-dlp)
         Matcher matcher = CLEN.matcher(url);
         if (matcher.find()) {
             url += "&range=0-" + (Long.parseLong(matcher.group(1)) - 1);
         }
+        logger.log(Level.DEBUG, "stream: " + videoId);
         return URI.create(url);
+    }
+
+    private static final Pattern CLEN = Pattern.compile("[?&]clen=(\\d+)");
+
+    /** @return url of the highest bitrate m4a, null if not found */
+    static String selectAudioUrl(JSONArray formats) {
+        if (formats == null) return null;
+        String url = null;
+        int bitrate = -1;
+        for (int i = 0; i < formats.length(); i++) {
+            JSONObject format = formats.getJSONObject(i);
+            if (format.has("url") && format.optString("mimeType").startsWith("audio/mp4") && format.optInt("bitrate") > bitrate) {
+                url = format.getString("url");
+                bitrate = format.optInt("bitrate");
+            }
+        }
+        return url;
     }
 
     @Override
