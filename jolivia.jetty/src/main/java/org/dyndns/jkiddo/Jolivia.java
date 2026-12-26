@@ -277,6 +277,8 @@ public class Jolivia {
 
     public void start() throws Exception {
         server.start();
+        // as a string, a number is formatted like "4,000"
+        logger.log(Level.INFO, "port {0} is opened", String.valueOf(((ServerConnector) server.getConnectors()[0]).getLocalPort()));
     }
 
     public void stop() throws Exception {

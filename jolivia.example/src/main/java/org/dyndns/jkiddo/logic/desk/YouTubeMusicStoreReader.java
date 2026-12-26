@@ -19,6 +19,8 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -88,7 +90,8 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
     private final YouTubePlayerCipher cipher = new YouTubePlayerCipher(client, ORIGIN, USER_AGENT);
     private final String cookie;
     private final String sapisid;
-    private final List<Song> songs;
+    /** loaded in background, it takes minutes for a large library */
+    private final CompletableFuture<List<Song>> songs;
 
     /** uses the cookies of the default profile of Chrome */
     public YouTubeMusicStoreReader() throws IOException {
@@ -110,8 +113,19 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
         this.sapisid = sapisid;
 
         logger.log(Level.INFO, "YTM: start");
-        songs = getLibraryUploadSongs();
-        logger.log(Level.INFO, "YTM: done: " + songs.size());
+        songs = CompletableFuture.supplyAsync(() -> {
+            try {
+                List<Song> loaded = getLibraryUploadSongs();
+                logger.log(Level.INFO, "YTM: done: " + loaded.size());
+                return loaded;
+            } catch (IOException e) {
+                throw new CompletionException(e);
+            }
+        }, task -> {
+            Thread thread = new Thread(task, "YTM-loader");
+            thread.setDaemon(true);
+            thread.start();
+        });
     }
 
     /**
@@ -124,9 +138,9 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
         return binary ? value.substring(32) : value;
     }
 
-    /** @return uploaded songs */
+    /** @return uploaded songs, waits until all of them are loaded */
     public List<Song> getSongs() {
-        return songs;
+        return songs.join();
     }
 
     /** ytmusicapi helpers.get_authorization */
@@ -306,7 +320,7 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
 
     @Override
     public Collection<MediaItem> readTunes() throws Exception {
-        return songs.stream().map(song -> {
+        return getSongs().stream().map(song -> {
             MediaItem mi = new MediaItem();
             mi.setSongArtist(song.artist());
             mi.setSongAlbum(song.album());
@@ -363,6 +377,7 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
 
     @Override
     public void readTunesMemoryOptimized(Listing listing, Map<Long, String> map) throws Exception {
+        List<Song> songs = getSongs();
         logger.log(Level.DEBUG, "readTunesMemoryOptimized: " + songs.size());
         AtomicLong id = new AtomicLong(1);
 

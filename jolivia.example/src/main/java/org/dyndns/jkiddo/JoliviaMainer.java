@@ -29,7 +29,7 @@ public final class JoliviaMainer {
 
     public static void main(String[] args) throws UnknownHostException {
 
-        System.setProperty("java.net.preferIPv4Stack", "true");
+        System.setProperty("java.net.preferIPv4Stack", "true"); // TODO here is too late
 
         try {
 //            IMusicStoreReader reader = new DeskMusicStoreReader();

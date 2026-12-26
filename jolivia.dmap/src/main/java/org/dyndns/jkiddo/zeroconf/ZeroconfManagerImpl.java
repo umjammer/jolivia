@@ -1,30 +1,26 @@
 package org.dyndns.jkiddo.zeroconf;
 
 import java.io.IOException;
-import java.lang.System.Logger;
-import java.lang.System.Logger.Level;
 import javax.jmdns.JmmDNS;
-import javax.jmdns.NetworkTopologyEvent;
+import javax.jmdns.NetworkTopologyDiscovery;
 import javax.jmdns.NetworkTopologyListener;
 import javax.jmdns.ServiceListener;
 
 
-public class ZeroconfManagerImpl implements IZeroconfManager, NetworkTopologyListener {
-
-    private static final Logger logger = System.getLogger(ZeroconfManagerImpl.class.getName());
+public class ZeroconfManagerImpl implements IZeroconfManager {
 
     private final JmmDNS mdns;
-    private javax.jmdns.ServiceInfo info;
 
     public ZeroconfManagerImpl() {
+        // must be set before the first use of JmmDNS
+        NetworkTopologyDiscovery.Factory.setClassDelegate(SingleAddressDiscovery::new);
         mdns = JmmDNS.Factory.getInstance();
     }
 
     @Override
     public void registerService(ServiceInfo serviceInfo) throws IOException {
-        info = IZeroconfManager.ServiceInfo.toServiceInfo(serviceInfo);
-        mdns.registerService(info);
-        mdns.addNetworkTopologyListener(this);
+        // JmmDNS registers it also with addresses which appear later
+        mdns.registerService(IZeroconfManager.ServiceInfo.toServiceInfo(serviceInfo));
     }
 
     @Override
@@ -35,20 +31,6 @@ public class ZeroconfManagerImpl implements IZeroconfManager, NetworkTopologyLis
     @Override
     public void unregisterAllServices() {
         mdns.unregisterAllServices();
-    }
-
-    @Override
-    public synchronized void inetAddressAdded(NetworkTopologyEvent event) {
-        try {
-            event.getDNS().registerService(info);
-        } catch (IOException e) {
-            logger.log(Level.ERROR, e.getMessage(), e);
-        }
-    }
-
-    @Override
-    public synchronized void inetAddressRemoved(NetworkTopologyEvent event) {
-        event.getDNS().unregisterService(info);
     }
 
     @Override

@@ -6,6 +6,8 @@ import java.net.URI;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -34,11 +36,12 @@ public class InMemoryMusicManager implements IItemManager {
     private static final Logger logger = System.getLogger(InMemoryMusicManager.class.getName());
 
     private final Listing databasesResponse;
-    private final Listing containersResponse;
-    private final Listing mediaItemsResponse;
+    /** loaded in background, requests which need the library wait for it */
+    private final CompletableFuture<Library> library;
     private final IMusicStoreReader storeReader;
-    private final Map<Long, String> map;
     private final PasswordMethod passwordMethod;
+
+    private record Library(Listing containers, Listing mediaItems, Map<Long, String> map) {}
 
     @Inject
     public InMemoryMusicManager(@Named(Util.APPLICATION_NAME) String applicationName, IMusicStoreReader reader, PasswordMethod pm) throws Exception {
@@ -80,11 +83,6 @@ public class InMemoryMusicManager implements IItemManager {
 //            }
 //        }
 
-        mediaItemsResponse = new Listing();
-        map = new HashMap<>();
-
-        reader.readTunesMemoryOptimized(mediaItemsResponse, map);
-
         Listing databaselisting = new Listing();
         ListingItem databaselistingItem = new ListingItem();
         databaselistingItem.add(new ItemId(1));
@@ -98,6 +96,24 @@ public class InMemoryMusicManager implements IItemManager {
 //		databaselistingItem.add(new ExtendedMediaKind(ExtendedMediaKind.UNKNOWN_ONE));
         databaselisting.add(databaselistingItem);
         databasesResponse = databaselisting;
+
+        library = CompletableFuture.supplyAsync(() -> load(applicationName), task -> {
+            Thread thread = new Thread(task, "music-library-loader");
+            thread.setDaemon(true);
+            thread.start();
+        });
+    }
+
+    private Library load(String applicationName) {
+        Listing mediaItems = new Listing();
+        Map<Long, String> map = new HashMap<>();
+        try {
+            storeReader.readTunesMemoryOptimized(mediaItems, map);
+        } catch (Exception e) {
+            logger.log(Level.ERROR, "could not load the music library: " + e.getMessage(), e);
+            throw new CompletionException(e);
+        }
+        logger.log(Level.INFO, "music library is ready: " + map.size() + " songs");
 
         Listing containerlisting = new Listing();
         // Base container
@@ -137,7 +153,7 @@ public class InMemoryMusicManager implements IItemManager {
 //            containerlistingItem.add(new ItemCount(0));
 //            containerlisting.add(containerlistingItem);
 //        }
-        containersResponse = containerlisting;
+        return new Library(containerlisting, mediaItems, map);
     }
 
     @Override
@@ -167,13 +183,13 @@ public class InMemoryMusicManager implements IItemManager {
 
     @Override
     public Listing getContainers(long databaseId, Iterable<String> parameters) throws SQLException {
-        return containersResponse;
+        return library.join().containers();
     }
 
     @Override
     public Listing getMediaItems(long databaseId, long containerId, Iterable<String> parameters) throws SQLException {
         if (containerId == 1 || containerId == 2 || containerId == 3)
-            return mediaItemsResponse;
+            return library.join().mediaItems();
         else {
             return new Listing();
         }
@@ -181,7 +197,7 @@ public class InMemoryMusicManager implements IItemManager {
 
     @Override
     public Listing getMediaItems(long databaseId, Iterable<String> parameters) throws SQLException {
-        return mediaItemsResponse;
+        return library.join().mediaItems();
     }
 
     @Override
@@ -192,7 +208,7 @@ public class InMemoryMusicManager implements IItemManager {
     @Override
     public byte[] getItemAsByteArray(long databaseId, long itemId) {
         try {
-            String identifier = map.get(itemId);
+            String identifier = library.join().map().get(itemId);
             URI uri = storeReader.getTune(identifier);
             return DmapUtil.uriTobuffer(uri);
         } catch (Exception e) {
