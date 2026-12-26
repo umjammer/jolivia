@@ -60,7 +60,8 @@ public class UnpairedRemoteCrawler implements IDiscoverer {
 
     @Override
     public void serviceResolved(ServiceEvent event) {
-        logger.log(Level.INFO, "ADD: {0}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
+        // don't call JmDNS#getServiceInfo here, it fires serviceResolved again, endlessly
+        logger.log(Level.INFO, "ADD: {0}", event.getInfo());
 
         try {
             if (event.getInfo().getPort() != port && ((JmDNSImpl) event.getSource()).getGroup() instanceof Inet6Address)

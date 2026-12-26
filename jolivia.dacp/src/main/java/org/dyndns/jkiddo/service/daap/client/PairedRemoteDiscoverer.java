@@ -55,7 +55,7 @@ public class PairedRemoteDiscoverer implements IDiscoverer {
 
     @Override
     public void serviceRemoved(ServiceEvent event) {
-        logger.log(Level.INFO, "REMOVE: {0}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
+        logger.log(Level.INFO, "REMOVE: {0}", event.getName());
         String code = database.findCode(event.getInfo().getName());
         if (code != null) {
             logger.log(Level.DEBUG, "Unpairing ... ");
@@ -65,7 +65,8 @@ public class PairedRemoteDiscoverer implements IDiscoverer {
 
     @Override
     public void serviceResolved(ServiceEvent event) {
-        logger.log(Level.INFO, "ADD: {0}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
+        // don't call JmDNS#getServiceInfo here, it fires serviceResolved again, endlessly
+        logger.log(Level.INFO, "ADD: {0}", event.getInfo());
 
         String code = database.findCode(event.getInfo().getName());
         if (code != null) {

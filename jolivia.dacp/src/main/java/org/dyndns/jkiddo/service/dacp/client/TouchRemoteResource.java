@@ -146,7 +146,7 @@ public class TouchRemoteResource extends MDNSResource implements ITouchRemoteRes
 
     @Override
     public void serviceRemoved(ServiceEvent event) {
-        logger.log(Level.INFO, "REMOVE: {0}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
+        logger.log(Level.INFO, "REMOVE: {0}", event.getName());
         try {
             String code = database.findCode(event.getInfo().getName());
             if (code != null) {

@@ -59,7 +59,8 @@ public class RemoteSpeakerDiscoverer implements IDiscoverer {
     @SuppressWarnings("deprecation")
     @Override
     public void serviceResolved(ServiceEvent event) {
-        logger.log(Level.INFO, "ADD: {0}", event.getDNS().getServiceInfo(event.getType(), event.getName()));
+        // don't call JmDNS#getServiceInfo here, it fires serviceResolved again, endlessly
+        logger.log(Level.INFO, "ADD: {0}", event.getInfo());
         speakerListener.registerAvailableSpeaker(DeviceConnectionService.getConnection(new Device(event.getName(), event.getInfo().getInetAddress(), event.getInfo().getPort())));
     }
 
