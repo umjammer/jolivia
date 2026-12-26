@@ -88,8 +88,12 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
 
     private final HttpClient client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
     private final YouTubePlayerCipher cipher = new YouTubePlayerCipher(client, ORIGIN, USER_AGENT);
-    private final String cookie;
-    private final String sapisid;
+    private final Cookie cookieProvider;
+
+    private record Session(String cookie, String sapisid) {}
+
+    /** google rotates the cookies, so this gets old while running */
+    private volatile Session session;
     /** loaded in background, it takes minutes for a large library */
     private final CompletableFuture<List<Song>> songs;
 
@@ -99,18 +103,8 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
     }
 
     public YouTubeMusicStoreReader(Cookie cookieProvider) throws IOException {
-        Map<String, String> cookies = cookieProvider.getCookie("youtube.com");
-        cookies.replaceAll((k, v) -> stripDomainHash(v));
-        this.cookie = cookies.entrySet().stream()
-                .filter(e -> e.getValue() != null)
-                .map(e -> e.getKey() + "=" + e.getValue())
-                .collect(Collectors.joining("; "));
-        String sapisid = cookies.get("__Secure-3PAPISID");
-        if (sapisid == null) sapisid = cookies.get("SAPISID");
-        if (sapisid == null) {
-            throw new IllegalStateException("no SAPISID cookie, log in to " + ORIGIN + " by Chrome first");
-        }
-        this.sapisid = sapisid;
+        this.cookieProvider = cookieProvider;
+        this.session = readSession();
 
         logger.log(Level.INFO, "YTM: start");
         songs = CompletableFuture.supplyAsync(() -> {
@@ -126,6 +120,22 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
             thread.setDaemon(true);
             thread.start();
         });
+    }
+
+    /** reads the current cookies of the browser */
+    private Session readSession() throws IOException {
+        Map<String, String> cookies = cookieProvider.getCookie("youtube.com");
+        cookies.replaceAll((k, v) -> stripDomainHash(v));
+        String cookie = cookies.entrySet().stream()
+                .filter(e -> e.getValue() != null)
+                .map(e -> e.getKey() + "=" + e.getValue())
+                .collect(Collectors.joining("; "));
+        String sapisid = cookies.get("__Secure-3PAPISID");
+        if (sapisid == null) sapisid = cookies.get("SAPISID");
+        if (sapisid == null) {
+            throw new IllegalStateException("no SAPISID cookie, log in to " + ORIGIN + " by Chrome first");
+        }
+        return new Session(cookie, sapisid);
     }
 
     /**
@@ -144,7 +154,7 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
     }
 
     /** ytmusicapi helpers.get_authorization */
-    private String getAuthorization() {
+    private static String getAuthorization(String sapisid) {
         try {
             String ts = String.valueOf(System.currentTimeMillis() / 1000);
             MessageDigest sha1 = MessageDigest.getInstance("SHA-1");
@@ -168,6 +178,7 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
 
     /** ytmusicapi YTMusic._send_request */
     private JSONObject sendRequest(String endpoint, JSONObject body, String additionalParams) throws IOException {
+        Session session = this.session;
         body.put("context", context());
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(BASE_URL + endpoint + "?alt=json" + additionalParams))
@@ -177,8 +188,8 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
                 .header("origin", ORIGIN)
                 .header("x-origin", ORIGIN)
                 .header("x-goog-authuser", "0")
-                .header("authorization", getAuthorization())
-                .header("cookie", cookie)
+                .header("authorization", getAuthorization(session.sapisid()))
+                .header("cookie", session.cookie())
                 .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
                 .build();
         try {
@@ -341,6 +352,13 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
                                 .put("signatureTimestamp", cipher.getSignatureTimestamp())));
         JSONObject response = sendRequest("player", body, "");
         JSONObject status = response.optJSONObject("playabilityStatus", new JSONObject());
+        if ("LOGIN_REQUIRED".equals(status.optString("status"))) {
+            // uploaded songs are private, with old cookies we are not the owner anymore
+            logger.log(Level.INFO, "YTM: the session is expired, reading the cookies again");
+            session = readSession();
+            response = sendRequest("player", body, "");
+            status = response.optJSONObject("playabilityStatus", new JSONObject());
+        }
         if (!"OK".equals(status.optString("status"))) {
             throw new IOException(videoId + " is not playable: " + status.optString("status") + " " + status.optString("reason"));
         }
