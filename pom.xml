@@ -4,7 +4,7 @@
 
 	<groupId>org.dyndns.jkiddo</groupId>
 	<artifactId>jolivia</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>0.0.1</version>
 
   <!--
     Copyright (c) 2013 Jens Kristian Villadsen. All rights reserved. This
