@@ -9,11 +9,28 @@
 
 ## Install
 
+- [maven](https://jitpack.io/#umjammer/jolivia)
+
 ## Usage
+
+```shell
+$ java -cp ... org.dyndns.jkiddo.JoliviaMainer -Djava.net.preferIPv4Stack=true
+```
+
+### Trouble Shooting
+
+#### when network dowsn't work
+
+- System Settings > Privacy & Security > Local Network, then turn IntelliJ IDEA off and on again
 
 ## References
 
+- vavi-apps-saveourtunes
+- https://github.com/umjammer/vavi-sound-airplay
+
 ## TODO
+
+- make `db` file (sqlight?) location specifiable by a system property 
 
 ---
 
