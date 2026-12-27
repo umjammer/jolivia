@@ -90,8 +90,9 @@ public class DeskMusicStoreReader implements IMusicStoreReader {
         this.path = path;
     }
 
+    /** reads the directory of the system property "jolivia.desk.path", "etc" by default */
     public DeskMusicStoreReader() {
-        this(System.getProperty("user.dir") + FileSystems.getDefault().getSeparator() + "etc");
+        this(System.getProperty("jolivia.desk.path", System.getProperty("user.dir") + FileSystems.getDefault().getSeparator() + "etc"));
         this.mapOfSongToFile = Lists.newArrayList();
     }
 

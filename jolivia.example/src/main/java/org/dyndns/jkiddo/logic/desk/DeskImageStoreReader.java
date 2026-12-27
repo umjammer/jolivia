@@ -33,8 +33,9 @@ public class DeskImageStoreReader implements IImageStoreReader {
     private Map<IImageItem, File> mapOfImageToFile;
     private final String path;
 
+    /** reads the directory of the system property "jolivia.desk.path", "etc" by default */
     public DeskImageStoreReader() {
-        this(System.getProperty("user.dir") + FileSystems.getDefault().getSeparator() + "etc");
+        this(System.getProperty("jolivia.desk.path", System.getProperty("user.dir") + FileSystems.getDefault().getSeparator() + "etc"));
         this.mapOfImageToFile = new HashMap<>();
     }
 

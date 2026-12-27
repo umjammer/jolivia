@@ -15,8 +15,8 @@ import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.net.UnknownHostException;
 
-import org.dyndns.jkiddo.logic.desk.YouTubeMusicStoreReader;
 import org.dyndns.jkiddo.logic.interfaces.IMusicStoreReader;
+import org.dyndns.jkiddo.logic.interfaces.StoreReaders;
 
 
 public final class JoliviaMainer {
@@ -32,14 +32,16 @@ public final class JoliviaMainer {
         System.setProperty("java.net.preferIPv4Stack", "true"); // TODO here is too late
 
         try {
-//            IMusicStoreReader reader = new DeskMusicStoreReader();
-//            IMusicStoreReader reader = new GoogleStoreReader(args[0], args[1], args[2]);
-            IMusicStoreReader reader = new YouTubeMusicStoreReader();
-            new Jolivia.JoliviaBuilder().name("YouTube Music Library")
+            // selected by the system property "jolivia.musicStoreReader"
+            IMusicStoreReader reader = StoreReaders.music();
+            Jolivia.JoliviaBuilder builder = new Jolivia.JoliviaBuilder().name(reader.getName())
 //					.homeSharing("someuser", "somepass")
 //					.security(PasswordMethod.NO_PASSWORD, SecurityScheme.BASIC)
-                    .port(4000).airplayPort(5001).pairingCode(2337).musicStoreReader(reader)
-                    .build().start();
+                    .port(4000).airplayPort(5001).pairingCode(2337).musicStoreReader(reader);
+            // images are shared only when a reader is specified
+            if (System.getProperty(StoreReaders.IMAGE) != null)
+                builder.imageStoreReader(StoreReaders.image());
+            builder.build().start();
 
         } catch (Exception e) {
             logger.log(Level.ERROR, e.getMessage(), e);

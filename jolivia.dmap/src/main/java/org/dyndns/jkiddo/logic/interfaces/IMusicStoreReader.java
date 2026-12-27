@@ -19,7 +19,15 @@ import org.dyndns.jkiddo.dmp.chunks.media.Listing;
 import org.dyndns.jkiddo.dmp.model.MediaItem;
 
 
+/**
+ * A service provider interface, see {@link StoreReaders}.
+ */
 public interface IMusicStoreReader {
+
+    /** @return name of the library to be shown to users */
+    default String getName() {
+        return getClass().getSimpleName();
+    }
 
     Collection<MediaItem> readTunes() throws Exception;
 
