@@ -130,6 +130,7 @@ public class Jolivia {
             return this;
         }
 
+        /** @param airplayPort 0 for no AirPlay receiver */
         public JoliviaBuilder airplayPort(int airplayPort) {
             this.airplayPort = airplayPort;
             return this;
@@ -282,8 +283,7 @@ public class Jolivia {
     }
 
     public void stop() throws Exception {
-        joliviaServer.contextDestroyed(null);
-        server.stop();
+        server.stop(); // destroys the context of joliviaServer
     }
 
     public void reRegister() {

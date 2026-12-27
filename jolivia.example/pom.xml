@@ -53,6 +53,11 @@
   <version>33.8.0-jre</version>
 </dependency>
     <dependency>
+      <groupId>org.dyndns.jkiddo</groupId>
+      <artifactId>jolivia.sound</artifactId>
+      <version>0.0.2-SNAPSHOT</version>
+    </dependency>
+    <dependency>
       <groupId>net.coobird</groupId>
       <artifactId>thumbnailator</artifactId>
       <version>0.4.21</version>

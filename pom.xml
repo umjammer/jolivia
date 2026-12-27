@@ -22,6 +22,7 @@
 		<module>jolivia.dpap</module>
 		<module>jolivia.protocol</module>
 		<module>jolivia.jetty</module>
+		<module>jolivia.sound</module>
 		<module>jolivia.example</module>
 <!--
 	 <module>jolivia.ws.example</module>

@@ -11,6 +11,7 @@
 
 package org.dyndns.jkiddo.logic.interfaces;
 
+import java.io.InputStream;
 import java.net.URI;
 import java.util.Collection;
 import java.util.Map;
@@ -34,6 +35,11 @@ public interface IMusicStoreReader {
     void readTunesMemoryOptimized(Listing listing, Map<Long, String> map) throws Exception;
 
     URI getTune(String tuneIdentifier) throws Exception;
+
+    /** Opens the audio file, override this when it's not accessible only by the uri. */
+    default InputStream openTune(String tuneIdentifier) throws Exception {
+        return getTune(tuneIdentifier).toURL().openStream();
+    }
 
 //    interface IMusicItem {
 //

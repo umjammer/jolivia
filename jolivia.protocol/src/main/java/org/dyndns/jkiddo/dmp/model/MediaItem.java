@@ -141,4 +141,10 @@ public class MediaItem {
     public int getSongTime() {
         return songTime;
     }
+
+    /** for display */
+    @Override
+    public String toString() {
+        return songArtist == null || songArtist.isEmpty() ? String.valueOf(itemName) : itemName + " - " + songArtist;
+    }
 }
