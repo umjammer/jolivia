@@ -68,8 +68,8 @@ data is not paced to the real time, `read` and `getItems` block until the librar
 
 ## References
 
-- vavi-apps-saveourtunes
-- https://github.com/umjammer/vavi-sound-airplay
+- [vavi-apps-saveourtunes](https://github.com/umjammer/vavi-apps-saveourtunes)
+- [vavi-sound-airplay](https://github.com/umjammer/vavi-sound-airplay)
 
 ## TODO
 
@@ -77,7 +77,7 @@ data is not paced to the real time, `read` and `getItems` block until the librar
 
 ---
 
-# [Original]()
+# [Original](https://web.archive.org/web/20070124092138/http://saveourtunes.com/)
 
 A Java application/library implementation of the DMAP family (DAAP, DACP, DPAP) and RAOP with Guice + Jetty + Zeroconf/Bonojur (through [jmDNS](http://sourceforge.net/projects/jmdns/)). The functionality is planned to resemble what is provided by eg. [dmapd](http://www.flyn.org/projects/dmapd/index.html). It should however be thought of as an integration library, not a final application itself. jolivia is scoped to support the following proprietary protocols:
 
