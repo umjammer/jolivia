@@ -57,6 +57,12 @@
 		<dependency>
 			<groupId>com.github.umjammer</groupId>
 			<artifactId>vavi-sound-alac</artifactId>
+      <exclusions>
+        <exclusion>
+          <groupId>com.github.umjammer</groupId>
+          <artifactId>vavi-commons</artifactId>
+        </exclusion>
+      </exclusions>
 			<version>0.3.8</version>
 		</dependency>
 

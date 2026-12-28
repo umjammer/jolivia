@@ -19,6 +19,11 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <argLine>
+            -Djava.util.logging.config.file=src/test/resources/logging.properties
+          </argLine>
+        </configuration>
       </plugin>
     </plugins>
   </build>
@@ -42,6 +47,12 @@
       <groupId>com.github.umjammer</groupId>
       <artifactId>vavi-sound-aac</artifactId>
       <version>0.8.14</version>
+      <exclusions>
+        <exclusion>
+          <groupId>com.github.umjammer</groupId>
+          <artifactId>vavi-commons</artifactId>
+        </exclusion>
+      </exclusions>
       <scope>runtime</scope>
     </dependency>
     <dependency>
@@ -65,6 +76,12 @@
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-engine</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>${groupId.vavi-commons}</groupId>
+      <artifactId>vavi-commons</artifactId>
       <scope>test</scope>
     </dependency>
   </dependencies>
