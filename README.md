@@ -63,6 +63,18 @@ e.g. SaveOurTunes provides one for each DAAP server.
 
 data is not paced to the real time, `read` and `getItems` block until the library is loaded (minutes for a large one).
 
+### List and Play on Music.app
+
+- Jolivia
+
+  run `org.dyndns.jkiddo.JoliviaMainer` setting `org.dyndns.jkiddo.logic.desk.YouTubeMusicStoreReader as a reader
+
+  use the `ytmusic.artist`, `ytmusic.album` system properties to limit the number of songs
+
+- Music.app
+
+  click `ˇ` at right of "My Library" / select `YouTube Music Library`
+
 ### Trouble Shooting
 
 #### when network dowsn't work
