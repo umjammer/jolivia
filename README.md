@@ -17,6 +17,49 @@
 $ java -cp ... org.dyndns.jkiddo.JoliviaMainer -Djava.net.preferIPv4Stack=true
 ```
 
+### Select a reader
+
+readers are found by the service loader, system properties select one by its (simple or fully qualified) class name.
+
+| system property            | description                                                                                                 |
+|----------------------------|-------------------------------------------------------------------------------------------------------------|
+| `jolivia.musicStoreReader` | `YouTubeMusicStoreReader` (default), `DeskMusicStoreReader` or your own                                     |
+| `jolivia.imageStoreReader` | `DeskImageStoreReader` or your own. `JoliviaMainer` shares images only when this is set                      |
+| `jolivia.desk.path`        | directory for the `Desk*` readers, default is `etc`                                                         |
+| `jolivia.sound.song`       | songs for the `TargetDataLine` below, words in title, artist or album (all must match), default is all songs |
+| `jolivia.h2.console`      | `false` does not start the h2 web console (port 9123, open to the network without a password), default `true` |
+| `jolivia.pairing.db`      | sqlite file which keeps paired remotes, `:memory:` for none, default `db` in the current directory |
+
+to add your own, implement `IMusicStoreReader` or `IImageStoreReader` with a public no-arg constructor
+and list it in `META-INF/services/org.dyndns.jkiddo.logic.interfaces.IMusicStoreReader` (or `IImageStoreReader`).
+
+### Capture songs by `javax.sound.sampled`
+
+`jolivia.sound` provides a mixer named "Jolivia". no server, DAAP nor SaveOurTunes is needed.
+put `jolivia.sound` and a module which has a reader (e.g. `jolivia.example`) on the classpath.
+
+```java
+Mixer.Info info = Arrays.stream(AudioSystem.getMixerInfo()).filter(i -> i.getName().equals("Jolivia")).findFirst().orElseThrow();
+AudioFormat format = new AudioFormat(44100, 16, 2, true, false);
+TargetDataLine line = AudioSystem.getTargetDataLine(format, info);
+line.open(format);
+line.start();
+int length = line.read(buffer, 0, buffer.length); // -1 after the last song
+```
+
+the song list is a `Control`, available while the line is open.
+
+```java
+SongListControl songs = (SongListControl) line.getControl(SongListControlType.SONG_LIST);
+List<MediaItem> list = songs.getItems();
+songs.setSelectedItems(List.of(list.get(0))); // switches immediately when running. an empty list clears the selection
+```
+
+for another source, make your own `MixerProvider` which returns `new JoliviaMixer(name, reader)`. a source is a mixer,
+e.g. SaveOurTunes provides one for each DAAP server.
+
+data is not paced to the real time, `read` and `getItems` block until the library is loaded (minutes for a large one).
+
 ### Trouble Shooting
 
 #### when network dowsn't work
@@ -25,8 +68,8 @@ $ java -cp ... org.dyndns.jkiddo.JoliviaMainer -Djava.net.preferIPv4Stack=true
 
 ## References
 
-- vavi-apps-saveourtunes
-- https://github.com/umjammer/vavi-sound-airplay
+- [vavi-apps-saveourtunes](https://github.com/umjammer/vavi-apps-saveourtunes)
+- [vavi-sound-airplay](https://github.com/umjammer/vavi-sound-airplay)
 
 ## TODO
 
@@ -34,7 +77,7 @@ $ java -cp ... org.dyndns.jkiddo.JoliviaMainer -Djava.net.preferIPv4Stack=true
 
 ---
 
-# [Original]()
+# [Original](https://web.archive.org/web/20070124092138/http://saveourtunes.com/)
 
 A Java application/library implementation of the DMAP family (DAAP, DACP, DPAP) and RAOP with Guice + Jetty + Zeroconf/Bonojur (through [jmDNS](http://sourceforge.net/projects/jmdns/)). The functionality is planned to resemble what is provided by eg. [dmapd](http://www.flyn.org/projects/dmapd/index.html). It should however be thought of as an integration library, not a final application itself. jolivia is scoped to support the following proprietary protocols:
 

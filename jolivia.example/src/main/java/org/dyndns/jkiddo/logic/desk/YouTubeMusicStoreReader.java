@@ -148,6 +148,11 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
         return binary ? value.substring(32) : value;
     }
 
+    @Override
+    public String getName() {
+        return "YouTube Music Library";
+    }
+
     /** @return uploaded songs, waits until all of them are loaded */
     public List<Song> getSongs() {
         return songs.join();

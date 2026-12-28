@@ -4,7 +4,7 @@
 
 	<groupId>org.dyndns.jkiddo</groupId>
 	<artifactId>jolivia</artifactId>
-	<version>0.0.1</version>
+	<version>0.0.2</version>
 
   <!--
     Copyright (c) 2013 Jens Kristian Villadsen. All rights reserved. This
@@ -22,6 +22,7 @@
 		<module>jolivia.dpap</module>
 		<module>jolivia.protocol</module>
 		<module>jolivia.jetty</module>
+		<module>jolivia.sound</module>
 		<module>jolivia.example</module>
 <!--
 	 <module>jolivia.ws.example</module>

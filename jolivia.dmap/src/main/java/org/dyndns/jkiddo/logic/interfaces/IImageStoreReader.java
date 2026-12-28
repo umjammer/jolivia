@@ -17,6 +17,9 @@ import java.util.Date;
 import java.util.Set;
 
 
+/**
+ * A service provider interface, see {@link StoreReaders}.
+ */
 public interface IImageStoreReader extends Serializable {
 
     Set<IImageItem> readImages() throws Exception;

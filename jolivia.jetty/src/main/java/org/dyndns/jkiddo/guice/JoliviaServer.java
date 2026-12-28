@@ -25,6 +25,7 @@ import com.google.inject.Injector;
 import com.google.inject.name.Names;
 import com.google.inject.servlet.GuiceServletContextListener;
 import com.google.inject.servlet.ServletModule;
+import com.google.inject.util.Modules;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.servlet.ServletContextEvent;
@@ -57,7 +58,15 @@ public class JoliviaServer extends GuiceServletContextListener {
 
     private static final Logger logger = System.getLogger(JoliviaServer.class.getName());
 
-    private static final String DB_NAME = "db";
+    /**
+     * system property, "false" doesn't start the h2 web console.
+     * the console is open to the network and has no password
+     */
+    public static final String H2_CONSOLE = "jolivia.h2.console";
+
+    /** system property, the sqlite file which keeps the paired remotes, ":memory:" for none. default is "db" */
+    public static final String PAIRING_DB = "jolivia.pairing.db";
+
     private final Integer hostingPort;
     private final Integer pairingCode;
     private final Integer airplayPort;
@@ -82,11 +91,15 @@ public class JoliviaServer extends GuiceServletContextListener {
         super();
         System.setProperty("java.net.preferIPv4Stack", "true");
         System.setProperty("java.net.preferIPv6Addresses", "false");
-        h2server = Server.createWebServer("-webPort", "9123", "-webAllowOthers");
-        h2server.start();
-        logger.log(Level.INFO, "h2 web server started on port http://{0}:9123/", InetAddress.getLocalHost().getHostName());
-        logger.log(Level.INFO, "log in with empty username and password");
-        logger.log(Level.INFO, databaseUrl);
+        if (Boolean.parseBoolean(System.getProperty(H2_CONSOLE, "true"))) {
+            h2server = Server.createWebServer("-webPort", "9123", "-webAllowOthers");
+            h2server.start();
+            logger.log(Level.INFO, "h2 web server started on port http://{0}:9123/", InetAddress.getLocalHost().getHostName());
+            logger.log(Level.INFO, "log in with empty username and password");
+            logger.log(Level.INFO, databaseUrl);
+        } else {
+            h2server = null;
+        }
 
         this.hostingPort = port;
         this.pairingCode = pairingCode;
@@ -106,7 +119,9 @@ public class JoliviaServer extends GuiceServletContextListener {
     }
 
     private ImmutableSet<MDNSResource> getMDNSResources() {
-        Builder<MDNSResource> set = ImmutableSet.<MDNSResource>builder().add((MDNSResource) injector.getInstance(IImageLibrary.class)).add((MDNSResource) injector.getInstance(IMusicLibrary.class)).add((MDNSResource) injector.getInstance(ITouchRemoteResource.class)).add((MDNSResource) injector.getInstance(ITouchAbleServerResource.class)).add(injector.getInstance(RAOPResourceWrapper.class));
+        Builder<MDNSResource> set = ImmutableSet.<MDNSResource>builder().add((MDNSResource) injector.getInstance(IImageLibrary.class)).add((MDNSResource) injector.getInstance(IMusicLibrary.class)).add((MDNSResource) injector.getInstance(ITouchRemoteResource.class)).add((MDNSResource) injector.getInstance(ITouchAbleServerResource.class));
+        if (airplayPort != 0)
+            set.add(injector.getInstance(RAOPResourceWrapper.class));
         if (homeSharing != null)
             return set.add(homeSharing).build();
         else
@@ -138,7 +153,7 @@ public class JoliviaServer extends GuiceServletContextListener {
                                              },
                 new DPAPModule(hostingPort, imageStoreReader),
                 new DAAPModule(passwordMethod, musicStoreReader, hostingPort),
-                new DACPModule(pairingCode, hostingPort, DB_NAME, clientSessionListener),
+                new DACPModule(pairingCode, hostingPort, System.getProperty(PAIRING_DB, "db"), clientSessionListener),
                 new AbstractModule() {
 
                     @Override
@@ -147,7 +162,7 @@ public class JoliviaServer extends GuiceServletContextListener {
                         //bind(ISpeakerListener.class).toInstance(speakerListener);
                     }
                 },
-                new RAOPModule(iplayingInformation, airplayPort),
+                airplayPort != 0 ? new RAOPModule(iplayingInformation, airplayPort) : Modules.EMPTY_MODULE,
                 new ServletModule() {
 
                     @Override
@@ -177,7 +192,8 @@ public class JoliviaServer extends GuiceServletContextListener {
 
     @Override
     public void contextDestroyed(ServletContextEvent servletContextEvent) {
-        h2server.stop();
+        if (h2server != null)
+            h2server.stop();
         for (MDNSResource r : getMDNSResources()) {
             r.deRegister();
         }
