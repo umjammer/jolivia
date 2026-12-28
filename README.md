@@ -27,6 +27,8 @@ readers are found by the service loader, system properties select one by its (si
 | `jolivia.imageStoreReader` | `DeskImageStoreReader` or your own. `JoliviaMainer` shares images only when this is set                      |
 | `jolivia.desk.path`        | directory for the `Desk*` readers, default is `etc`                                                         |
 | `jolivia.sound.song`       | songs for the `TargetDataLine` below, words in title, artist or album (all must match), default is all songs |
+| `ytmusic.artist`           | regex for artist names, `YouTubeMusicStoreReader` loads only the songs of matching artists, default is all |
+| `ytmusic.album`            | same for album titles. when both are set, both must match                                                   |
 | `jolivia.h2.console`      | `false` does not start the h2 web console (port 9123, open to the network without a password), default `true` |
 | `jolivia.pairing.db`      | sqlite file which keeps paired remotes, `:memory:` for none, default `db` in the current directory |
 

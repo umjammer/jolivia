@@ -4,7 +4,7 @@
 
 	<groupId>org.dyndns.jkiddo</groupId>
 	<artifactId>jolivia</artifactId>
-	<version>0.0.2</version>
+	<version>0.0.3</version>
 
   <!--
     Copyright (c) 2013 Jens Kristian Villadsen. All rights reserved. This
@@ -38,6 +38,10 @@
 	<issueManagement>
 		<url>https://github.com/umjammer/jolivia/issues</url>
 	</issueManagement>
+
+  <properties>
+    <groupId.vavi-commons>com.github.umjammer</groupId.vavi-commons> <!-- vavi / com.github.umjammer -->
+  </properties>
 
 	<build>
 		<pluginManagement>
@@ -73,6 +77,13 @@
       </plugins>
 		</pluginManagement>
 	</build>
+
+  <repositories>
+    <repository>
+      <id>jitpack.io</id>
+      <url>https://jitpack.io</url>
+    </repository>
+  </repositories>
 
   <dependencyManagement>
     <dependencies>
@@ -148,6 +159,12 @@
         <groupId>org.bouncycastle</groupId>
         <artifactId>bcprov-jdk18on</artifactId>
         <version>1.87</version>
+      </dependency>
+
+      <dependency>
+        <groupId>com.github.umjammer</groupId> <!-- vavi / com.github.umjammer -->
+        <artifactId>vavi-commons</artifactId>
+        <version>1.1.27</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

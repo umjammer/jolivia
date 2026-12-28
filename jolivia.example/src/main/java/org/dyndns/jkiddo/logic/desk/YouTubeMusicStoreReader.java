@@ -16,12 +16,14 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -73,6 +75,13 @@ import vavi.net.auth.cookie.chrome.mac.MacChromeCookie;
  * authentication is done by the cookies of the Chrome browser logged in to music.youtube.com.
  * <p>
  * the stream url of a song needs yt-dlp and deno to be installed, see {@link YouTubePlayerCipher}.
+ * <p>
+ * system properties, the server can't filter by regex, but with these only the songs of the matching artists
+ * or albums are requested instead of the whole library. a regex matches any part of a name.
+ * <ul>
+ *  <li>{@code ytmusic.artist} ... regex for artist names, default is all</li>
+ *  <li>{@code ytmusic.album} ... regex for album titles, default is all. when both are set, both must match</li>
+ * </ul>
  */
 public class YouTubeMusicStoreReader implements IMusicStoreReader {
 
@@ -82,6 +91,8 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
     private static final String BASE_URL = ORIGIN + "/youtubei/v1/";
     private static final String USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
     private static final String UPLOADED_SONGS = "FEmusic_library_privately_owned_tracks";
+    private static final String UPLOADED_ARTISTS = "FEmusic_library_privately_owned_artists";
+    private static final String UPLOADED_ALBUMS = "FEmusic_library_privately_owned_releases";
 
     /** uploaded song */
     record Song(String entityId, String videoId, String title, String artist, String album, long durationMillis) {}
@@ -89,6 +100,10 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
     private final HttpClient client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
     private final YouTubePlayerCipher cipher = new YouTubePlayerCipher(client, ORIGIN, USER_AGENT);
     private final Cookie cookieProvider;
+    /** null for all */
+    private final Pattern artistFilter = patternProperty("ytmusic.artist");
+    /** null for all */
+    private final Pattern albumFilter = patternProperty("ytmusic.album");
 
     private record Session(String cookie, String sapisid) {}
 
@@ -120,6 +135,12 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
             thread.setDaemon(true);
             thread.start();
         });
+    }
+
+    /** @return null when the property is not set */
+    private static Pattern patternProperty(String key) {
+        String regex = System.getProperty(key);
+        return regex == null || regex.isEmpty() ? null : Pattern.compile(regex);
     }
 
     /** reads the current cookies of the browser */
@@ -208,40 +229,120 @@ public class YouTubeMusicStoreReader implements IMusicStoreReader {
         }
     }
 
-    /** ytmusicapi uploads.get_library_upload_songs (limit = None) */
+    /** @return uploaded songs, limited by the filters */
     private List<Song> getLibraryUploadSongs() throws IOException {
-        JSONObject body = new JSONObject().put("browseId", UPLOADED_SONGS);
-        JSONObject response = sendRequest("browse", body, "");
-        JSONObject shelf = findObjectByKey(response, "musicShelfRenderer");
-        if (shelf == null) {
-            logger.log(Level.WARNING, "no uploaded songs");
-            return new ArrayList<>();
-        }
         List<Song> songs = new ArrayList<>();
-        parseUploadedItems(shelf.optJSONArray("contents"), songs);
+        if (artistFilter == null && albumFilter == null) {
+            browseAll(UPLOADED_SONGS, items -> {
+                parseUploadedItems(items, songs);
+                logger.log(Level.DEBUG, "YTM: " + songs.size());
+            });
+            return songs;
+        }
 
-        while (true) {
+        // the lists of artists and albums are much shorter than the one of songs
+        Map<String, String> browseIds = new LinkedHashMap<>();
+        if (artistFilter != null) {
+            browseAll(UPLOADED_ARTISTS, items -> browseIds.putAll(matchingBrowseIds(items, artistFilter)));
+        } else {
+            browseAll(UPLOADED_ALBUMS, items -> browseIds.putAll(matchingBrowseIds(items, albumFilter)));
+        }
+        logger.log(Level.INFO, "YTM: matching " + (artistFilter != null ? "artists: " : "albums: ") + browseIds.size());
+        for (Map.Entry<String, String> entry : browseIds.entrySet()) {
+            List<Song> found = new ArrayList<>();
+            browseAll(entry.getKey(), items -> parseUploadedItems(items, found));
+            found.forEach(song -> songs.add(withArtist(song, entry.getValue())));
+            logger.log(Level.DEBUG, "YTM: " + songs.size());
+        }
+        return filterSongs(songs, artistFilter != null ? albumFilter : null);
+    }
+
+    /** a song by several artists is listed for each of them, so duplicates are removed also */
+    static List<Song> filterSongs(List<Song> songs, Pattern album) {
+        Map<String, Song> unique = new LinkedHashMap<>();
+        for (Song song : songs) {
+            if (album == null || album.matcher(song.album()).find()) unique.putIfAbsent(song.videoId(), song);
+        }
+        return new ArrayList<>(unique.values());
+    }
+
+    /** an album page may omit the artists of songs, the album artist is the best substitute (might differ from the real one) */
+    static Song withArtist(Song song, String artist) {
+        return !song.artist().isEmpty() ? song :
+                new Song(song.entityId(), song.videoId(), song.title(), artist, song.album(), song.durationMillis());
+    }
+
+    /**
+     * @param items artists (list) or albums (grid)
+     * @return browse id to album artist (empty for artists or when unknown)
+     */
+    static Map<String, String> matchingBrowseIds(JSONArray items, Pattern name) {
+        Map<String, String> browseIds = new LinkedHashMap<>();
+        for (int i = 0; i < items.length(); i++) {
+            JSONObject item = items.getJSONObject(i);
+            JSONObject data;
+            String text;
+            if (item.has("musicResponsiveListItemRenderer")) {
+                data = item.getJSONObject("musicResponsiveListItemRenderer");
+                text = columnText(data.optJSONArray("flexColumns", new JSONArray()), 0, false);
+            } else if (item.has("musicTwoRowItemRenderer")) {
+                data = item.getJSONObject("musicTwoRowItemRenderer");
+                text = findString(data.optJSONObject("title"), "text");
+            } else {
+                continue;
+            }
+            String browseId = findString(data.optJSONObject("navigationEndpoint"), "browseId");
+            if (browseId != null && text != null && name.matcher(text).find()) browseIds.put(browseId, albumArtist(data));
+        }
+        return browseIds;
+    }
+
+    /** the subtitle is like "Album • artist • year", only artists have a link */
+    private static String albumArtist(JSONObject data) {
+        JSONArray runs = data.optJSONObject("subtitle", new JSONObject()).optJSONArray("runs", new JSONArray());
+        List<String> artists = new ArrayList<>();
+        for (int i = 0; i < runs.length(); i++) {
+            JSONObject run = runs.getJSONObject(i);
+            if (run.has("navigationEndpoint")) artists.add(run.optString("text", ""));
+        }
+        return String.join(", ", artists);
+    }
+
+    /**
+     * ytmusicapi uploads.get_library_upload_* (limit = None)
+     * @param consumer receives the items of each page
+     */
+    private void browseAll(String browseId, Consumer<JSONArray> consumer) throws IOException {
+        JSONObject response = sendRequest("browse", new JSONObject().put("browseId", browseId), "");
+        JSONObject shelf = findObjectByKey(response, "musicShelfRenderer");
+        if (shelf == null) shelf = findObjectByKey(response, "gridRenderer");
+        if (shelf == null) {
+            logger.log(Level.WARNING, "no uploaded items: " + browseId);
+            return;
+        }
+
+        while (shelf != null) {
+            JSONArray items = shelf.optJSONArray("contents"); // shelf
+            if (items == null) items = shelf.optJSONArray("items"); // grid
+            if (items != null) consumer.accept(items);
+
             if (shelf.has("continuations")) { // old style
                 String token = shelf.getJSONArray("continuations").getJSONObject(0)
                         .getJSONObject("nextContinuationData").getString("continuation");
                 String params = "&ctoken=" + token + "&continuation=" + token + "&type=next";
-                response = sendRequest("browse", new JSONObject().put("browseId", UPLOADED_SONGS), params);
-                shelf = response.optJSONObject("continuationContents", new JSONObject()).optJSONObject("musicShelfContinuation");
-                if (shelf == null) break;
-                parseUploadedItems(shelf.optJSONArray("contents"), songs);
+                response = sendRequest("browse", new JSONObject().put("browseId", browseId), params);
+                JSONObject contents = response.optJSONObject("continuationContents", new JSONObject());
+                shelf = contents.optJSONObject("musicShelfContinuation");
+                if (shelf == null) shelf = contents.optJSONObject("gridContinuation");
             } else { // new style, the last item of contents is a continuation
-                String token = continuationToken(shelf.optJSONArray("contents"));
+                String token = continuationToken(items);
                 if (token == null) break;
                 response = sendRequest("browse", new JSONObject().put("continuation", token), "");
-                JSONArray items = findObjectByKey(response, "appendContinuationItemsAction") instanceof JSONObject action ?
-                        action.optJSONArray("continuationItems") : null;
-                if (items == null) break;
-                parseUploadedItems(items, songs);
-                shelf = new JSONObject().put("contents", items);
+                JSONObject action = findObjectByKey(response, "appendContinuationItemsAction");
+                items = action != null ? action.optJSONArray("continuationItems") : null;
+                shelf = items != null ? new JSONObject().put("contents", items) : null;
             }
-            logger.log(Level.DEBUG, "YTM: " + songs.size());
         }
-        return songs;
     }
 
     private static String continuationToken(JSONArray contents) {

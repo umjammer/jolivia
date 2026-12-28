@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.dyndns.jkiddo</groupId>
 		<artifactId>jolivia</artifactId>
-		<version>0.0.2</version>
+		<version>0.0.3</version>
 	</parent>
 
 	<artifactId>jolivia.dmap</artifactId>
@@ -33,7 +33,7 @@
 		<dependency>
 			<groupId>org.dyndns.jkiddo</groupId>
 			<artifactId>jolivia.protocol</artifactId>
-			<version>0.0.2</version>
+			<version>0.0.3</version>
 		</dependency>
 		<dependency>
 			<groupId>com.googlecode.plist</groupId>

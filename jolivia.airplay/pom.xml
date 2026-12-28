@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.dyndns.jkiddo</groupId>
 		<artifactId>jolivia</artifactId>
-		<version>0.0.2</version>
+		<version>0.0.3</version>
 	</parent>
 
 	<artifactId>jolivia.airplay</artifactId>
@@ -52,11 +52,17 @@
 		<dependency>
 			<groupId>org.dyndns.jkiddo</groupId>
 			<artifactId>jolivia.dmap</artifactId>
-			<version>0.0.2</version>
+			<version>0.0.3</version>
 		</dependency>
 		<dependency>
 			<groupId>com.github.umjammer</groupId>
 			<artifactId>vavi-sound-alac</artifactId>
+      <exclusions>
+        <exclusion>
+          <groupId>com.github.umjammer</groupId>
+          <artifactId>vavi-commons</artifactId>
+        </exclusion>
+      </exclusions>
 			<version>0.3.8</version>
 		</dependency>
 
