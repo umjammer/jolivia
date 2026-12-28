@@ -86,7 +86,7 @@ public class InMemoryMusicManager implements IItemManager {
         Listing databaselisting = new Listing();
         ListingItem databaselistingItem = new ListingItem();
         databaselistingItem.add(new ItemId(1));
-        databaselistingItem.add(new PersistentId(149483764));
+        databaselistingItem.add(new PersistentId(Util.toServerId("database", applicationName)));
         databaselistingItem.add(new DatabaseShareType(DatabaseShareType.LOCAL));
         databaselistingItem.add(new ArtworkChecksum(1));
         // aeIM 8 random bytes

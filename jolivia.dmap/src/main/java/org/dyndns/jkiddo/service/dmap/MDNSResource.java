@@ -34,21 +34,29 @@ public abstract class MDNSResource {
     public static final String VERSION_KEY = "Version";
     public static final String MACHINE_NAME_KEY = "Machine Name";
 
-    public static final String DB_ID;
-//	public static final String MACHINE_ID = "920C68E36298";
-//	public static final String DATABASE_ID = DB_ID = "3B787C7DD4D136BB";
-//	public static final String MID = "FAE42441153E483B";
-
-    public static final String MACHINE_ID = "920C68E36298";
-    public static final String DATABASE_ID = DB_ID = "3B787C7DD4D136BB";
+    /** the service name of the touch-able server, paired remotes know it */
     public static final String MID = "FAE42441153E483B";
-    public static final String MID_0X = "0x" + MID;
 
     private IZeroconfManager.ServiceInfo serviceInfo;
 
     public MDNSResource(IZeroconfManager mDNS, Integer port) throws IOException {
         this.mDNS = mDNS;
         this.port = port;
+    }
+
+    /** @return 12 hex digits, unique for the server name */
+    protected static String machineId(String name) {
+        return "%012X".formatted(Util.toServerId("machine", name) & 0xffff_ffff_ffffL);
+    }
+
+    /** @return 16 hex digits, unique for the server name */
+    protected static String databaseId(String name) {
+        return "%016X".formatted(Util.toServerId("database", name));
+    }
+
+    /** @return "0x" and 16 hex digits, unique for the server name */
+    protected static String mid(String name) {
+        return "0x%016X".formatted(Util.toServerId("mid", name));
     }
 
     // http://www.dns-sd.org/ServiceTypes.html

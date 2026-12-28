@@ -23,10 +23,12 @@ import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.URL;
+import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.UUID;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.Inflater;
 import java.util.zip.InflaterInputStream;
@@ -143,6 +145,25 @@ public class Util {
 
     public static String toServiceGuid(String name) {
         return toHex((name + "1111111111111111").getBytes(StandardCharsets.UTF_8)).substring(0, 16);
+    }
+
+    /**
+     * An id of a server, the same each time it runs. Servers must not have one in common, or a client may
+     * take them for the same library.
+     *
+     * @param kind what the id is for
+     * @param name the name of the server
+     * @return positive
+     */
+    public static long toServerId(String kind, String name) {
+        String host;
+        try {
+            host = InetAddress.getLocalHost().getHostName();
+        } catch (UnknownHostException e) {
+            host = "";
+        }
+        UUID uuid = UUID.nameUUIDFromBytes((kind + '\n' + host + '\n' + name).getBytes(StandardCharsets.UTF_8));
+        return uuid.getMostSignificantBits() & Long.MAX_VALUE;
     }
 
     public static String fromHex(String hex) {
