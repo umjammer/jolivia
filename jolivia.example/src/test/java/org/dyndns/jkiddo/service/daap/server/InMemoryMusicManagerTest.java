@@ -15,11 +15,13 @@ import com.google.common.collect.Iterables;
 import org.dyndns.jkiddo.dmp.chunks.media.AuthenticationMethod.PasswordMethod;
 import org.dyndns.jkiddo.dmp.chunks.media.Listing;
 import org.dyndns.jkiddo.dmp.chunks.media.ListingItem;
+import org.dyndns.jkiddo.dmp.chunks.media.PersistentId;
 import org.dyndns.jkiddo.dmp.model.MediaItem;
 import org.dyndns.jkiddo.logic.interfaces.IMusicStoreReader;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
@@ -31,7 +33,11 @@ class InMemoryMusicManagerTest {
     }
 
     static InMemoryMusicManager manager(Loader loader) throws Exception {
-        return new InMemoryMusicManager("test", new IMusicStoreReader() {
+        return manager("test", loader);
+    }
+
+    static InMemoryMusicManager manager(String name, Loader loader) throws Exception {
+        return new InMemoryMusicManager(name, new IMusicStoreReader() {
             @Override
             public void readTunesMemoryOptimized(Listing listing, Map<Long, String> map) throws Exception {
                 loader.load(listing, map);
@@ -75,6 +81,18 @@ class InMemoryMusicManagerTest {
         latch.countDown();
         assertEquals(1, items.get(5, TimeUnit.SECONDS));
         assertEquals(2, Iterables.size(manager.getContainers(1, List.of()).getListingItems()));
+    }
+
+    static long persistentId(String name) throws Exception {
+        return manager(name, (listing, map) -> {}).getDatabases().getListingItems().iterator().next()
+                .getSpecificChunk(PersistentId.class).getValue();
+    }
+
+    /** a client takes servers with the same id for one */
+    @Test
+    void databaseIdIsOfTheServer() throws Exception {
+        assertEquals(persistentId("a"), persistentId("a"));
+        assertNotEquals(persistentId("a"), persistentId("b"));
     }
 
     @Test

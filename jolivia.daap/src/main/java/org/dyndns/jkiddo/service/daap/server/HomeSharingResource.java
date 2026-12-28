@@ -37,16 +37,16 @@ public class HomeSharingResource extends MDNSResource {
     @Override
     protected IZeroconfManager.ServiceInfo getServiceInfoToRegister() {
         HashMap<String, String> records = new HashMap<>();
-        records.put("MID", MID_0X);
+        records.put("MID", mid(applicationName));
         records.put("OSsi", "0x15F"); //OS specific
-        records.put(DATABASE_ID_KEY, DATABASE_ID);
+        records.put(DATABASE_ID_KEY, databaseId(applicationName));
 
         records.put("hC", hsPid);
         records.put("DvTy", "iTunes");
         records.put("hQ", "102");
         records.put("PrVs", "65538");
         records.put("dmv", mediaProtocolVersion.getValue() + "");
-        records.put(MACHINE_ID_KEY, MACHINE_ID);
+        records.put(MACHINE_ID_KEY, machineId(applicationName));
         records.put(TXT_VERSION_KEY, TXT_VERSION);
         records.put(ITSH_VERSION_KEY, musicSharingVersion.getValue() + "");
         records.put(VERSION_KEY, audioProtocolVersion.getValue() + "");

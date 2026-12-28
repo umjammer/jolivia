@@ -102,12 +102,12 @@ public class DAAPResource extends DMAPResource<IItemManager> implements IMusicLi
 
         records.put(MEDIA_KINDS_SHARED_KEY, "1");
         records.put(TXT_VERSION_KEY, TXT_VERSION);
-        records.put(MACHINE_ID_KEY, MACHINE_ID);
+        records.put(MACHINE_ID_KEY, machineId(name));
         records.put(VERSION_KEY, audioProtocolVersion.getValue() + "");
         records.put(ITSH_VERSION_KEY, musicSharingVersion.getValue() + "");
-        records.put("MID", MID_0X);
+        records.put("MID", mid(name));
         records.put("dmv", mediaProtocolVersion.getValue() + "");
-        records.put(DATABASE_ID_KEY, DATABASE_ID);
+        records.put(DATABASE_ID_KEY, databaseId(name));
         if (PasswordMethod.NO_PASSWORD == itemManager.getAuthenticationMethod()) {
             records.put(PASSWORD_KEY, "0");
             return new IZeroconfManager.ServiceInfo(DAAP_SERVICE_TYPE, name, port, records);

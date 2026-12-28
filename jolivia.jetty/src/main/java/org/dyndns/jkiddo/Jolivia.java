@@ -65,6 +65,10 @@ import org.eclipse.jetty.util.security.Credential;
 public class Jolivia {
 
     private static final Logger logger = System.getLogger(Jolivia.class.getName());
+
+    /** system property, "false" doesn't show the icon in the system tray. default is "true" */
+    public static final String TRAY = "jolivia.tray";
+
     private static final String AboutMessage = "Use it only to be disruptive";
 
     public static class JoliviaBuilder {
@@ -237,7 +241,7 @@ public class Jolivia {
     private final Server server;
 
     private Jolivia(JoliviaBuilder builder) throws Exception {
-        buildUI();
+        if (Boolean.parseBoolean(System.getProperty(TRAY, "true")) && SystemTray.isSupported()) buildUI();
 
         Preconditions.checkArgument(!(builder.pairingCode > 9999 || builder.pairingCode < 0),
                 "Pairingcode must be expressed within 4 ciphers");
@@ -395,11 +399,6 @@ public class Jolivia {
         SystemTray.getSystemTray().add(trayIcon1);
 
         //trayIcon1.displayMessage("sldkjfsldkfj", "æslkfædslkf", MessageType.INFO);
-
-        if (!SystemTray.isSupported()) {
-            // Go directory to the task;
-            return;
-        }
     }
 
     protected void onShutdown() throws Exception {

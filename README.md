@@ -31,6 +31,7 @@ readers are found by the service loader, system properties select one by its (si
 | `ytmusic.album`            | same for album titles. when both are set, both must match                                                   |
 | `jolivia.h2.console`      | `false` does not start the h2 web console (port 9123, open to the network without a password), default `true` |
 | `jolivia.pairing.db`      | sqlite file which keeps paired remotes, `:memory:` for none, default `db` in the current directory |
+| `jolivia.tray`            | `false` does not show the icon in the system tray, default `true` |
 
 to add your own, implement `IMusicStoreReader` or `IImageStoreReader` with a public no-arg constructor
 and list it in `META-INF/services/org.dyndns.jkiddo.logic.interfaces.IMusicStoreReader` (or `IImageStoreReader`).
@@ -62,6 +63,18 @@ e.g. SaveOurTunes provides one for each DAAP server.
 
 data is not paced to the real time, `read` and `getItems` block until the library is loaded (minutes for a large one).
 
+### List and Play on Music.app
+
+- Jolivia
+
+  run `org.dyndns.jkiddo.JoliviaMainer` setting `org.dyndns.jkiddo.logic.desk.YouTubeMusicStoreReader as a reader
+
+  use the `ytmusic.artist`, `ytmusic.album` system properties to limit the number of songs
+
+- Music.app
+
+  click `ˇ` at right of "My Library" / select `YouTube Music Library`
+
 ### Trouble Shooting
 
 #### when network dowsn't work
@@ -72,6 +85,7 @@ data is not paced to the real time, `read` and `getItems` block until the librar
 
 - [vavi-apps-saveourtunes](https://github.com/umjammer/vavi-apps-saveourtunes)
 - [vavi-sound-airplay](https://github.com/umjammer/vavi-sound-airplay)
+- https://github.com/owntone/owntone-server
 
 ## TODO
 

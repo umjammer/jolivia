@@ -309,7 +309,7 @@ public class TouchAbleServerResource extends MDNSResource implements ITouchAbleS
         records.put("OSsi", "0x1F5");
         records.put("iV", "196620");
 //		records.put("DbId", hexedHostname);
-        records.put("DbId", DB_ID);
+        records.put("DbId", databaseId(name));
         records.put("DvTy", "iTunes");
         records.put("txtvers", "1");
         records.put("iCSV", "65540");
